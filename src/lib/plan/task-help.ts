@@ -22,6 +22,7 @@ const TOOL_BY_KEY: Record<string, { label: string; path: string }> = {
   pick_style: { label: "Make your palette", path: "/explore/tools/palette" },
   book_rentals: { label: "Design a table", path: "/studio" },
   flowers_design: { label: "Design a table", path: "/studio" },
+  attire: { label: "Try looks in 3D", path: "/attire" },
   set_budget: { label: "Open Budget", path: "/budget" },
   draft_guest_list: { label: "Open Guests", path: "/guests" },
   seating: { label: "Open Guests", path: "/guests" },
@@ -36,6 +37,14 @@ const CATEGORY_KEYS = new Set<string>(CATEGORIES.map((c) => c.key).filter((k) =>
 const GUIDE_BY_CATEGORY: Record<string, string> = { venue: "venue-questions", catering: "compare-caterer-quotes" };
 const SHOPPING = /^(book|find|choose|decide|sort out|arrange|buy)\b/i;
 
+// To-dos added from the Attire Studio carry their fitting room, so the look is one tap away.
+const ATTIRE_ROOM: Record<string, string> = { gown: "gown", suit: "suit", bm: "bridesmaids", gm: "groomsmen" };
+function attireTool(key: string) {
+  const m = /^attire:([a-z]+)-/.exec(key);
+  const room = m ? ATTIRE_ROOM[m[1]] : undefined;
+  return room ? { label: "Open your design", path: `/attire/${room}` } : undefined;
+}
+
 export function taskHelp(t: { template_key: string | null; category: string | null; status: string; title?: string }): TaskLink[] {
   const out: TaskLink[] = [];
   const key = t.template_key ?? "";
@@ -46,7 +55,7 @@ export function taskHelp(t: { template_key: string | null; category: string | nu
     const noun = CATEGORIES.find((c) => c.key === t.category)!.vendorNoun;
     out.push({ kind: "find", label: `Find ${plural(noun)} near you`, href: t.category === "venue" ? "/explore/venues" : `/explore/vendors?cat=${t.category}` });
   }
-  const tool = TOOL_BY_KEY[key];
+  const tool = TOOL_BY_KEY[key] ?? attireTool(key);
   if (open && tool) out.push({ kind: "tool", label: tool.label, href: tool.path });
   const guide = GUIDE_BY_KEY[key] ?? (!key && t.category ? GUIDE_BY_CATEGORY[t.category] : undefined);
   if (guide) out.push({ kind: "guide", label: "Read the guide", href: `/explore/guides/${guide}` });

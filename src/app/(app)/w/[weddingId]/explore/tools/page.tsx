@@ -1,4 +1,4 @@
-import { CalendarSearch, Palette, Sofa, Wallet } from "lucide-react";
+import { CalendarSearch, Palette, Shirt, Sofa, Wallet } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Loading, PageTitle } from "@/components/shell/page-bits";
@@ -16,6 +16,7 @@ async function Tools({ params }: { params: Promise<{ weddingId: string }> }) {
   const pal = ctx.wedding.palette;
   const tools = [
     { href: `${base}/studio`, icon: Sofa, title: "Table Studio", what: "Design a reception table in 3D: linens, place settings, centerpieces, light. Then see what it would take to rent.", hero: true },
+    { href: `${base}/attire`, icon: Shirt, title: "Attire Studio", what: "Four 3D fitting rooms: the gown, the suit, bridesmaids and groomsmen. Twirl, take photos, then add the look to your plan.", hero: true },
     { href: `${base}/explore/tools/palette`, icon: Palette, title: "Palette maker", what: pal ? `Yours: ${pal.name}. Tweak it or start fresh.` : "Pick your colors, or pull them from a photo. Your palette shapes the ideas you see." },
     { href: `${base}/explore/tools/dates`, icon: CalendarSearch, title: "Date finder", what: "Compare Saturdays by typical weather, sunset time and holiday weekends." },
     { href: `${base}/explore/cost`, icon: Wallet, title: "What things cost", what: "What weddings your size usually spend, category by category." },

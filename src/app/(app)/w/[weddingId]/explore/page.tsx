@@ -1,4 +1,4 @@
-import { CalendarSearch, Palette, Sofa, Wallet } from "lucide-react";
+import { CalendarSearch, Palette, Shirt, Sofa } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { NoLocation, SourceNote } from "@/components/explore/explore-bits";
@@ -52,9 +52,9 @@ async function Explore({ params }: { params: Promise<{ weddingId: string }> }) {
 
   const tools = [
     { href: `${base}/studio`, icon: Sofa, title: "Table Studio", what: "Design a table in 3D" },
+    { href: `${base}/attire`, icon: Shirt, title: "Attire Studio", what: "Gown, suit, the party" },
     { href: `${base}/explore/tools/palette`, icon: Palette, title: "Palette maker", what: pal ? pal.name : "Find your colors" },
     { href: `${base}/explore/tools/dates`, icon: CalendarSearch, title: "Date finder", what: "Weather, sunset, holidays" },
-    { href: `${base}/explore/cost`, icon: Wallet, title: "What things cost", what: "By category, for your size" },
   ];
 
   return (
