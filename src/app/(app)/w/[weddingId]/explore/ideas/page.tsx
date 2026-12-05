@@ -1,12 +1,19 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { SaveToBoard } from "@/components/boards/board-forms";
-import { Back } from "@/components/explore/explore-bits";
+import { AddLink, SaveToBoard } from "@/components/boards/board-forms";
+import { IdeasHeader, PhotoGrid, Unavailable } from "@/components/ideas/idea-bits";
 import { Loading } from "@/components/shell/page-bits";
-import { COST_WORD, searchPhotos, STYLES } from "@/lib/explore/ideas";
+import { commons, openverse } from "@/lib/explore/feeds/open";
+import { seasonOf } from "@/lib/explore/feeds/season";
+import { pexels, unsplash } from "@/lib/explore/feeds/stock";
+import { interleave, type IdeaPhoto } from "@/lib/explore/feeds/types";
+import { COST_WORD, STYLES } from "@/lib/explore/ideas";
 import { categoryName } from "@/lib/plan/templates";
+import { createClient } from "@/lib/supabase/server";
 import { loadWedding } from "@/lib/wedding";
 
+// Ideas: inspiration tied to the couple's style, season and budget. Every photo is hotlinked from a
+// licensed source with its credit; nothing here is ranked for money.
 export default function IdeasPage({ params, searchParams }: PageProps<"/w/[weddingId]/explore/ideas">) {
   return (
     <Suspense fallback={<Loading />}>
@@ -19,57 +26,118 @@ async function Ideas({ params, searchParams }: { params: Promise<{ weddingId: st
   const { weddingId } = await params;
   const sp = await searchParams;
   const ctx = await loadWedding(weddingId);
-  const base = `/w/${weddingId}`;
+  const base = `/w/${weddingId}/explore/ideas`;
   const mine = ctx.wedding.style_tags ?? [];
   const style = STYLES.find((s) => s.key === sp.style) ?? STYLES.find((s) => mine.includes(s.key)) ?? STYLES[0];
-  const photos = await searchPhotos(style.query);
+  const season = seasonOf(ctx.wedding.date);
+  const custom = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
+  const query = custom || [season, style.query].filter(Boolean).join(" ");
+  const label = typeof sp.label === "string" ? sp.label.slice(0, 80) : custom;
 
   return (
     <>
-      <Back href={`${base}/explore`} />
-      <h1 className="h-page mb-1">Ideas</h1>
-      <p className="mb-4 text-text-muted">Inspiration with a sense of what it costs. Save what you love to your board.</p>
-      <nav aria-label="Style" className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1">
-        {STYLES.map((s) => (
-          <Link key={s.key} href={`${base}/explore/ideas?style=${s.key}`} className={`chip chip-toggle shrink-0 ${s.key === style.key ? "chip-success" : ""}`} aria-current={s.key === style.key ? "page" : undefined}>{s.name}</Link>
-        ))}
-      </nav>
-
-      <section className="mb-6">
-        <h2 className="h-section mb-2">{style.name} ideas that fit a budget</h2>
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {style.ideas.map((i) => (
-            <li key={i.title} className="card card-pad flex flex-col gap-2">
-              <p className="font-medium">{i.title}</p>
-              <p className="text-sm text-text-muted">{i.note}</p>
-              <p className="mt-auto flex items-center justify-between gap-2 text-xs">
-                <span className={i.cost === "saves" ? "text-success" : i.cost === "adds" ? "text-accent-text" : "text-text-muted"}>{COST_WORD[i.cost]} · {categoryName(i.category)}</span>
-                {!ctx.readOnly && <SaveToBoard weddingId={weddingId} compact item={{ kind: "note", title: i.title, categoryKey: i.category }} />}
-              </p>
-            </li>
+      <IdeasHeader weddingId={weddingId} shelf="" title="Ideas" sub="Inspiration for your style and season, with a sense of what it costs. Save what you love to your board." />
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <nav aria-label="Style" className="-mx-4 flex flex-1 gap-2 overflow-x-auto px-4 pb-1">
+          {STYLES.map((s) => (
+            <Link key={s.key} href={`${base}?style=${s.key}`} className={`chip chip-toggle shrink-0 ${!custom && s.key === style.key ? "chip-success" : ""}`} aria-current={!custom && s.key === style.key ? "page" : undefined}>{s.name}</Link>
           ))}
-        </ul>
-      </section>
+        </nav>
+        {!ctx.readOnly && <AddLink weddingId={weddingId} />}
+      </div>
+      <form action={base} className="mb-6 flex gap-2" role="search">
+        <label htmlFor="ideas-q" className="sr-only">Search ideas</label>
+        <input id="ideas-q" name="q" defaultValue={custom} className="input flex-1" placeholder="Search: “fall centerpieces”, “dusty blue bouquet”…" maxLength={80} />
+        <button className="btn btn-secondary">Search</button>
+      </form>
 
-      <section>
-        <h2 className="h-section mb-2">Photos</h2>
-        {photos === null ? (
-          <p className="card card-pad text-sm text-text-muted">Photo ideas appear here once a free Unsplash key is added to this app. Until then, the ideas above and your own notes work the same way.</p>
-        ) : photos.length === 0 ? (
-          <p className="text-sm text-text-muted">No photos came back just now. Try another style.</p>
-        ) : (
-          <ul className="columns-2 gap-3 sm:columns-3">
-            {photos.map((ph) => (
-              <li key={ph.id} className="relative mb-3 break-inside-avoid overflow-hidden rounded-[var(--radius-md)]">
-                {/* eslint-disable-next-line @next/next/no-img-element -- hotlinked per Unsplash guidelines */}
-                <img src={ph.thumb} alt={ph.alt} loading="lazy" className="block w-full" />
-                <div className="absolute top-2 right-2">{!ctx.readOnly && <SaveToBoard weddingId={weddingId} compact item={{ kind: "photo", title: ph.alt, imageUrl: ph.thumb, credit: ph.credit, sourceUrl: ph.pageUrl }} />}</div>
-                <a href={ph.creditUrl} target="_blank" rel="noopener noreferrer" className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/60 px-2 py-1 text-[11px] text-white">{ph.credit}</a>
+      {!custom && (
+        <section className="mb-6">
+          <h2 className="h-section mb-2">{style.name} ideas that fit a budget</h2>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {style.ideas.map((i) => (
+              <li key={i.title} className="card card-pad flex flex-col gap-2">
+                <p className="font-medium">{i.title}</p>
+                <p className="text-sm text-text-muted">{i.note}</p>
+                <p className="mt-auto flex items-center justify-between gap-2 text-xs">
+                  <span className={i.cost === "saves" ? "text-success" : i.cost === "adds" ? "text-accent-text" : "text-text-muted"}>{COST_WORD[i.cost]} · {categoryName(i.category)}</span>
+                  {!ctx.readOnly && <SaveToBoard weddingId={weddingId} compact item={{ kind: "note", title: i.title, note: i.note, categoryKey: i.category }} />}
+                </p>
               </li>
             ))}
           </ul>
-        )}
+        </section>
+      )}
+
+      <section className="mb-8">
+        <h2 className="h-section mb-2">{custom ? `Photos for “${label}”` : `Photos${season ? ` for a ${season} ${style.name.toLowerCase()} wedding` : ""}`}</h2>
+        <Suspense fallback={<p className="text-sm text-text-muted">Finding photos…</p>}>
+          <StockPhotos query={query} weddingId={weddingId} readOnly={ctx.readOnly} />
+        </Suspense>
       </section>
+
+      {!custom && (
+        <Suspense fallback={null}>
+          <Popular weddingId={weddingId} readOnly={ctx.readOnly} />
+        </Suspense>
+      )}
+
+      <section className="mb-4">
+        <h2 className="h-section mb-1">From open collections</h2>
+        <p className="mb-2 text-sm text-text-muted">Openly licensed photos from Openverse and Wikimedia Commons. Each shows its own license.</p>
+        <Suspense fallback={<p className="text-sm text-text-muted">Loading…</p>}>
+          <OpenPhotos query={custom || style.query} weddingId={weddingId} readOnly={ctx.readOnly} />
+        </Suspense>
+      </section>
+      <p className="mt-6 text-xs text-text-muted">
+        Photos stay on their original sites with their photographers&apos; credit. Nobody pays to appear here. <Link href={`${base}/sources`} className="underline">Sources and licenses</Link>
+      </p>
     </>
+  );
+}
+
+async function StockPhotos({ query, weddingId, readOnly }: { query: string; weddingId: string; readOnly: boolean }) {
+  const [u, p] = await Promise.all([unsplash(query), pexels(query)]);
+  if (u === null && p === null) return <Unavailable>Photo ideas appear here once a free Unsplash or Pexels key is added to this app. Until then, the open collections below and your own pasted links work the same way.</Unavailable>;
+  const photos = interleave(u ?? [], p ?? []);
+  if (!photos.length) return <p className="text-sm text-text-muted">No photos came back just now. Try another style or search.</p>;
+  return (
+    <>
+      <PhotoGrid photos={photos} weddingId={weddingId} readOnly={readOnly} />
+      <p className="text-xs text-text-muted">
+        {u !== null && <>Photos from <a className="underline" href="https://unsplash.com/?utm_source=sixpence&utm_medium=referral" target="_blank" rel="noopener noreferrer">Unsplash</a></>}
+        {u !== null && p !== null && " and "}
+        {p !== null && <>{u === null && "Photos from "}<a className="underline" href="https://www.pexels.com" target="_blank" rel="noopener noreferrer">Pexels</a></>}.
+      </p>
+    </>
+  );
+}
+
+async function OpenPhotos({ query, weddingId, readOnly }: { query: string; weddingId: string; readOnly: boolean }) {
+  const [o, c] = await Promise.all([openverse(query, 12), commons(query.replace(/^(spring|summer|fall|winter) /, ""), 12)]);
+  const photos = interleave(o, c);
+  if (!photos.length) return <p className="text-sm text-text-muted">Nothing from the open collections for this one right now.</p>;
+  return (
+    <>
+      <PhotoGrid photos={photos} weddingId={weddingId} readOnly={readOnly} />
+      <p className="text-xs text-text-muted">This product uses Openverse but is not endorsed or certified by Openverse.</p>
+    </>
+  );
+}
+
+async function Popular({ weddingId, readOnly }: { weddingId: string; readOnly: boolean }) {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("popular_saved_photos", { p_limit: 9 });
+  const rows = (data ?? []) as { image_url: string; title: string; credit: string | null; source_url: string | null; weddings: number }[];
+  if (rows.length < 3) return null;
+  const photos: IdeaPhoto[] = rows.map((r) => ({
+    id: `popular:${r.image_url}`, source: "unsplash", url: r.image_url, thumb: r.image_url, alt: r.title, credit: r.credit ?? "", creditUrl: r.source_url ?? r.image_url, pageUrl: r.source_url ?? r.image_url,
+  }));
+  return (
+    <section className="mb-8">
+      <h2 className="h-section mb-1">Popular with Sixpence couples</h2>
+      <p className="mb-2 text-sm text-text-muted">Saved by at least three couples. Ordered by saves, never by payment.</p>
+      <PhotoGrid photos={photos} weddingId={weddingId} readOnly={readOnly} />
+    </section>
   );
 }

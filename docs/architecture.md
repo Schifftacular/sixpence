@@ -419,13 +419,14 @@ Migration `20261119020000_prototype.sql` adds everything below with RLS in the s
 | Guests | `household`, `guest`, `rsvp_household()`, `rsvp_submit()` | Quick add parses "Ana & Luis Pérez", "+1" and "(kids: …)". Public RSVP needs `APP_ENV=production` **and** `wedding.outbound_enabled`; both checks exist (app and database). |
 | Together | `invite`, `accept_invite()`, `invite_preview()` | Links are shown once and shared by the couple. 30-day expiry. Roles: plan with us, helping pay, just looking. |
 | The day | `timeline_event` | Draft generated from the ceremony time and booked vendors' arrival times (`src/lib/plan/day.ts`). |
-| Boards | `board_item` (photo, place, note) | Photos are hotlinked from Unsplash with credit, only when `UNSPLASH_ACCESS_KEY` is set. |
+| Boards | `board_item` (photo, place, note, link, embed), `popular_saved_photos()` | Photos are hotlinked with credit from the Ideas sources. `link` keeps headline + URL only (blog stories); `embed` keeps the URL only (Pinterest, Instagram, TikTok, YouTube, Facebook render it). Popular = saved by 3+ weddings, stock images only. Migration `20261205000000_ideas_feeds.sql`. |
 
 Other v2.0 pieces:
 - **Location search:** Open-Meteo geocoding (free, no key, GeoNames CC BY 4.0) behind `src/lib/geo.ts`. Only the typed place name is sent.
 - **What things cost:** national figures split by category share (`src/lib/plan/benchmarks.ts`). No invented local multipliers; local adjustment is still the BEA RPP job.
 - **Welcome questions** after the first save (names, location, stage, priorities) feed Explore's "Picked for you" and mark already-done tasks.
 - **Developer sign-in:** email and password against the local auth server, only when `NEXT_PUBLIC_DEV_EMAIL_LOGIN=1` and not a production build. Production stays Google-only.
+- **Ideas feeds (Dec 5):** `src/lib/explore/feeds/` has one adapter per source in the project's `data-sources/explore-feeds-list.md`: Unsplash + Pexels (main photo feed), Openverse + Commons (commercial-safe licenses only), The Met + Smithsonian + Library of Congress (Traditions), blog RSS as headline-and-link cards, paste-a-link embeds, YouTube shelves (made-for-kids dropped, cached daily), Pinterest 2026 trend names (cited), our palettes + Google Fonts pairings + in-browser palette extraction, MusicBrainz + Deezer previews, PoetryDB readings, TheCocktailDB drinks, Wikivoyage + OpenTripMap honeymoons, and Recreation.gov park sites on Venues. Every source fails soft and hides without its key; credits on each card and on Ideas > Sources. Not used: Spotify API, Flickr, Pixabay, Etsy, Reddit, Google Trends (alpha, needs approval).
 - **Not yet built:** Wedding book uploads (needs Supabase Storage), document extraction UI, outbound email, payments beyond marking paid.
 
 ## 8. Repository layout
@@ -497,6 +498,7 @@ Order follows the user flows thread's section 12 (money first, because it is the
 10. **Domain.** Forward-to-email and branded email sending need the Sixpence domain (on Cloudflare for Email Routing).
 
 ## Changelog
+- 2026-12-05: v2.1, Ideas feeds: every source from explore-feeds-list.md wired into Explore > Ideas (section 7b); board items gain `link` and `embed` kinds.
 - 2026-11-19: v2.0, full prototype built on the sample wedding (section 7b). PostGIS dropped for lat/lng + haversine (ADR-006). Places ETL uses pyarrow. Location search via Open-Meteo geocoding.
 - 2026-11-19: v1.9, discovery (Mike approved): six pillars with Explore, Your vendors, Boards; new milestone E (Explore P0) right after 1b, pulling the places ETL forward from Milestone 7.
 - 2026-11-19: v1.8, Milestone 1 build notes: funder menu is This week, Budget, My contribution, Settings, Help (no Vendors); sign-in Google only in the build plan; API key only for engine B; `log_activity` RPC (activity rows from server actions, editors only); 7a marked under revision for discovery.

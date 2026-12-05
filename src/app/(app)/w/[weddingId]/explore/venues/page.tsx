@@ -5,6 +5,7 @@ import { PlaceList, PlaceMap } from "@/components/explore/place-bits";
 import { Loading } from "@/components/shell/page-bits";
 import { EmptyState } from "@/components/ui/status";
 import { placesNear, savedPlaces } from "@/lib/explore/load";
+import { parkSitesNear } from "@/lib/explore/feeds/ridb";
 import { VENUE_TYPES } from "@/lib/explore/places";
 import { formatMoney } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
@@ -82,7 +83,34 @@ async function Venues({ params, searchParams }: { params: Promise<{ weddingId: s
         </span>
       </div>
       {body}
+      {lat != null && lng != null && (
+        <Suspense fallback={null}>
+          <ParkSites lat={lat} lng={lng} miles={miles} />
+        </Suspense>
+      )}
       <SourceNote />
     </>
+  );
+}
+
+// Federal parks' pavilions, lodges and group sites from Recreation.gov. Shown only with an RIDB key.
+async function ParkSites({ lat, lng, miles }: { lat: number; lng: number; miles: number }) {
+  const sites = await parkSitesNear(lat, lng, miles);
+  if (!sites?.length) return null;
+  return (
+    <section className="mt-8">
+      <h2 className="h-section mb-1">Outdoor and park venues</h2>
+      <p className="mb-2 text-sm text-text-muted">Pavilions, lodges and group sites on public land. Most need a permit or reservation for an event.</p>
+      <ul className="flex flex-col gap-2">
+        {sites.map((s) => (
+          <li key={s.id} className="card card-pad">
+            <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline">{s.name}</a>
+            <p className="text-xs text-text-muted">{s.type}{s.reservable ? " · Reservable" : ""}</p>
+            {s.summary && <p className="mt-1 text-sm text-text-muted">{s.summary}</p>}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-text-muted">Data Source: Recreation.gov</p>
+    </section>
   );
 }

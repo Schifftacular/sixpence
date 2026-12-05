@@ -1,10 +1,10 @@
 "use client";
 import { Heart, X } from "lucide-react";
 import { useState } from "react";
-import { removeBoardItem, saveToBoard } from "@/actions/boards";
+import { removeBoardItem, saveEmbed, saveToBoard } from "@/actions/boards";
 import { FormError, Sheet, useAction } from "@/components/ui/sheet";
 
-type Item = { kind: "photo" | "place" | "note"; title: string; imageUrl?: string; credit?: string; sourceUrl?: string; placeId?: string; categoryKey?: string };
+type Item = { kind: "photo" | "place" | "note" | "link" | "embed"; title: string; imageUrl?: string; credit?: string; sourceUrl?: string; placeId?: string; categoryKey?: string; note?: string; photoId?: string };
 
 export function SaveToBoard({ weddingId, item, saved = false, compact = false }: { weddingId: string; item: Item; saved?: boolean; compact?: boolean }) {
   const { run, pending, error } = useAction(saveToBoard);
@@ -43,5 +43,24 @@ export function RemoveItem({ itemId, title }: { itemId: string; title: string })
     <button type="button" className="flex size-8 items-center justify-center rounded-full bg-surface/90 text-text-muted hover:text-text" disabled={pending} aria-label={`Remove ${title}`} onClick={() => run({ itemId })}>
       <X size={14} />
     </button>
+  );
+}
+
+export function AddLink({ weddingId, label = "+ Add from Pinterest, Instagram…" }: { weddingId: string; label?: string }) {
+  const { run, pending, error } = useAction(saveEmbed);
+  return (
+    <Sheet label={label} title="Add a post you love" buttonClass="btn btn-secondary btn-sm">
+      {(close) => (
+        <form className="flex flex-col gap-4" action={(fd) => run({ weddingId, url: String(fd.get("url") ?? "").trim() }, close)}>
+          <div>
+            <label className="label" htmlFor="l-url">Link</label>
+            <input className="input" id="l-url" name="url" type="url" required maxLength={1000} placeholder="https://www.pinterest.com/pin/…" />
+            <p className="mt-1 text-xs text-text-muted">Works with Pinterest pins and boards, Instagram posts and reels, TikTok, YouTube and Facebook. The post stays on its site; we keep the link.</p>
+          </div>
+          <FormError error={error} />
+          <button className="btn btn-primary" disabled={pending}>{pending ? "Adding…" : "Add to board"}</button>
+        </form>
+      )}
+    </Sheet>
   );
 }
