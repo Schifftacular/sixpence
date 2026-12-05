@@ -46,7 +46,7 @@ async function Explore({ params }: { params: Promise<{ weddingId: string }> }) {
     { href: `${base}/explore/venues`, icon: Building2, title: "Venues", what: covered.has("venue") ? "Booked. Browse for a rehearsal dinner or after-party." : "Places near you that host weddings." },
     { href: `${base}/explore/vendors`, icon: Store, title: "Vendors near you", what: "Every category, as a list or a map, closest first." },
     { href: `${base}/explore/cost`, icon: Wallet, title: "What things cost", what: "What weddings your size usually spend, by category." },
-    { href: `${base}/explore/ideas`, icon: Lightbulb, title: "Ideas", what: "Inspiration by style, with a sense of what it costs." },
+    { href: `${base}/explore/ideas`, icon: Lightbulb, title: "Ideas", what: "Photos, real weddings, trends, music, readings and more." },
     { href: `${base}/explore/guides`, icon: BookOpen, title: "Guides", what: "Short how-tos for each stage." },
   ];
 
