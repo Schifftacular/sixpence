@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { StudioLoader as TableStudio } from "@/components/studio/studio-loader";
+import type { SavedDesign } from "@/actions/studio";
+import { createClient } from "@/lib/supabase/server";
 import { loadWedding } from "@/lib/wedding";
 
 export const metadata: Metadata = { title: "Table studio" };
@@ -17,5 +19,11 @@ export default function StudioPage({ params }: PageProps<"/w/[weddingId]/studio"
 async function Studio({ params }: { params: Promise<{ weddingId: string }> }) {
   const { weddingId } = await params;
   const ctx = await loadWedding(weddingId);
-  return <TableStudio weddingId={weddingId} guestEstimate={ctx.wedding.guest_estimate} closeHref={`/w/${weddingId}`} />;
+  // Saved versions. If the table isn't there yet (migration not applied), the studio still works without them.
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("table_design").select("id,name,design,created_at").eq("wedding_id", weddingId).order("created_at", { ascending: false }).limit(24);
+  return (
+    <TableStudio weddingId={weddingId} guestEstimate={ctx.wedding.guest_estimate} closeHref={`/w/${weddingId}`}
+      saved={(data ?? []) as SavedDesign[]} canSave={!ctx.readOnly && !error} />
+  );
 }

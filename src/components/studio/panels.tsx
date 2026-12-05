@@ -5,7 +5,7 @@ import { useState } from "react";
 import {
   CHAIRS, CUSHIONS, DROPS, FABRICS, FOLDS, FRAMES, GUEST_PRESETS, LAYERS, LINEN_LOOKS, SHAPES, SIZE_PRESETS, SWATCHES, VENUES,
   clothPatch, colorName, comfort, resizeTable, setGuests, setSeats, setShape, setVenue, suggestSeats, tablePlan, venueSwatches,
-  type Design, type Shape, type TableStyle,
+  type Design, type ItemKind, type Mode, type Shape, type TableStyle,
 } from "@/lib/studio/design";
 
 export type PanelApi = {
@@ -15,9 +15,12 @@ export type PanelApi = {
   /** Layout change (always applies to every table). */
   change: (next: Design, coalesce?: string) => void;
   /** Style change in the current mode. */
-  setStyle: (patch: Partial<TableStyle>, coalesce?: string, opts?: { lock?: ("layerColor" | "napkinColor")[]; clearLocks?: boolean }) => void;
+  setStyle: (patch: Partial<TableStyle>, coalesce?: string, opts?: { lock?: ("layerColor" | "napkinColor" | "glaze")[]; clearLocks?: boolean; lightLock?: ("overhead" | "dimmer" | "candles")[] }) => void;
   /** Lets a panel ask the camera to look closer (e.g. at the weave). */
-  look: (where: "cloth" | "chair" | "room" | "table" | "linens") => void;
+  look: (where: "cloth" | "chair" | "room" | "table" | "linens" | "setting" | "centerpiece" | "candle" | "arrange" | "overheadLight") => void;
+  mode: Mode;
+  /** The placement tool's state: the armed item and the selected piece. */
+  place: { arm: ItemKind | null; setArm: (k: ItemKind | null) => void; sel: string | null; setSel: (id: string | null) => void };
   sub: string;
   setSub: (s: string) => void;
   fromEstimate: boolean;
@@ -39,7 +42,7 @@ export function SubTabs({ tabs, value, onChange }: { tabs: { key: string; label:
 }
 
 /** A big option card in the tray. */
-function Option({ selected, onClick, children, label, sub, wide }: { selected: boolean; onClick: () => void; children?: React.ReactNode; label: string; sub?: string; wide?: boolean }) {
+export function Option({ selected, onClick, children, label, sub, wide }: { selected: boolean; onClick: () => void; children?: React.ReactNode; label: string; sub?: string; wide?: boolean }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={selected}
       className={`relative flex shrink-0 snap-start flex-col items-start gap-2 rounded-md border bg-surface p-2.5 text-left transition lg:w-auto ${wide ? "w-40" : "w-28"} ${selected ? "border-primary ring-2 ring-primary/30" : "border-border hover:border-primary/50"}`}>
@@ -51,11 +54,11 @@ function Option({ selected, onClick, children, label, sub, wide }: { selected: b
   );
 }
 
-function Row({ children }: { children: React.ReactNode }) {
+export function Row({ children }: { children: React.ReactNode }) {
   return <div className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">{children}</div>;
 }
 
-function Swatches({ list, value, onPick, size = 36 }: { list: { name: string; hex: string | null }[]; value: string | null; onPick: (hex: string | null) => void; size?: number }) {
+export function Swatches({ list, value, onPick, size = 36 }: { list: { name: string; hex: string | null }[]; value: string | null; onPick: (hex: string | null) => void; size?: number }) {
   return (
     <div className="flex flex-wrap gap-2">
       {list.map((s) => (
@@ -69,7 +72,7 @@ function Swatches({ list, value, onPick, size = 36 }: { list: { name: string; he
   );
 }
 
-function Chips<T extends string>({ list, value, onPick }: { list: { key: T; name: string }[]; value: T; onPick: (k: T) => void }) {
+export function Chips<T extends string>({ list, value, onPick }: { list: { key: T; name: string }[]; value: T; onPick: (k: T) => void }) {
   return (
     <div className="flex flex-wrap gap-2">
       {list.map((o) => (
@@ -79,7 +82,7 @@ function Chips<T extends string>({ list, value, onPick }: { list: { key: T; name
   );
 }
 
-function Stepper({ value, onChange, min = 1, max = 999, step = 1, label }: { value: number; onChange: (n: number) => void; min?: number; max?: number; step?: number; label: string }) {
+export function Stepper({ value, onChange, min = 1, max = 999, step = 1, label }: { value: number; onChange: (n: number) => void; min?: number; max?: number; step?: number; label: string }) {
   return (
     <div className="inline-flex items-center gap-1 rounded-pill border border-border bg-surface p-1" role="group" aria-label={label}>
       <button type="button" className="grid size-9 place-items-center rounded-full hover:bg-primary-soft" aria-label={`Fewer ${label}`} onClick={() => onChange(Math.max(min, value - step))}><Minus size={16} /></button>
@@ -100,7 +103,7 @@ export function FineTune({ children, label = "Fine-tune" }: { children: React.Re
   );
 }
 
-function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
+export function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return (
     <div>
       <p className="label">{label}</p>
@@ -110,7 +113,7 @@ function Field({ label, children, hint }: { label: string; children: React.React
   );
 }
 
-function ColorInput({ value, onChange, label }: { value: string; onChange: (hex: string) => void; label: string }) {
+export function ColorInput({ value, onChange, label }: { value: string; onChange: (hex: string) => void; label: string }) {
   return (
     <label className="inline-flex items-center gap-2 text-sm">
       <input type="color" value={value} onChange={(e) => onChange(e.target.value.toUpperCase())} className="size-9 cursor-pointer rounded-full border border-border bg-transparent p-0.5" aria-label={label} />
@@ -142,7 +145,7 @@ export function VenuePanel({ design, change }: PanelApi) {
       </Row>
       <Field label={`House lights · ${Math.round(v.houseLights * 100)}%`} hint="Candles glow brighter as the room dims.">
         <input type="range" min={0.1} max={1} step={0.01} value={v.houseLights} className="w-full accent-[var(--primary)]"
-          onChange={(e) => change({ ...design, venue: { ...v, houseLights: Number(e.target.value) } }, "house")} aria-label="House lights" />
+          onChange={(e) => change({ ...design, venue: { ...v, houseLights: Number(e.target.value) }, lighting: { ...design.lighting, locked: { ...design.lighting.locked, dimmer: true } } }, "house")} aria-label="House lights" />
       </Field>
       {v.key === "studio" && (
         <FineTune>

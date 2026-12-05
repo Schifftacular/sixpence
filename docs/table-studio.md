@@ -136,3 +136,14 @@ Four things in the journeys do not exist in the studio today and need a decision
 - [ ] **Photo and video export.** The page runs inside Claude's artifact viewer, which blocks downloads and the share sheet. Photo mode can frame the shot for a phone screenshot; saving an image or video file needs the studio hosted elsewhere or installed as an app.
 - [ ] **Haptics.** Snap ticks and material haptics were recommended, but iPhone browsers do not expose vibration to web pages. They would be visual and audio only.
 - [ ] **Tableware, chairs and flowers.** The venues, fabrics, woods, chandelier, candelabra, lanterns and vases are now scanned assets from Poly Haven. Plates, flatware, glassware, Chiavari chairs and flowers are still generated shapes, because Poly Haven has none. Fab (Quixel Megascans) and Sketchfab have them but need an account and a licence check before they can ship on a public page.
+
+## Build notes (December 5, 2026)
+
+All four phases are built at `/w/[id]/studio`.
+
+- **Overrides:** included as a core mode ("Every table / Just this one") on linens, chairs, place setting, centerpieces and lighting.
+- **Photo:** saved as a JPEG download in four shots (guest seat, overhead, hero, detail). No video.
+- **Haptics:** Android only; iPhone gets the visual snap.
+- **Models:** every plate, glass, flower and candle is generated in code. Nothing is downloaded.
+- **Simplified:** pieces are rotated, duplicated, repeated and mirrored with the floating bar, not pinch gestures. The step rail stays open on return visits.
+- **Saved versions:** up to 24 per wedding, with side-by-side compare and three variations of the current design.

@@ -426,7 +426,7 @@ Other v2.0 pieces:
 - **What things cost:** national figures split by category share (`src/lib/plan/benchmarks.ts`). No invented local multipliers; local adjustment is still the BEA RPP job.
 - **Welcome questions** after the first save (names, location, stage, priorities) feed Explore's "Picked for you" and mark already-done tasks.
 - **Developer sign-in:** email and password against the local auth server, only when `NEXT_PUBLIC_DEV_EMAIL_LOGIN=1` and not a production build. Production stays Google-only.
-- **Not yet built:** Wedding book uploads (needs Supabase Storage), document extraction UI, outbound email, payments beyond marking paid.
+- **Not yet built:** reading scans and PDFs (engines A and B), outbound email, payments beyond marking paid. The Wedding book itself is in section 7d.
 
 ## 7c. Reception Table Studio (v2.1)
 
@@ -435,8 +435,19 @@ A full-screen 3D table designer at `/w/[id]/studio` (menu: More → Table studio
 - **Code:** rules in `src/lib/studio/design.ts` (pure, tested), scene in `src/components/studio/scene.ts` (three.js, every model and texture generated in code, nothing downloaded), UI in `table-studio.tsx` + `panels.tsx`. Client-only (`studio-loader.tsx`, `ssr: false`).
 - **Every table / Just this one** is part of the core model, not an add-on: one shared style plus `overrides.tables[i]` and `overrides.seats["t:s"]`. All writes the shared style and clears one-off changes to the same fields; Just this one writes the tapped table or chair. Layout (venue, guests, shape, size, seat count) is always shared.
 - **Seating math:** about 24 in per guest, rental-house sizes (60 in round = 8, 72 in = 10, 8 ft banquet = 8), remainder stated plainly ("14 tables of 8, 1 of 6"), comfort warns but never blocks. Seats follow size until set by hand.
-- **Saving:** autosaved to the browser (`localStorage`, per wedding). No table yet; a `table_design` table with RLS and server actions comes with saved variants (phase 4). The studio never writes to the plan or budget.
-- **Built:** phase 1 (venues, table and seating, linens, hotspots, camera fly-to, drag handles, undo/redo, picture export). Phases 2 to 4 (place setting, centerpieces, lighting, placement tool, reveal, shopping list) show on the step rail as "coming next".
+- **Saving:** the working draft autosaves to the browser (`localStorage`, per wedding) once the couple picks a starting look. Named versions go to `table_design` (migration `20261206000000_table_design.sql`, RLS: planners read, editors write) through `src/actions/studio.ts` (up to 24 per wedding). If the table is missing the studio still works and hides Save. The studio never writes to the plan or budget.
+- **Built (v2.2): all four phases.** Venues, table and seating, linens (phase 1). Place setting, centerpieces and lighting, with whole looks, one linked metal, a "blocks conversation" height check and venue-matched lighting moods (phase 2; catalog and rules in `design.ts`, models in `pieces.ts`, panels in `panels2.tsx`). Placing pieces by hand: tap to place, drag, rotate, duplicate, repeat in a row or ring, mirror, unlink (phase 3; `src/lib/studio/items.ts`). Start screen with five whole looks, a six-second reveal, photo shots, a counted shopping list, saved versions with compare and three variations (phase 4; `looks.ts`, `shopping.ts`, `sheets.tsx`).
+- **Simplified for now:** no pinch gestures on pieces (buttons instead), the photo is a download rather than a share sheet, haptics on Android only.
+
+## 7d. Wedding book (v2.2)
+
+`/w/[id]/book`: add files, take a photo or paste text; review what was found; save it to the plan.
+
+- **Storage:** private bucket `wedding-docs` (20 MB per file; PDF, photos, Word, Excel, CSV, text). Objects live at `<wedding id>/<random>/<file name>`; storage policies use `doc_wedding(path)` with `is_planner()` to read and `can_edit()` to add or remove. The browser uploads straight to storage, then `registerDocument` files it. The same file twice (SHA-256 per wedding) keeps the first copy.
+- **Tables** (migration `20261206010000_wedding_book.sql`, RLS in the same file, planners only): `document` (with `vendor_id` rather than the generic `linked_type`/`linked_id` sketched in section 4), `extraction_job`, `extracted_item` (staging).
+- **Reading:** the in-app rules reader (`src/lib/book/read.ts`, no AI, nothing leaves the app) handles CSV guest lists and typed or pasted text: the business, payment lines with amounts and due dates, households. Every field carries a confidence and the quoted source line. Scans, photos, PDFs, Word and Excel files are filed with a `queued` job and wait for engine A or B (section 5a); the page says so plainly.
+- **Confirming:** nothing is saved without a person. Save calls the existing typed actions (`addVendor`, `addPayment`, `addHouseholds`) from `src/actions/book.ts`, then marks the staged row `saved` or `edited`; Skip marks it `discarded`. The business is saved first so its payments attach to it.
+- **Not yet:** household email and address from a guest list stay in the document; quotes and budget lines are not proposed; no outbound email.
 
 ## 8. Repository layout
 
@@ -507,6 +518,7 @@ Order follows the user flows thread's section 12 (money first, because it is the
 10. **Domain.** Forward-to-email and branded email sending need the Sixpence domain (on Cloudflare for Email Routing).
 
 ## Changelog
+- 2026-12-05: v2.2, Table Studio phases 2 to 4 (section 7c) and the Wedding book (section 7d): uploads to private storage, an in-app rules reader for CSV and text, review-then-save through the existing typed actions. Two new migrations: `table_design`, `wedding_book`.
 - 2026-12-05: v2.1, Reception Table Studio phase 1 (section 7c): full-screen 3D table designer with an Every table / Just this one mode built into the design model; drafts saved in the browser.
 - 2026-11-19: v2.0, full prototype built on the sample wedding (section 7b). PostGIS dropped for lat/lng + haversine (ADR-006). Places ETL uses pyarrow. Location search via Open-Meteo geocoding.
 - 2026-11-19: v1.9, discovery (Mike approved): six pillars with Explore, Your vendors, Boards; new milestone E (Explore P0) right after 1b, pulling the places ETL forward from Milestone 7.
