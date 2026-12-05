@@ -10,6 +10,27 @@ export type Drop = "floor" | "lap" | "bare";
 export type Fabric = "linen" | "satin" | "velvet" | "sequin" | "gauze";
 export type Layer = "none" | "runner" | "overlay";
 export type NapkinFold = "flat" | "pocket" | "fan" | "knot";
+export type Metal = "gold" | "silver" | "copper" | "black";
+export type FlatwareStyle = "classic" | "modern" | "hammered";
+export type Charger = "none" | "metal" | "rattan" | "glass" | "wood";
+export type Glaze = "white" | "ivory" | "speckled" | "sage" | "charcoal";
+export type Glasses = "water" | "wine" | "full";
+export type GlassTint = "clear" | "smoke" | "amber" | "blush";
+export type CpType = "none" | "low" | "tall" | "garland" | "bud" | "tree";
+export type Vessel = "ceramic" | "glass" | "metal" | "stone";
+export type Bloom = "garden" | "roses" | "wild" | "greens";
+export type Palette = "match" | "white" | "blush" | "jewel" | "sunset";
+export type Candles = "none" | "votives" | "tapers" | "pillars" | "mixed";
+export type Flame = "warm" | "amber" | "white";
+export type Overhead = "venue" | "chandeliers" | "string" | "lanterns" | "pinspots";
+/** The 13 things you can place on a table by hand. */
+export type ItemKind = "low" | "tall" | "garland" | "bud" | "tree" | "votive" | "taper" | "pillar" | "lantern" | "hurricane" | "candelabra" | "floatbowl" | "number";
+/**
+ * One placed piece. x and z are inches from the table's centre; rot is degrees.
+ * `auto` marks pieces the studio arranged (a centerpiece type or a lighting recipe); pieces without it were placed by hand
+ * and are never replaced. Linked copies (Repeat, Mirror) share `link`; fx and fz say which way a copy moves when its twin does.
+ */
+export type Item = { id: string; kind: ItemKind; x: number; z: number; rot: number; auto?: "cp" | "light"; link?: string; fx?: 1 | -1; fz?: 1 | -1 };
 export type StepKey = "venue" | "table" | "linens" | "setting" | "centerpieces" | "lighting" | "reveal";
 
 export type Design = {
@@ -41,7 +62,55 @@ export type Design = {
     napkinFold: NapkinFold;
     napkinColor: string;
     /** Colors picked by hand are never overwritten by suggestions. */
-    locked: { layerColor: boolean; napkinColor: boolean };
+    locked: { layerColor: boolean; napkinColor: boolean; glaze?: boolean };
+  };
+  setting: {
+    /** One metal across flatware, charger, plate rim and glass rim. A slot set to a metal is unlinked; null follows `metal`. */
+    metal: Metal;
+    flatwareMetal: Metal | null;
+    chargerMetal: Metal | null;
+    rimMetal: Metal | null;
+    glassMetal: Metal | null;
+    flatware: FlatwareStyle;
+    pieces: 2 | 3 | 5;
+    charger: Charger;
+    glaze: Glaze;
+    plateRim: boolean;
+    glasses: Glasses;
+    glassTint: GlassTint;
+    glassRim: boolean;
+    menuCard: boolean;
+    placeCard: boolean;
+  };
+  centerpiece: {
+    cpType: CpType;
+    /** A second type mixed in. It shares blooms, palette and fullness, so nothing is asked twice. */
+    cpSecond: "none" | "bud" | "low" | "garland";
+    vessel: Vessel;
+    bloom: Bloom;
+    palette: Palette;
+    fullness: 1 | 2 | 3;
+    /** Height of tall pieces at the bloom line, inches. */
+    cpHeight: number;
+    /** true once a centerpiece was moved or removed by hand; the studio then stops re-arranging them. */
+    cpByHand: boolean;
+    /** Everything placed on the table: centerpieces and lights. */
+    items: Item[];
+  };
+  lighting: {
+    candles: Candles;
+    candleCount: 1 | 2 | 3;
+    /** null follows the place setting's metal. */
+    holderMetal: Metal | null;
+    flame: Flame;
+    flicker: boolean;
+    taperHeight: number;
+    lightByHand: boolean;
+    /** Room-wide, so these three ignore the mode switch. */
+    overhead: Overhead;
+    recipe: string | null;
+    /** Lights set by hand are never overwritten by a recipe. */
+    locked: { overhead: boolean; dimmer: boolean; candles: boolean };
   };
   /** "Just this one" changes, layered over the style above. See Scope below. */
   overrides: Overrides;
@@ -54,12 +123,19 @@ export type Design = {
 
 export type Mode = "all" | "one";
 export type Selection = { table: number; seat: number | null };
-export const TABLE_FIELDS = ["drop", "fabric", "cloth", "layer", "layerFabric", "layerColor", "runnerWidth", "chair", "frame", "cushion"] as const;
-export const SEAT_FIELDS = ["chair", "frame", "cushion", "napkinFold", "napkinColor"] as const;
+const LINEN_KEYS = ["drop", "fabric", "cloth", "layer", "layerFabric", "layerColor", "runnerWidth", "napkinFold", "napkinColor"] as const;
+const CHAIR_KEYS = ["chair", "frame", "cushion"] as const;
+export const SETTING_KEYS = ["metal", "flatwareMetal", "chargerMetal", "rimMetal", "glassMetal", "flatware", "pieces", "charger", "glaze", "plateRim", "glasses", "glassTint", "glassRim", "menuCard", "placeCard"] as const;
+export const CP_KEYS = ["cpType", "cpSecond", "vessel", "bloom", "palette", "fullness", "cpHeight", "cpByHand", "items"] as const;
+export const LIGHT_KEYS = ["candles", "candleCount", "holderMetal", "flame", "flicker", "taperHeight", "lightByHand"] as const;
+/** Everything that can differ from one table to the next. */
+export const TABLE_FIELDS = [...LINEN_KEYS, ...CHAIR_KEYS, ...SETTING_KEYS, ...CP_KEYS, ...LIGHT_KEYS] as const;
+/** Everything that can differ from one seat to the next: the chair, the napkin and the place setting. */
+export const SEAT_FIELDS = [...CHAIR_KEYS, "napkinFold", "napkinColor", ...SETTING_KEYS] as const;
 export type TableField = (typeof TABLE_FIELDS)[number];
 export type SeatField = (typeof SEAT_FIELDS)[number];
-export type TableStyle = Pick<Design["linens"], "drop" | "fabric" | "cloth" | "layer" | "layerFabric" | "layerColor" | "runnerWidth" | "napkinFold" | "napkinColor"> &
-  Pick<Design["table"], "chair" | "frame" | "cushion">;
+export type TableStyle = Pick<Design["linens"], (typeof LINEN_KEYS)[number]> & Pick<Design["table"], (typeof CHAIR_KEYS)[number]> &
+  Pick<Design["setting"], (typeof SETTING_KEYS)[number]> & Pick<Design["centerpiece"], (typeof CP_KEYS)[number]> & Pick<Design["lighting"], (typeof LIGHT_KEYS)[number]>;
 export type SeatStyle = Pick<TableStyle, SeatField>;
 export type Overrides = { tables: Record<string, Partial<TableStyle>>; seats: Record<string, Partial<SeatStyle>> };
 export const seatKey = (table: number, seat: number) => `${table}:${seat}`;
@@ -76,7 +152,7 @@ export const STEPS: { key: StepKey; label: string; phase: 1 | 2 | 4 }[] = [
   { key: "reveal", label: "Reveal", phase: 4 },
 ];
 /** Steps that work in this build. The rest show on the rail as "coming next". */
-export const BUILT_PHASE = 1;
+export const BUILT_PHASE = 4;
 export const stepReady = (k: StepKey) => (STEPS.find((s) => s.key === k)?.phase ?? 9) <= BUILT_PHASE;
 
 // ---------- Catalog ----------
@@ -205,6 +281,16 @@ export const DEFAULT_DESIGN: Design = {
     layer: "runner", layerFabric: "gauze", layerColor: "#E9D9B8", runnerWidth: 16,
     napkinFold: "pocket", napkinColor: "#A9B9A0",
     locked: { layerColor: false, napkinColor: false },
+  },
+  setting: {
+    metal: "gold", flatwareMetal: null, chargerMetal: null, rimMetal: null, glassMetal: null,
+    flatware: "classic", pieces: 3, charger: "metal", glaze: "white", plateRim: true,
+    glasses: "wine", glassTint: "clear", glassRim: false, menuCard: true, placeCard: false,
+  },
+  centerpiece: { cpType: "low", cpSecond: "none", vessel: "ceramic", bloom: "garden", palette: "match", fullness: 2, cpHeight: 30, cpByHand: false, items: [] },
+  lighting: {
+    candles: "mixed", candleCount: 2, holderMetal: null, flame: "warm", flicker: true, taperHeight: 10, lightByHand: false,
+    overhead: "venue", recipe: null, locked: { overhead: false, dimmer: false, candles: false },
   },
   overrides: { tables: {}, seats: {} },
 };
@@ -364,7 +450,7 @@ function nearestSwatch(hex: string): Swatch {
 }
 
 export function setVenue(d: Design, key: VenueKey): Design {
-  return { ...d, venue: { ...d.venue, key, houseLights: venueFor(key).houseLights } };
+  return { ...d, venue: { ...d.venue, key, houseLights: d.lighting.locked.dimmer ? d.venue.houseLights : venueFor(key).houseLights } };
 }
 
 /** Guests are coupled to the table plan; seats stay as they are. */
@@ -400,6 +486,9 @@ export function parseDesign(raw: unknown): Design | null {
     venue: { ...DEFAULT_DESIGN.venue, ...d.venue },
     table: { ...DEFAULT_DESIGN.table, ...d.table },
     linens: { ...DEFAULT_DESIGN.linens, ...d.linens, locked: { ...DEFAULT_DESIGN.linens.locked, ...d.linens.locked } },
+    setting: { ...DEFAULT_DESIGN.setting, ...d.setting },
+    centerpiece: { ...DEFAULT_DESIGN.centerpiece, ...d.centerpiece, items: Array.isArray(d.centerpiece?.items) ? d.centerpiece.items : [] },
+    lighting: { ...DEFAULT_DESIGN.lighting, ...d.lighting, locked: { ...DEFAULT_DESIGN.lighting.locked, ...d.lighting?.locked } },
     overrides: { tables: { ...d.overrides?.tables }, seats: { ...d.overrides?.seats } },
   };
 }
@@ -411,11 +500,15 @@ export function initialDesign(guestEstimate: number | null): Design {
 
 // ---------- Scoped edits ----------
 
+const SECTION_OF: Record<string, "linens" | "table" | "setting" | "centerpiece" | "lighting"> = Object.fromEntries([
+  ...LINEN_KEYS.map((k) => [k, "linens"]), ...CHAIR_KEYS.map((k) => [k, "table"]), ...SETTING_KEYS.map((k) => [k, "setting"]),
+  ...CP_KEYS.map((k) => [k, "centerpiece"]), ...LIGHT_KEYS.map((k) => [k, "lighting"]),
+]);
+const pick = <T extends object>(o: T, keys: readonly string[]) => Object.fromEntries(keys.map((k) => [k, (o as Record<string, unknown>)[k]]));
+
 /** The shared style every table starts from. */
 export function baseStyle(d: Design): TableStyle {
-  const { drop, fabric, cloth, layer, layerFabric, layerColor, runnerWidth, napkinFold, napkinColor } = d.linens;
-  const { chair, frame, cushion } = d.table;
-  return { drop, fabric, cloth, layer, layerFabric, layerColor, runnerWidth, napkinFold, napkinColor, chair, frame, cushion };
+  return { ...pick(d.linens, LINEN_KEYS), ...pick(d.table, CHAIR_KEYS), ...pick(d.setting, SETTING_KEYS), ...pick(d.centerpiece, CP_KEYS), ...pick(d.lighting, LIGHT_KEYS) } as TableStyle;
 }
 /** What one table actually looks like: shared style plus its own changes. */
 export function tableStyle(d: Design, table: number): TableStyle {
@@ -423,8 +516,7 @@ export function tableStyle(d: Design, table: number): TableStyle {
 }
 /** What one seat looks like: its table's style plus its own changes. */
 export function seatStyle(d: Design, table: number, seat: number): SeatStyle {
-  const t = tableStyle(d, table);
-  return { chair: t.chair, frame: t.frame, cushion: t.cushion, napkinFold: t.napkinFold, napkinColor: t.napkinColor, ...d.overrides.seats[seatKey(table, seat)] };
+  return { ...(pick(tableStyle(d, table), SEAT_FIELDS) as SeatStyle), ...d.overrides.seats[seatKey(table, seat)] };
 }
 
 const isSeatField = (k: string): k is SeatField => (SEAT_FIELDS as readonly string[]).includes(k);
@@ -448,12 +540,12 @@ function strip<T extends object>(rec: Record<string, Partial<T>>, keys: string[]
 export function applyStyle(d: Design, patch: Partial<TableStyle>, mode: Mode, sel: Selection): Design {
   const keys = Object.keys(patch);
   if (mode === "all") {
-    const linens = { ...d.linens }, table = { ...d.table };
+    const next = { ...d, linens: { ...d.linens }, table: { ...d.table }, setting: { ...d.setting }, centerpiece: { ...d.centerpiece }, lighting: { ...d.lighting } };
     for (const [k, v] of Object.entries(patch)) {
-      if (k === "chair" || k === "frame" || k === "cushion") (table as Record<string, unknown>)[k] = v;
-      else (linens as Record<string, unknown>)[k] = v;
+      const sec = SECTION_OF[k];
+      if (sec) (next[sec] as Record<string, unknown>)[k] = v;
     }
-    return { ...d, linens, table, overrides: { tables: strip(d.overrides.tables, keys), seats: strip(d.overrides.seats, keys) } };
+    return { ...next, overrides: { tables: strip(d.overrides.tables, keys), seats: strip(d.overrides.seats, keys) } };
   }
   const tId = String(sel.table);
   const tablePatch: Partial<TableStyle> = {}, seatPatch: Partial<SeatStyle> = {};
@@ -499,3 +591,144 @@ export function clothPatch(d: Design, style: TableStyle, hex: string): Partial<T
   const tmp = setClothColor({ ...d, linens: { ...d.linens, cloth: style.cloth, layerColor: style.layerColor, napkinColor: style.napkinColor } }, hex);
   return { cloth: hex, layerColor: tmp.linens.layerColor, napkinColor: tmp.linens.napkinColor };
 }
+
+// ---------- Place setting rules ----------
+
+export const METALS: { key: Metal; name: string; hex: string }[] = [
+  { key: "gold", name: "Gold", hex: "#C9A15A" },
+  { key: "silver", name: "Silver", hex: "#C9CCD1" },
+  { key: "copper", name: "Copper", hex: "#B87350" },
+  { key: "black", name: "Matte black", hex: "#26262A" },
+];
+export const metalHex = (m: Metal) => METALS.find((x) => x.key === m)!.hex;
+export type MetalSlot = "flatwareMetal" | "chargerMetal" | "rimMetal" | "glassMetal";
+export const METAL_SLOTS: { key: MetalSlot; name: string }[] = [
+  { key: "flatwareMetal", name: "Flatware" },
+  { key: "chargerMetal", name: "Charger" },
+  { key: "rimMetal", name: "Plate rim" },
+  { key: "glassMetal", name: "Glass rim" },
+];
+/** The metal each slot actually shows: its own if unlinked, else the shared one. */
+export function metalsOf(s: Pick<TableStyle, "metal" | MetalSlot>): Record<MetalSlot, Metal> {
+  return { flatwareMetal: s.flatwareMetal ?? s.metal, chargerMetal: s.chargerMetal ?? s.metal, rimMetal: s.rimMetal ?? s.metal, glassMetal: s.glassMetal ?? s.metal };
+}
+export const FLATWARE: { key: FlatwareStyle; name: string }[] = [
+  { key: "classic", name: "Classic" }, { key: "modern", name: "Modern slim" }, { key: "hammered", name: "Hammered" },
+];
+export const PIECES: { key: 2 | 3 | 5; name: string; note: string }[] = [
+  { key: 2, name: "2 pieces", note: "Fork and knife" },
+  { key: 3, name: "3 pieces", note: "Adds a spoon" },
+  { key: 5, name: "5 pieces", note: "Salad fork and dessert spoon too" },
+];
+export const CHARGERS: { key: Charger; name: string }[] = [
+  { key: "none", name: "No charger" }, { key: "metal", name: "Metal" }, { key: "rattan", name: "Rattan" }, { key: "glass", name: "Glass" }, { key: "wood", name: "Wood slice" },
+];
+export const GLAZES: { key: Glaze; name: string; hex: string }[] = [
+  { key: "white", name: "White", hex: "#FBFAF6" }, { key: "ivory", name: "Ivory", hex: "#F1E9D8" }, { key: "speckled", name: "Speckled", hex: "#E6E0D2" },
+  { key: "sage", name: "Sage", hex: "#B7C4AE" }, { key: "charcoal", name: "Charcoal", hex: "#3B3D42" },
+];
+export const GLASSES: { key: Glasses; name: string; note: string }[] = [
+  { key: "water", name: "Water", note: "One glass" }, { key: "wine", name: "Water + wine", note: "Two glasses" }, { key: "full", name: "Water, wine, flute", note: "Three glasses" },
+];
+export const glassCount = (g: Glasses) => (g === "water" ? 1 : g === "wine" ? 2 : 3);
+export const TINTS: { key: GlassTint; name: string; hex: string }[] = [
+  { key: "clear", name: "Clear", hex: "#FFFFFF" }, { key: "smoke", name: "Smoke", hex: "#8A8D93" }, { key: "amber", name: "Amber", hex: "#D9A45B" }, { key: "blush", name: "Blush", hex: "#EBC2BB" },
+];
+
+export type SettingLook = { key: string; name: string; apply: Partial<Design["setting"]> };
+const LINKED = { flatwareMetal: null, chargerMetal: null, rimMetal: null, glassMetal: null };
+/** Whole-setting looks, the first thing the Place setting step offers. A look relinks every metal. */
+export const SETTING_LOOKS: SettingLook[] = [
+  { key: "classic-gold", name: "Classic Gold", apply: { ...LINKED, metal: "gold", flatware: "classic", pieces: 3, charger: "metal", glaze: "white", plateRim: true, glasses: "wine", glassTint: "clear", glassRim: true } },
+  { key: "modern-black", name: "Modern Black", apply: { ...LINKED, metal: "black", flatware: "modern", pieces: 3, charger: "none", glaze: "speckled", plateRim: false, glasses: "wine", glassTint: "smoke", glassRim: false } },
+  { key: "garden-rattan", name: "Garden Rattan", apply: { ...LINKED, metal: "gold", flatware: "classic", pieces: 3, charger: "rattan", glaze: "ivory", plateRim: false, glasses: "wine", glassTint: "blush", glassRim: false } },
+  { key: "vintage-brass", name: "Vintage Brass", apply: { ...LINKED, metal: "copper", flatware: "hammered", pieces: 5, charger: "wood", glaze: "sage", plateRim: true, glasses: "full", glassTint: "amber", glassRim: false } },
+  { key: "minimal-steel", name: "Minimal Steel", apply: { ...LINKED, metal: "silver", flatware: "modern", pieces: 2, charger: "glass", glaze: "white", plateRim: false, glasses: "water", glassTint: "clear", glassRim: false } },
+];
+
+const luminance = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+/** The default glaze contrasts with the linen: white plates vanish on a white cloth. */
+export function suggestGlaze(clothHex: string, bare: boolean): Glaze {
+  if (bare) return "white";
+  const l = luminance(clothHex);
+  return l > 0.92 ? "ivory" : l > 0.8 ? "white" : l < 0.25 ? "white" : "ivory";
+}
+
+// ---------- Centerpiece rules ----------
+
+export const CP_TYPES: { key: CpType; name: string; note: string }[] = [
+  { key: "low", name: "Low floral", note: "Easy to talk over" },
+  { key: "tall", name: "Tall floral", note: "Blooms above eye level" },
+  { key: "garland", name: "Garland", note: "Greenery down the middle" },
+  { key: "bud", name: "Bud vases", note: "A cluster of small stems" },
+  { key: "tree", name: "Blossom tree", note: "A showpiece" },
+  { key: "none", name: "None", note: "Candles only" },
+];
+export const VESSELS: { key: Vessel; name: string }[] = [
+  { key: "ceramic", name: "Ceramic" }, { key: "glass", name: "Glass" }, { key: "metal", name: "Metal" }, { key: "stone", name: "Stone" },
+];
+export const BLOOMS: { key: Bloom; name: string; note: string }[] = [
+  { key: "garden", name: "Garden mix", note: "Soft and full" },
+  { key: "roses", name: "Roses", note: "Round and classic" },
+  { key: "wild", name: "Wildflower", note: "Loose and airy" },
+  { key: "greens", name: "Mostly greens", note: "Leafy, few blooms" },
+];
+export const PALETTES: { key: Palette; name: string; colors: string[] }[] = [
+  { key: "match", name: "Matches your linens", colors: [] },
+  { key: "white", name: "All white", colors: ["#FBFBF8", "#F4EEE1", "#EDE6D3", "#FFFFFF"] },
+  { key: "blush", name: "Blush and cream", colors: ["#EFCFC4", "#F4EEE1", "#D9A9A0", "#F7E3DC"] },
+  { key: "jewel", name: "Jewel tones", colors: ["#6A2732", "#7A3E6B", "#2F5A47", "#C99A92"] },
+  { key: "sunset", name: "Sunset", colors: ["#E08A5B", "#F0C06A", "#D46A5A", "#F4D9B8"] },
+];
+/** The four bloom colors for a style. "Matches your linens" is built from the cloth, layer and napkin. */
+export function bloomColors(s: Pick<TableStyle, "palette" | "cloth" | "layerColor" | "napkinColor" | "drop">): string[] {
+  if (s.palette !== "match") return PALETTES.find((p) => p.key === s.palette)!.colors;
+  const soft = (hex: string) => { // dark linens get lifted so the flowers still read as flowers
+    if (luminance(hex) > 0.35) return hex;
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).map((v) => Math.round(v + (255 - v) * 0.35));
+    return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+  };
+  const set = [s.drop === "bare" ? "#F4EEE1" : soft(s.cloth), soft(s.layerColor), soft(s.napkinColor), "#F7F2E7"];
+  // If the linens are nearly one color, add a blush so the arrangement isn't flat.
+  return new Set(set).size < 3 ? [set[0], set[1], "#EFCFC4", "#F7F2E7"] : set;
+}
+export const isLong = (shape: Shape) => shape === "rectangle" || shape === "oval";
+/** One centerpiece for every four guests on long tables; one in the middle otherwise. */
+export const centerpieceCount = (t: Pick<Design["table"], "shape" | "seats">) => (isLong(t.shape) ? Math.max(1, Math.round(t.seats / 4)) : 1);
+/** Garland by default on long tables, low floral on round and square. */
+export const defaultCenterpiece = (shape: Shape): CpType => (isLong(shape) ? "garland" : "low");
+export const CP_HEIGHT = { min: 10, max: 42, fix: 30 };
+/** Tall pieces with blooms between 14 and 24 in sit right in the sightline across the table. */
+export function blocksConversation(s: Pick<TableStyle, "cpHeight" | "items">): boolean {
+  return s.items.some((i) => i.kind === "tall" || i.kind === "tree") && s.cpHeight >= 14 && s.cpHeight <= 24;
+}
+
+// ---------- Lighting rules ----------
+
+export const CANDLES: { key: Candles; name: string }[] = [
+  { key: "mixed", name: "Tapers + votives" }, { key: "votives", name: "Votives" }, { key: "tapers", name: "Tapers" }, { key: "pillars", name: "Pillars" }, { key: "none", name: "None" },
+];
+export const FLAMES: { key: Flame; name: string; hex: string }[] = [
+  { key: "warm", name: "Warm", hex: "#FFB860" }, { key: "amber", name: "Amber", hex: "#FF9A3C" }, { key: "white", name: "Soft white", hex: "#FFE9C8" },
+];
+export const OVERHEADS: { key: Overhead; name: string; note: string }[] = [
+  { key: "venue", name: "As the room is", note: "Just the venue's own lights" },
+  { key: "chandeliers", name: "Chandeliers", note: "Crystal over every table" },
+  { key: "string", name: "String lights", note: "Swags of warm bulbs" },
+  { key: "lanterns", name: "Paper lanterns", note: "Soft glowing globes" },
+  { key: "pinspots", name: "Pin spots", note: "A beam on each centerpiece" },
+];
+export type Recipe = { key: string; name: string; note: string; venues: VenueKey[]; houseLights: number; overhead: Overhead; candles: Candles; candleCount: 1 | 2 | 3; flame: Flame };
+export const RECIPES: Recipe[] = [
+  { key: "candlelit", name: "Candlelit Classic", note: "Low room, tapers and votives", venues: ["ballroom"], houseLights: 0.28, overhead: "chandeliers", candles: "mixed", candleCount: 2, flame: "warm" },
+  { key: "garden-glow", name: "Garden Glow", note: "String lights and votives", venues: ["garden"], houseLights: 0.36, overhead: "string", candles: "votives", candleCount: 3, flame: "amber" },
+  { key: "modern-minimal", name: "Modern Minimal", note: "Pin spots and a few pillars", venues: ["loft", "studio"], houseLights: 0.4, overhead: "pinspots", candles: "pillars", candleCount: 1, flame: "white" },
+  { key: "grand-romance", name: "Grand Romance", note: "Chandeliers and many tapers", venues: [], houseLights: 0.22, overhead: "chandeliers", candles: "tapers", candleCount: 3, flame: "warm" },
+  { key: "rustic-bistro", name: "Rustic Bistro", note: "Bulbs overhead, amber votives", venues: ["barn"], houseLights: 0.3, overhead: "string", candles: "votives", candleCount: 2, flame: "amber" },
+];
+/** Recipes with the venue's own first. */
+export function recipesFor(venue: VenueKey): Recipe[] {
+  return [...RECIPES].sort((a, b) => Number(b.venues.includes(venue)) - Number(a.venues.includes(venue)));
+}
+/** The dimmer never goes fully dark, so linens and controls stay readable. */
+export const DIMMER_FLOOR = 0.12;

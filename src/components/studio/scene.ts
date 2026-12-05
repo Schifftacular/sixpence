@@ -5,7 +5,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { FRAMES, seatStyle, tablePlan, tableStyle, type Design, type Selection, type Shape, type StepKey } from "@/lib/studio/design";
+import { FLAMES, FRAMES, seatStyle, tablePlan, tableStyle, type Design, type Selection, type Shape, type StepKey } from "@/lib/studio/design";
+import { buildItems, buildSettings } from "./pieces";
 import { brickMap, concreteMap, grassMap, parquetMap, plankMap, sequinMap, weaveBump, woodMap } from "./textures";
 
 const IN = 0.0254;
@@ -15,7 +16,8 @@ export type HotspotKey = "room" | "chair" | "cloth" | "setting" | "centerpiece" 
 export const HOTSPOT_STEP: Record<HotspotKey, StepKey> = {
   room: "venue", chair: "table", cloth: "linens", setting: "setting", centerpiece: "centerpieces", candle: "lighting",
 };
-export type HandleKey = "size" | "hem";
+export type HandleKey = "size" | "hem" | "height" | "item";
+export type Shot = "guest" | "overhead" | "hero" | "detail";
 export type ScreenPoint = { x: number; y: number; visible: boolean };
 
 type Pt = { x: number; z: number; nx: number; nz: number; s: number };
@@ -422,7 +424,7 @@ function buildVenue(d: Design): Venue {
 
 // ---------- The table ----------
 
-type Built = { group: THREE.Group; cloth: THREE.Group; dispose: () => void; points: Record<HotspotKey, THREE.Vector3>; dims: { L: number; W: number; drop: number } };
+type Built = { flames: THREE.Vector3[]; group: THREE.Group; cloth: THREE.Group; dispose: () => void; points: Record<HotspotKey, THREE.Vector3>; dims: { L: number; W: number; drop: number } };
 
 function buildTable(d: Design, ti: number, withSettings: boolean): Built {
   const t = d.table;
@@ -528,101 +530,18 @@ function buildTable(d: Design, ti: number, withSettings: boolean): Built {
     group.add(chairs);
     if (cushions) group.add(cushions);
   }
-  // Default place settings and centerpiece (styled in phase 2; here so the table is never bare).
+  // Place settings, then everything placed on the table.
   const center = new THREE.Vector3(0, TOP_Y, 0);
   let candleTop = new THREE.Vector3(0, TOP_Y + 10 * IN, 0);
+  let cpTop: THREE.Vector3 | null = null;
+  let flames: THREE.Vector3[] = [];
   if (withSettings) {
-    const n = seats.length;
-    const charger = new THREE.InstancedMesh(keep(new THREE.CylinderGeometry(6.5 * IN, 6.5 * IN, 0.3 * IN, 40)), keep(metal("#C9A15A", 0.35)), n);
-    const plate = new THREE.InstancedMesh(keep(new THREE.CylinderGeometry(5.2 * IN, 4.2 * IN, 0.5 * IN, 40)), keep(new THREE.MeshStandardMaterial({ color: "#FBFAF6", roughness: 0.25 })), n);
-    const fork = new THREE.InstancedMesh(keep(new THREE.BoxGeometry(0.6 * IN, 0.12 * IN, 7.5 * IN)), keep(metal("#C9A15A", 0.25)), n * 2);
-    const glassGeo = keep(new THREE.LatheGeometry([0, 1.3, 1.4, 0.25, 0.25, 1.1, 1.5, 1.45].map((r, i) => new THREE.Vector2(r * IN, [0, 0.1, 0.25, 0.4, 3.5, 4.2, 6.5, 7.5][i] * IN)), 20));
-    const glass = new THREE.InstancedMesh(glassGeo, keep(new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.05, metalness: 0, transparent: true, opacity: 0.28, clearcoat: 1, depthWrite: false })), n);
-    // Napkins follow each seat's own look.
-    const napkinGroups = new Map<string, number[]>();
-    seatLooks.forEach((st, i) => { const k = `${st.napkinFold}|${st.napkinColor}`; napkinGroups.set(k, [...(napkinGroups.get(k) ?? []), i]); });
-    const napkinAt = new Map<number, [THREE.InstancedMesh, number]>();
-    for (const [k, idx] of napkinGroups) {
-      const [fold, color] = k.split("|");
-      const nm = new THREE.InstancedMesh(keep(napkinGeometry(fold)), keep(fabricMaterial("linen", color)), idx.length);
-      nm.castShadow = true;
-      nm.userData = { kind: "chair", seats: idx };
-      idx.forEach((si, j) => napkinAt.set(si, [nm, j]));
-      group.add(nm);
-    }
-    seats.forEach((s, i) => {
-      const inset = 9 * IN;
-      const px = s.x - s.nx * inset, pz = s.z - s.nz * inset;
-      const ang = Math.atan2(-s.nx, -s.nz);
-      q.setFromAxisAngle(up, ang);
-      const one = new THREE.Vector3(1, 1, 1);
-      m4.compose(new THREE.Vector3(px, TOP_Y + 0.15 * IN, pz), q, one); charger.setMatrixAt(i, m4);
-      m4.compose(new THREE.Vector3(px, TOP_Y + 0.55 * IN, pz), q, one); plate.setMatrixAt(i, m4);
-      m4.compose(new THREE.Vector3(px, TOP_Y + 0.8 * IN, pz), q, one); { const [nm, j] = napkinAt.get(i)!; nm.setMatrixAt(j, m4); }
-      // Fork to the guest's left, knife to the right (guest faces -normal).
-      const rx = -s.nz, rz = s.nx; // guest's right-hand direction
-      m4.compose(new THREE.Vector3(px - rx * 7.5 * IN, TOP_Y + 0.1 * IN, pz - rz * 7.5 * IN), q, one); fork.setMatrixAt(i * 2, m4);
-      m4.compose(new THREE.Vector3(px + rx * 7.5 * IN, TOP_Y + 0.1 * IN, pz + rz * 7.5 * IN), q, one); fork.setMatrixAt(i * 2 + 1, m4);
-      m4.compose(new THREE.Vector3(px + rx * 6 * IN - s.nx * 6 * IN, TOP_Y, pz + rz * 6 * IN - s.nz * 6 * IN), q, one); glass.setMatrixAt(i, m4);
-    });
-    charger.receiveShadow = plate.receiveShadow = true;
-    group.add(charger, plate, fork, glass);
-
-    // Low floral centerpiece with candles; banquet and oval tables get three along the middle.
-    const spots = t.shape === "rectangle" || t.shape === "oval" ? [-L / 3, 0, L / 3] : [0];
-    const bloomColors = ["#F4EEE1", "#EFCFC4", "#E9D9B8", "#D9A9A0"].map((c) => keep(new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 })));
-    const leaf = keep(new THREE.MeshStandardMaterial({ color: "#5E7A55", roughness: 0.8 }));
-    const vase = keep(new THREE.MeshStandardMaterial({ color: "#E8E2D6", roughness: 0.3 }));
-    const bloomGeo = keep(new THREE.IcosahedronGeometry(1.7 * IN, 1));
-    const leafGeo = keep(new THREE.SphereGeometry(1.2 * IN, 6, 4));
-    const wax = keep(new THREE.MeshStandardMaterial({ color: "#F6F0E4", roughness: 0.6 }));
-    const flame = keep(new THREE.MeshBasicMaterial({ color: "#ffcc66" }));
-    const candleGeo = keep(new THREE.CylinderGeometry(0.45 * IN, 0.45 * IN, 1, 12));
-    const flameGeo = keep(new THREE.ConeGeometry(0.22 * IN, 0.9 * IN, 8));
-    const vaseGeo = keep(new THREE.CylinderGeometry(3 * IN, 2.4 * IN, 3.5 * IN, 24));
-    let seed = 1;
-    const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const bins = new Map<THREE.Material, THREE.BufferGeometry[]>();
-    const put = (m: THREE.Mesh) => {
-      m.updateMatrix();
-      const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrix);
-      const mat = m.material as THREE.Material;
-      bins.set(mat, [...(bins.get(mat) ?? []), g]);
-    };
-    for (const sx of spots) {
-      const v = new THREE.Mesh(vaseGeo, vase);
-      v.position.set(sx, TOP_Y + 1.75 * IN, 0);
-      put(v);
-      for (let i = 0; i < 26; i++) {
-        const a = r() * Math.PI * 2, rad = r() * 4.5 * IN, h = 4 * IN + r() * 3.5 * IN - rad * 0.5;
-        const isLeaf = i % 3 === 0;
-        const m = new THREE.Mesh(isLeaf ? leafGeo : bloomGeo, isLeaf ? leaf : bloomColors[i % bloomColors.length]);
-        m.position.set(sx + Math.cos(a) * rad * (isLeaf ? 1.3 : 1), TOP_Y + h, Math.sin(a) * rad * (isLeaf ? 1.3 : 1) * (t.shape === "round" || t.shape === "square" ? 1 : 0.8));
-        m.scale.setScalar(0.8 + r() * 0.5);
-        m.castShadow = true;
-        put(m);
-      }
-      const heights = [8, 11, 14];
-      heights.forEach((h, i) => {
-        const a = (i / 3) * Math.PI * 2 + 0.5;
-        const cx = sx + Math.cos(a) * 7.5 * IN, cz = Math.sin(a) * 7.5 * IN;
-        const c = new THREE.Mesh(candleGeo, wax);
-        c.scale.y = h * IN;
-        c.position.set(cx, TOP_Y + (h * IN) / 2, cz);
-        const f = new THREE.Mesh(flameGeo, flame);
-        f.position.set(cx, TOP_Y + h * IN + 0.5 * IN, cz);
-        put(c); put(f);
-        if (sx === spots[0] && i === 2) candleTop = new THREE.Vector3(cx, TOP_Y + h * IN + 0.6 * IN, cz);
-      });
-    }
-    // Bake the many small pieces into one mesh per material (a dozen tables stay smooth on a phone).
-    for (const [mat, geos] of bins) {
-      const merged = keep(mergeGeometries(geos)!);
-      geos.forEach((g) => g.dispose());
-      const mesh = new THREE.Mesh(merged, mat);
-      mesh.castShadow = true;
-      group.add(mesh);
-    }
+    const ctx = { d, ti, style: l, seats, seatLooks, group, topY: TOP_Y, keep, fabricMaterial, napkinGeometry };
+    buildSettings(ctx);
+    const items = buildItems(ctx);
+    flames = items.flames;
+    cpTop = items.cpTop;
+    if (flames.length) candleTop = flames.reduce((best, f) => (f.y > best.y ? f : best), flames[0]).clone();
   }
 
   const s0 = seats[0] ?? { x: L / 2, z: 0, nx: 1, nz: 0 };
@@ -633,11 +552,11 @@ function buildTable(d: Design, ti: number, withSettings: boolean): Built {
     chair: new THREE.Vector3(sFront.x + sFront.nx * 17 * IN, 34 * IN, sFront.z + sFront.nz * 17 * IN),
     cloth: new THREE.Vector3(Math.cos(Math.PI / 4) * (er + 1.5 * IN), l.drop === "bare" ? TOP_Y - 0.6 * IN : TOP_Y - Math.min(drop, 14 * IN), Math.sin(Math.PI / 4) * (er + 1.5 * IN)),
     setting: new THREE.Vector3(sFront.x - sFront.nx * 9 * IN, TOP_Y + 2 * IN, sFront.z - sFront.nz * 9 * IN),
-    centerpiece: center.clone().add(new THREE.Vector3(0, 8 * IN, 0)),
+    centerpiece: cpTop ?? center.clone().add(new THREE.Vector3(0, 3 * IN, 0)),
     candle: candleTop,
   };
   return {
-    group, cloth, points, dims: { L, W, drop },
+    group, cloth, points, flames, dims: { L, W, drop },
     dispose: () => disposables.forEach((x) => x.dispose()),
   };
 }
@@ -719,6 +638,7 @@ export class StudioScene {
     this.controls.autoRotateSpeed = 0.35;
     this.controls.addEventListener("start", () => {
       this.fly = null;
+      this.path = null;
       if (!this.touched) { this.touched = true; this.controls.autoRotate = false; this.events.onFirstTouch?.(); }
       this.events.onOrbit?.(true);
     });
@@ -750,6 +670,8 @@ export class StudioScene {
     }
   }
 
+  /** Turn dragging-to-look-around off while a piece is being dragged. */
+  setOrbit(on: boolean) { this.controls.enabled = on; }
   stopAutoRotate() { this.touched = true; this.controls.autoRotate = false; }
 
   setDesign(d: Design) {
@@ -763,7 +685,8 @@ export class StudioScene {
       this.scene.background = this.venue.background;
       this.scene.fog = new THREE.Fog(this.venue.background, 16, 38);
     }
-    const tableChanged = !prev || JSON.stringify(prev.table) !== JSON.stringify(d.table) || JSON.stringify(prev.linens) !== JSON.stringify(d.linens) || JSON.stringify(prev.overrides) !== JSON.stringify(d.overrides);
+    const strip = (x: Design) => JSON.stringify([x.table, x.linens, x.setting, x.centerpiece, { ...x.lighting, overhead: 0, recipe: 0, locked: 0 }, x.overrides]);
+    const tableChanged = !prev || strip(prev) !== strip(d);
     if (tableChanged) {
       const layoutSame = prev && JSON.stringify(prev.table) === JSON.stringify(d.table);
       this.tables.forEach((t) => this.scene.remove(t.group));
@@ -779,7 +702,8 @@ export class StudioScene {
       this.builts = [];
       this.tables = spots.map(([x, z], ti) => {
         const seatOv = Object.entries(d.overrides.seats).filter(([k]) => k.startsWith(`${ti}:`)).map(([k, v]) => [k.split(":")[1], v]);
-        const key = JSON.stringify([tableStyle(d, ti), seatOv]);
+        const st = tableStyle(d, ti);
+        const key = JSON.stringify([st, seatOv, st.items.some((i) => i.kind === "number") ? ti : -1]);
         let built = byLook.get(key);
         if (!built) { built = buildTable(d, ti, true); byLook.set(key, built); this.builts.push(built); }
         const group = built.group.clone();
@@ -795,8 +719,75 @@ export class StudioScene {
       this.placeCandle();
       this.placeMarkers();
     }
+    if (tableChanged || venueChanged || prev?.lighting.overhead !== d.lighting.overhead) this.buildOverhead();
     this.applyLights();
   }
+
+  // ---------- Overhead light ----------
+  private overhead: THREE.Group | null = null;
+  private overLight: THREE.PointLight | THREE.SpotLight | null = null;
+  private overBase = 0;
+  private buildOverhead() {
+    if (this.overhead) { this.scene.remove(this.overhead); disposeTree(this.overhead); }
+    const d = this.design!;
+    const g = new THREE.Group();
+    this.overhead = g;
+    this.overLight = null;
+    const kind = d.lighting.overhead;
+    const spots = this.tables.map((t) => t.pos);
+    const glow = (hex: string, k: number) => new THREE.MeshStandardMaterial({ color: "#fff6e0", emissive: hex, emissiveIntensity: k, roughness: 0.3 });
+    if (kind === "chandeliers") {
+      const crystal = glow("#ffdca0", 1.6), rod = new THREE.MeshStandardMaterial({ color: "#8a7446", metalness: 0.9, roughness: 0.4 });
+      const bead = new THREE.SphereGeometry(0.045, 8, 6);
+      spots.slice(0, 7).forEach((p) => {
+        for (const [rad, y, n] of [[0.42, 3.25, 12], [0.26, 3.05, 8]] as const)
+          for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; const m = new THREE.Mesh(bead, crystal); m.position.set(p.x + Math.cos(a) * rad, y, p.z + Math.sin(a) * rad); g.add(m); }
+        const core = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), crystal); core.position.set(p.x, 2.95, p.z); g.add(core);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 2.2, 6), rod); stem.position.set(p.x, 4.4, p.z); g.add(stem);
+      });
+      this.overLight = new THREE.PointLight("#ffd9a0", 0, 7, 1.6); this.overBase = 7;
+    } else if (kind === "string") {
+      const bulbMat = glow("#ffcf7a", 2.2), bulb = new THREE.SphereGeometry(0.035, 8, 6);
+      const zs = [...new Set(spots.map((p) => Math.round(p.z * 10) / 10))];
+      const xs = spots.map((p) => p.x), x0 = Math.min(...xs) - 2.2, x1 = Math.max(...xs) + 2.2;
+      [...zs.map((z) => z - 0.9), ...zs.map((z) => z + 0.9)].forEach((z) => {
+        const n = Math.round((x1 - x0) / 0.28);
+        for (let i = 0; i <= n; i++) { const t = i / n; const m = new THREE.Mesh(bulb, bulbMat); m.position.set(x0 + (x1 - x0) * t, 3.25 - Math.sin(t * Math.PI) * 0.55, z); g.add(m); }
+      });
+      this.overLight = new THREE.PointLight("#ffc979", 0, 8, 1.5); this.overBase = 5;
+    } else if (kind === "lanterns") {
+      const paper = glow("#ffe2b0", 1.1);
+      spots.slice(0, 9).forEach((p, i) => {
+        [[-0.35, 3.1, 0.2, 0.24], [0.3, 2.75, -0.25, 0.17], [0.05, 3.45, 0.35, 0.2]].forEach(([dx, y, dz, r], k) => {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), paper); m.position.set(p.x + dx + (i % 2) * 0.1, y + (k % 2) * 0.05, p.z + dz); g.add(m);
+        });
+      });
+      this.overLight = new THREE.PointLight("#ffe0b0", 0, 7, 1.5); this.overBase = 5;
+    } else if (kind === "pinspots") {
+      const can = new THREE.MeshStandardMaterial({ color: "#151515", roughness: 0.5, metalness: 0.6 });
+      spots.slice(0, 9).forEach((p) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.16, 12), can); m.position.set(p.x + 0.5, 4.3, p.z + 0.6); g.add(m); });
+      const sp = new THREE.SpotLight("#fff2dc", 0, 9, 0.17, 0.55, 1.2);
+      g.add(sp.target);
+      this.overLight = sp; this.overBase = 60;
+    }
+    if (this.overLight) g.add(this.overLight);
+    this.scene.add(g);
+    this.placeOverLight();
+  }
+  private placeOverLight() {
+    const l = this.overLight;
+    if (!l || !this.hero) return;
+    const p = this.heroPos;
+    if ((l as THREE.SpotLight).isSpotLight) {
+      l.position.set(p.x + 0.5, 4.3, p.z + 0.6);
+      const tgt = this.heroPoint("centerpiece");
+      (l as THREE.SpotLight).target.position.copy(tgt);
+      (l as THREE.SpotLight).target.updateMatrixWorld();
+    } else l.position.set(p.x, 2.9, p.z);
+  }
+  private dim: number | null = null;
+  /** Temporarily show the room at another brightness (the reveal) without changing the design. */
+  setDim(v: number | null) { this.dim = v; this.applyLights(); }
   private tables: { group: THREE.Group; built: Built; pos: THREE.Vector3 }[] = [];
   private builts: Built[] = [];
   private focus = 0;
@@ -809,8 +800,22 @@ export class StudioScene {
   private get heroPos() { return this.tables[this.focus]?.pos ?? new THREE.Vector3(); }
   private heroPoint(k: HotspotKey) { return this.hero!.points[k].clone().add(this.heroPos); }
 
+  private flicker = true;
+  private flameCount = 0;
   private placeCandle() {
-    if (this.hero) this.candle.position.copy(this.heroPoint("candle")).add(new THREE.Vector3(0, 0.05, 0));
+    if (!this.hero || !this.design) return;
+    const f = this.hero.flames;
+    this.flameCount = f.length;
+    const st = tableStyle(this.design, this.focus);
+    this.flicker = st.flicker;
+    this.candle.color.set(FLAMES.find((x) => x.key === st.flame)?.hex ?? "#ffb860");
+    if (f.length) {
+      // One light stands in for all the flames: at their centre, just above the tallest.
+      const c = f.reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(1 / f.length);
+      c.y = Math.min(Math.max(...f.map((v) => v.y)) + 0.06, TOP_Y + 0.45);
+      this.candle.position.copy(c.add(this.heroPos));
+    }
+    this.placeOverLight();
   }
 
   /** Show which table or chair "Just this one" will change. Pass null to hide (All mode). */
@@ -875,13 +880,15 @@ export class StudioScene {
 
   private applyLights() {
     if (!this.venue || !this.design) return;
-    const h = this.design.venue.houseLights; // 0..1
+    const h = this.dim ?? this.design.venue.houseLights; // 0..1
     const lv = Math.max(0.12, h); // floor so linens stay readable
-    this.venue.hemi.intensity = 0.15 + lv * 0.9;
-    this.venue.key.intensity = 0.25 + lv * 1.5;
+    const dark = Math.pow(lv, 1.6); // evening should read as evening, not a slightly dimmer day
+    this.venue.hemi.intensity = 0.03 + dark * 1.1;
+    this.venue.key.intensity = 0.04 + dark * 1.8;
     this.venue.accents.forEach((l, i) => { l.intensity = this.venue!.accentBase[i] * (0.4 + (1 - h) * 0.9); });
-    this.candle.intensity = 0.4 + (1 - h) * 2.2;
-    this.scene.environmentIntensity = 0.1 + lv * 0.35;
+    this.candle.intensity = this.flameCount ? (0.4 + (1 - h) * 2.2) * Math.min(1.7, 0.45 + this.flameCount / 7) : 0;
+    if (this.overLight) this.overLight.intensity = this.overBase * (0.45 + (1 - h) * 0.75);
+    this.scene.environmentIntensity = 0.04 + dark * 0.42;
     this.renderer.toneMappingExposure = 0.78 + lv * 0.3;
   }
 
@@ -895,7 +902,7 @@ export class StudioScene {
   }
 
   /** Camera views per step, scaled to the table (relative to the focused table). */
-  viewFor(step: StepKey | HotspotKey) {
+  viewFor(step: StepKey | HotspotKey | Shot | "arrange" | "overheadLight") {
     const d = this.design;
     const span = d ? Math.max(d.table.length, d.table.width) * IN : 1.5;
     const k = span / 1.5;
@@ -912,12 +919,29 @@ export class StudioScene {
         const p = this.hero?.points.setting.clone() ?? new THREE.Vector3(0, TOP_Y, 0.6);
         return { pos: p.clone().add(new THREE.Vector3(0.1, 0.55, 0.75)), target: p.clone() };
       }
-      case "centerpieces": case "centerpiece": case "lighting": case "candle":
-        return { pos: new THREE.Vector3(0.4, 1.15, 1.05 + span * 0.5), target: new THREE.Vector3(0, 0.85, 0) };
+      case "centerpieces": case "centerpiece": case "lighting": case "candle": {
+        // A seated guest's view of the centerpiece, so scale and sightline read at once.
+        const dir = d ? gapDir(d.table) : new THREE.Vector3(0.3, 0, 1).normalize();
+        const tall = this.hero ? this.hero.points.centerpiece.y - TOP_Y : 0.2;
+        return { pos: dir.clone().multiplyScalar(span * 0.5 + 0.95 + tall * 0.9).setY(1.2 + tall * 0.25), target: new THREE.Vector3(0, TOP_Y + 0.12 + tall * 0.4, 0) };
+      }
+      case "arrange": return { pos: new THREE.Vector3(0.02, TOP_Y + span * 1.05 + 1.1, span * 0.55 + 0.5), target: new THREE.Vector3(0, TOP_Y, 0) };
+      case "overheadLight": return { pos: new THREE.Vector3(span * 0.7 + 1.6, 0.9, span * 0.9 + 2.2), target: new THREE.Vector3(0, 2.3, 0) };
+      case "guest": {
+        const seats = d ? seatPositions(d.table) : [];
+        const s0 = seats.reduce((best, s) => (s.z > best.z ? s : best), seats[0] ?? { x: 0, z: 0.8, nx: 0, nz: 1 });
+        return { pos: new THREE.Vector3(s0.x + s0.nx * 13 * IN, 46 * IN, s0.z + s0.nz * 13 * IN), target: new THREE.Vector3(0, TOP_Y + 0.14, 0) };
+      }
+      case "overhead": return { pos: new THREE.Vector3(0.01, TOP_Y + span * 1.25 + 1.6, 0.25), target: new THREE.Vector3(0, TOP_Y, 0) };
+      case "hero": return { pos: new THREE.Vector3(1.5 * k + 0.9, 1.45 + 0.2 * k, 1.9 * k + 1), target: new THREE.Vector3(0, 0.75, 0) };
+      case "detail": {
+        const p = this.hero?.points.setting.clone() ?? new THREE.Vector3(0, TOP_Y, 0.6);
+        return { pos: p.clone().add(new THREE.Vector3(0.22, 0.3, 0.42)), target: p.clone() };
+      }
     }
   }
 
-  flyTo(step: StepKey | HotspotKey) {
+  flyTo(step: StepKey | HotspotKey | Shot | "arrange" | "overheadLight") {
     const v = this.offsetView(this.viewFor(step));
     if (!v) return;
     this.stopAutoRotate();
@@ -930,7 +954,7 @@ export class StudioScene {
   }
 
   /** Starting camera without animation. */
-  jumpTo(step: StepKey) {
+  jumpTo(step: StepKey | Shot) {
     const v = this.offsetView(this.viewFor(step));
     if (!v) return;
     this.camera.position.copy(v.pos);
@@ -973,6 +997,104 @@ export class StudioScene {
     const hit = this.rayToPlane(clientX, clientY, new THREE.Plane().setFromNormalAndCoplanarPoint(g, onPlane));
     if (!hit) return null;
     return Math.max(0, Math.min(1, hit.y / TOP_Y));
+  }
+
+  // ---------- Placing pieces ----------
+
+  /** A pointer position as inches from the focused table's centre, on its top. */
+  pointerToTable(clientX: number, clientY: number): { x: number; z: number } | null {
+    const hit = this.rayToPlane(clientX, clientY, new THREE.Plane(new THREE.Vector3(0, 1, 0), -TOP_Y));
+    if (!hit) return null;
+    const p = this.heroPos;
+    return { x: (hit.x - p.x) / IN, z: (hit.z - p.z) / IN };
+  }
+  /** How high a pointer is above the table top, in inches, on the upright plane through the centerpiece. */
+  pointerToHeight(clientX: number, clientY: number): number | null {
+    if (!this.hero) return null;
+    const at = this.heroPoint("centerpiece");
+    const n = this.camera.position.clone().sub(at).setY(0).normalize();
+    const hit = this.rayToPlane(clientX, clientY, new THREE.Plane().setFromNormalAndCoplanarPoint(n, at));
+    return hit ? (hit.y - TOP_Y) / IN : null;
+  }
+  private aids: THREE.Group | null = null;
+  private aidMat = new THREE.MeshBasicMaterial({ color: "#E2B25A", transparent: true, opacity: 0.9, depthTest: false });
+  private ghostMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.55, depthTest: false });
+  private itemAt: THREE.Vector3 | null = null;
+  /**
+   * Everything the placement tool draws on the table: a ring on the selected piece, translucent ghosts where
+   * Repeat copies will land, and guide lines (while dragging, or the mirror line). Inches from the table's centre.
+   */
+  setAids(a: { marker?: { x: number; z: number; r: number } | null; ghosts?: { x: number; z: number; r: number }[]; lines?: ("across" | "along")[]; eyeLine?: boolean } | null) {
+    if (this.aids) { this.scene.remove(this.aids); this.aids.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.aids = null; }
+    this.itemAt = null;
+    if (!a || !this.hero || !this.design) return;
+    const g = new THREE.Group();
+    g.position.copy(this.heroPos);
+    g.renderOrder = 5;
+    const y = TOP_Y + 0.5 * IN;
+    const flat = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, z: number) => { const m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.set(x * IN, y, z * IN); m.renderOrder = 5; g.add(m); return m; };
+    if (a.marker) {
+      const r = (a.marker.r + 1.2) * IN;
+      flat(new THREE.RingGeometry(r, r + 0.35 * IN, 48), this.aidMat, a.marker.x, a.marker.z);
+      this.itemAt = new THREE.Vector3(a.marker.x * IN, TOP_Y + 4 * IN, a.marker.z * IN);
+    }
+    a.ghosts?.forEach((p) => flat(new THREE.CircleGeometry(p.r * IN, 32), this.ghostMat, p.x, p.z));
+    const { L, W } = this.hero.dims;
+    a.lines?.forEach((axis) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(axis === "along" ? L * 0.96 : 0.25 * IN, 0.02 * IN, axis === "along" ? 0.25 * IN : W * 0.96), this.aidMat);
+      m.position.y = y; m.renderOrder = 5; g.add(m);
+    });
+    if (a.eyeLine) {
+      // Seated eye level, about 14 to 24 in above the table: where a centerpiece blocks the view across.
+      const span = Math.max(L, W);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(span * 0.36, span * 0.36, 10 * IN, 40, 1, true), new THREE.MeshBasicMaterial({ color: "#E2B25A", transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
+      band.position.y = TOP_Y + 19 * IN;
+      g.add(band);
+    }
+    this.aids = g;
+    this.scene.add(g);
+  }
+
+  // ---------- Reveal and photo shots ----------
+
+  private path: { pos: THREE.CatmullRomCurve3; target: THREE.CatmullRomCurve3; start: number; dur: number; done?: () => void } | null = null;
+  /** The finale: wide, a sweep around the table, then down to a guest's seat. */
+  playReveal(dur = 6000, done?: () => void) {
+    this.stopAutoRotate();
+    this.fly = null;
+    const hp = this.heroPos;
+    const v = (k: "venue" | "guest") => this.viewFor(k)!;
+    const wide = v("venue"), guest = v("guest");
+    const span = this.design ? Math.max(this.design.table.length, this.design.table.width) * IN : 1.5;
+    const around = (a: number, r: number, y: number) => new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+    const a1 = Math.atan2(guest.pos.z, guest.pos.x);
+    const pts = [wide.pos, around(a1 + 2.1, span * 0.5 + 2.6, 1.9), around(a1 + 1.0, span * 0.5 + 1.9, 1.5), around(a1 + 0.3, span * 0.5 + 1.1, 1.3), guest.pos].map((p) => p.clone().add(hp));
+    const tg = [wide.target, new THREE.Vector3(0, 0.8, 0), new THREE.Vector3(0, 0.85, 0), new THREE.Vector3(0, 0.88, 0), guest.target].map((p) => p.clone().add(hp));
+    if (this.reduced) {
+      this.camera.position.copy(pts[pts.length - 1]);
+      this.controls.target.copy(tg[tg.length - 1]);
+      done?.();
+      return;
+    }
+    this.path = { pos: new THREE.CatmullRomCurve3(pts), target: new THREE.CatmullRomCurve3(tg), start: performance.now(), dur, done };
+  }
+  stopReveal() { this.path = null; }
+  /** A picture of another design from the same camera (for before/after and compare). */
+  snapshotOf(d: Design): string {
+    const cur = this.design;
+    if (!cur) return "";
+    const aids = this.aids, ring = this.tableRing?.visible, dot = this.seatDot?.visible;
+    if (aids) aids.visible = false;
+    if (this.tableRing) this.tableRing.visible = false;
+    if (this.seatDot) this.seatDot.visible = false;
+    this.setDesign(d);
+    const shot = this.snapshot();
+    this.setDesign(cur);
+    if (aids) aids.visible = true;
+    if (this.tableRing) this.tableRing.visible = !!ring;
+    if (this.seatDot) this.seatDot.visible = !!dot;
+    this.settleStart = 0;
+    return shot;
   }
 
   private rayToPlane(cx: number, cy: number, plane: THREE.Plane) {
@@ -1029,6 +1151,13 @@ export class StudioScene {
       this.controls.target.lerpVectors(this.fly.tFrom, this.fly.tTo, e);
       if (t >= 1) this.fly = null;
     }
+    if (this.path) {
+      const t = Math.min(1, (now - this.path.start) / this.path.dur);
+      const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      this.camera.position.copy(this.path.pos.getPoint(e));
+      this.controls.target.copy(this.path.target.getPoint(e));
+      if (t >= 1) { const done = this.path.done; this.path = null; done?.(); }
+    }
     // A small settle when linens change: proportionate feedback, not a flourish.
     const cloth = this.tables[this.focus]?.group.getObjectByName("cloth");
     if (cloth && this.settleStart) {
@@ -1037,7 +1166,7 @@ export class StudioScene {
       else cloth.scale.y = 1 - 0.018 * Math.sin(t * Math.PI) * (1 - t);
     }
     // Candle flicker.
-    if (this.candle.intensity > 0 && !this.reduced) this.candle.distance = 3.5 + Math.sin(now / 90) * 0.08 + Math.sin(now / 37) * 0.05;
+    if (this.candle.intensity > 0 && !this.reduced && this.flicker) this.candle.distance = 3.5 + Math.sin(now / 90) * 0.08 + Math.sin(now / 37) * 0.05;
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
     if (this.onProject && this.hero) {
@@ -1046,6 +1175,8 @@ export class StudioScene {
       (Object.keys(this.hero.points) as HotspotKey[]).forEach((k) => { pts[k] = this.project(this.heroPoint(k)); });
       pts.size = this.project(hp.size);
       pts.hem = this.project(hp.hem);
+      pts.height = this.project(this.heroPoint("centerpiece"));
+      pts.item = this.itemAt ? this.project(this.itemAt.clone().add(this.heroPos)) : { x: 0, y: 0, visible: false };
       this.onProject(pts);
     }
   }
@@ -1055,6 +1186,8 @@ export class StudioScene {
     this.ro.disconnect();
     this.controls.dispose();
     this.builts.forEach((b) => b.dispose());
+    this.setAids(null);
+    if (this.overhead) disposeTree(this.overhead);
     if (this.venue) disposeTree(this.venue.group);
     this.envTex.dispose();
     this.renderer.dispose();
