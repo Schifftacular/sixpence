@@ -26,6 +26,11 @@ export function AppMenu({ nav, base, weddingName, initial, stillFlexible, budget
   const place = activeKey(nav.places, pathname);
   const tabs = place === "plan" ? nav.plan : place === "explore" ? nav.explore : [];
   const tab = activeKey(tabs, pathname);
+  const tabRow = useRef<HTMLUListElement>(null);
+  // On a phone the tab row scrolls: keep the current tab in view.
+  useEffect(() => {
+    tabRow.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [tab]);
 
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-bg/95 backdrop-blur">
@@ -50,7 +55,7 @@ export function AppMenu({ nav, base, weddingName, initial, stillFlexible, budget
       </div>
       {tabs.length ? (
         <nav aria-label={place === "plan" ? "Plan" : "Explore"} className="mx-auto max-w-5xl">
-          <ul className="-mb-px flex gap-1 overflow-x-auto px-3 sm:px-6 [scrollbar-width:none]">
+          <ul ref={tabRow} className="-mb-px flex gap-1 overflow-x-auto px-3 sm:px-6 [scrollbar-width:none]">
             {tabs.map((t) => (
               <li key={t.key} className="shrink-0">
                 <Link href={t.href} aria-current={tab === t.key ? "page" : undefined}
