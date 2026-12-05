@@ -32,6 +32,7 @@ export function menuFor(opts: { weddingId: string; role: Role | null; weddingDat
   }
   items.push(
     { key: "boards", label: "Boards", href: `${base}/boards`, group: "more" },
+    { key: "studio", label: "Table studio", href: `${base}/studio`, group: "more" },
     { key: "book", label: "Wedding book", href: `${base}/book`, group: "more" },
     { key: "together", label: "Together", href: `${base}/together`, group: "more" },
     { key: "settings", label: "Settings", href: `${base}/settings`, group: "more" },

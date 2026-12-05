@@ -429,6 +429,16 @@ Other v2.0 pieces:
 - **Ideas feeds (Dec 5):** `src/lib/explore/feeds/` has one adapter per source in the project's `data-sources/explore-feeds-list.md`: Unsplash + Pexels (main photo feed), Openverse + Commons (commercial-safe licenses only), The Met + Smithsonian + Library of Congress (Traditions), blog RSS as headline-and-link cards, paste-a-link embeds, YouTube shelves (made-for-kids dropped, cached daily), Pinterest 2026 trend names (cited), our palettes + Google Fonts pairings + in-browser palette extraction, MusicBrainz + Deezer previews, PoetryDB readings, TheCocktailDB drinks, Wikivoyage + OpenTripMap honeymoons, and Recreation.gov park sites on Venues. Every source fails soft and hides without its key; credits on each card and on Ideas > Sources. Not used: Spotify API, Flickr, Pixabay, Etsy, Reddit, Google Trends (alpha, needs approval).
 - **Not yet built:** Wedding book uploads (needs Supabase Storage), document extraction UI, outbound email, payments beyond marking paid.
 
+## 7c. Reception Table Studio (v2.1)
+
+A full-screen 3D table designer at `/w/[id]/studio` (menu: More → Table studio). Spec: `docs/table-studio.md` (the UX overhaul proposal: "the table is the menu"). Built fresh; the earlier artifact is not reused.
+
+- **Code:** rules in `src/lib/studio/design.ts` (pure, tested), scene in `src/components/studio/scene.ts` (three.js, every model and texture generated in code, nothing downloaded), UI in `table-studio.tsx` + `panels.tsx`. Client-only (`studio-loader.tsx`, `ssr: false`).
+- **Every table / Just this one** is part of the core model, not an add-on: one shared style plus `overrides.tables[i]` and `overrides.seats["t:s"]`. All writes the shared style and clears one-off changes to the same fields; Just this one writes the tapped table or chair. Layout (venue, guests, shape, size, seat count) is always shared.
+- **Seating math:** about 24 in per guest, rental-house sizes (60 in round = 8, 72 in = 10, 8 ft banquet = 8), remainder stated plainly ("14 tables of 8, 1 of 6"), comfort warns but never blocks. Seats follow size until set by hand.
+- **Saving:** autosaved to the browser (`localStorage`, per wedding). No table yet; a `table_design` table with RLS and server actions comes with saved variants (phase 4). The studio never writes to the plan or budget.
+- **Built:** phase 1 (venues, table and seating, linens, hotspots, camera fly-to, drag handles, undo/redo, picture export). Phases 2 to 4 (place setting, centerpieces, lighting, placement tool, reveal, shopping list) show on the step rail as "coming next".
+
 ## 8. Repository layout
 
 ```
@@ -499,6 +509,7 @@ Order follows the user flows thread's section 12 (money first, because it is the
 
 ## Changelog
 - 2026-12-05: v2.1, Ideas feeds: every source from explore-feeds-list.md wired into Explore > Ideas (section 7b); board items gain `link` and `embed` kinds.
+- 2026-12-05: v2.1, Reception Table Studio phase 1 (section 7c): full-screen 3D table designer with an Every table / Just this one mode built into the design model; drafts saved in the browser.
 - 2026-11-19: v2.0, full prototype built on the sample wedding (section 7b). PostGIS dropped for lat/lng + haversine (ADR-006). Places ETL uses pyarrow. Location search via Open-Meteo geocoding.
 - 2026-11-19: v1.9, discovery (Mike approved): six pillars with Explore, Your vendors, Boards; new milestone E (Explore P0) right after 1b, pulling the places ETL forward from Milestone 7.
 - 2026-11-19: v1.8, Milestone 1 build notes: funder menu is This week, Budget, My contribution, Settings, Help (no Vendors); sign-in Google only in the build plan; API key only for engine B; `log_activity` RPC (activity rows from server actions, editors only); 7a marked under revision for discovery.
