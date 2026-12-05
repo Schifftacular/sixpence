@@ -26,6 +26,11 @@ export function describeActivity(a: ActivityRow): string {
     case "budget.category_added": return "added a budget category";
     case "guests.estimate_changed": return typeof d.to === "number" ? `set the guest count to ${d.to}` : "changed the guest count";
     case "contribution.added": return `added money from ${s(d.from) || "someone"}`;
+    case "table_design.saved": return `saved a table design, ${s(d.name) || "untitled"}`;
+    case "table_design.removed": return `removed the table design ${s(d.name) || ""}`.trim();
+    case "document.added": return "added a document to the wedding book";
+    case "document.updated": return "updated a document";
+    case "document.removed": return "removed a document";
     case "board.saved": return `saved ${s(d.title) || "an idea"} to the board`;
     case "board.removed": return "removed something from the board";
     case "member.joined": return "joined the wedding";
