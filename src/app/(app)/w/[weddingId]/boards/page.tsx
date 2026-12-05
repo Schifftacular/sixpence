@@ -1,7 +1,9 @@
-import { MapPin, StickyNote } from "lucide-react";
+import { ExternalLink, MapPin, StickyNote } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AddNote, RemoveItem } from "@/components/boards/board-forms";
+import { AddLink, AddNote, RemoveItem } from "@/components/boards/board-forms";
+import { EmbedFrame } from "@/components/ideas/embed-frame";
+import { PaletteFromPhoto } from "@/components/ideas/palette-from-photo";
 import { Loading, PageTitle } from "@/components/shell/page-bits";
 import { EmptyState } from "@/components/ui/status";
 import { categoryName } from "@/lib/plan/templates";
@@ -16,7 +18,7 @@ export default function BoardsPage({ params, searchParams }: PageProps<"/w/[wedd
   );
 }
 
-type Item = { id: string; kind: "photo" | "place" | "note"; title: string; image_url: string | null; credit: string | null; source_url: string | null; place_id: string | null; category_key: string | null; note: string | null };
+type Item = { id: string; kind: "photo" | "place" | "note" | "link" | "embed"; title: string; image_url: string | null; credit: string | null; source_url: string | null; place_id: string | null; category_key: string | null; note: string | null };
 
 async function Boards({ params, searchParams }: { params: Promise<{ weddingId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { weddingId } = await params;
@@ -33,7 +35,7 @@ async function Boards({ params, searchParams }: { params: Promise<{ weddingId: s
     <>
       <div className="flex items-start justify-between gap-3">
         <PageTitle sub="Ideas, places and notes you've saved. Only the two of you see this.">Boards</PageTitle>
-        {!ctx.readOnly && <AddNote weddingId={weddingId} />}
+        {!ctx.readOnly && <div className="flex flex-wrap justify-end gap-2"><AddLink weddingId={weddingId} label="+ Add a link" /><AddNote weddingId={weddingId} /></div>}
       </div>
       {cats.length > 1 && (
         <nav aria-label="Filter" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -43,7 +45,7 @@ async function Boards({ params, searchParams }: { params: Promise<{ weddingId: s
       )}
       {items.length === 0 ? (
         <EmptyState title="Nothing saved yet" action={<Link href={`${base}/explore/ideas`} className="btn btn-primary btn-sm">Browse ideas</Link>}>
-          Tap the heart on an idea or a place in Explore and it lands here.
+          Tap the heart on an idea or a place in Explore and it lands here. You can also paste a Pinterest, Instagram, TikTok or YouTube link.
         </EmptyState>
       ) : (
         <ul className="columns-2 gap-3 sm:columns-3">
@@ -54,7 +56,16 @@ async function Boards({ params, searchParams }: { params: Promise<{ weddingId: s
                   {/* eslint-disable-next-line @next/next/no-img-element -- hotlinked per Unsplash guidelines */}
                   <img src={i.image_url} alt={i.title} loading="lazy" className="block w-full" />
                   {i.credit && <a href={i.source_url ?? "#"} target="_blank" rel="noopener noreferrer" className="block px-3 py-2 text-[11px] text-text-muted">{i.credit}</a>}
+                  <PaletteFromPhoto src={i.image_url} />
                 </>
+              ) : i.kind === "embed" && i.source_url ? (
+                <EmbedFrame url={i.source_url} title={i.title} />
+              ) : i.kind === "link" && i.source_url ? (
+                <a href={i.source_url} target="_blank" rel="noopener noreferrer" className="flex flex-col gap-1 p-4 pr-10 hover:underline">
+                  <span className="text-text-muted"><ExternalLink size={16} /></span>
+                  <span className="font-medium">{i.title}</span>
+                  {i.credit && <span className="text-xs text-text-muted">{i.credit}</span>}
+                </a>
               ) : (
                 <div className="flex flex-col gap-1 p-4">
                   <span className="text-text-muted">{i.kind === "place" ? <MapPin size={16} /> : <StickyNote size={16} />}</span>

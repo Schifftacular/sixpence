@@ -1,5 +1,5 @@
 // Ideas by style. Written in-house: general, budget-aware suggestions, not anyone's real wedding.
-// Photos come from Unsplash only when UNSPLASH_ACCESS_KEY is set, always with the photographer's credit.
+// Photos come from the licensed sources in ./feeds (Unsplash, Pexels, Openverse, Commons), always credited.
 export type Style = { key: string; name: string; query: string; ideas: { title: string; cost: "saves" | "similar" | "adds"; note: string; category: string }[] };
 
 export const STYLES: Style[] = [
@@ -36,26 +36,3 @@ export const STYLES: Style[] = [
 ];
 
 export const COST_WORD = { saves: "Usually saves money", similar: "About the same cost", adds: "Adds a little" } as const;
-
-export type Photo = { id: string; url: string; thumb: string; alt: string; credit: string; creditUrl: string; pageUrl: string };
-
-/** Unsplash search, server-side. Returns null when no key is configured, so the UI can say so honestly. */
-export async function searchPhotos(query: string): Promise<Photo[] | null> {
-  const key = process.env.UNSPLASH_ACCESS_KEY;
-  if (!key) return null;
-  const utm = "utm_source=sixpence&utm_medium=referral";
-  try {
-    const res = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=18&orientation=portrait&content_filter=high`, {
-      headers: { Authorization: `Client-ID ${key}`, "Accept-Version": "v1" },
-      next: { revalidate: 86400 },
-    });
-    if (!res.ok) return [];
-    const json = (await res.json()) as { results: { id: string; alt_description: string | null; urls: { regular: string; small: string }; links: { html: string }; user: { name: string; links: { html: string } } }[] };
-    return json.results.map((r) => ({
-      id: r.id, url: r.urls.regular, thumb: r.urls.small, alt: r.alt_description ?? query,
-      credit: `Photo by ${r.user.name} on Unsplash`, creditUrl: `${r.user.links.html}?${utm}`, pageUrl: `${r.links.html}?${utm}`,
-    }));
-  } catch {
-    return [];
-  }
-}
