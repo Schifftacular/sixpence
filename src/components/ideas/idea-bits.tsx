@@ -61,7 +61,6 @@ export function Credit({ children }: { children: React.ReactNode }) {
 export function IdeasHeader({ title, sub, weddingId, shelf }: { title: string; sub: string; weddingId: string; shelf: string }) {
   return (
     <>
-      <Link href={`/w/${weddingId}/explore`} className="btn btn-quiet -ml-2 mb-2">← Explore</Link>
       <h1 className="h-page mb-1">{title}</h1>
       <p className="mb-4 text-text-muted">{sub}</p>
       <ShelfNav weddingId={weddingId} current={shelf} />

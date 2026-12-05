@@ -11,6 +11,8 @@ const signed = (n: number) => (n === 0 ? "no change" : `${n > 0 ? "+" : "−"}${
 export function GuestSlider(props: {
   weddingId: string; readOnly: boolean; currentGuests: number; startGuests: number;
   total: number; committed: number; categories: CostCategory[]; quotes: PerGuestQuote[];
+  /** Set when shown in a sheet: close it instead of going to Budget. */
+  onDone?: () => void;
 }) {
   const { weddingId, readOnly, currentGuests, total, committed, categories, quotes } = props;
   const [guests, setGuests] = useState(props.startGuests);
@@ -73,11 +75,11 @@ export function GuestSlider(props: {
       <div className="flex gap-3">
         {!readOnly && (
           <button className="btn btn-primary" disabled={pending || diff === 0}
-            onClick={() => run({ weddingId, guests, categories: moved.map((c) => ({ id: c.id, planned: c.newPlanned })) }, () => router.push(`/w/${weddingId}/budget`))}>
+            onClick={() => run({ weddingId, guests, categories: moved.map((c) => ({ id: c.id, planned: c.newPlanned })) }, () => { if (props.onDone) { props.onDone(); router.refresh(); } else router.push(`/w/${weddingId}/budget`); })}>
             {pending ? "Applying…" : `Apply ${guests} guests`}
           </button>
         )}
-        <button className="btn btn-secondary" onClick={() => router.push(`/w/${weddingId}/budget`)}>Just looking</button>
+        <button className="btn btn-secondary" onClick={() => (props.onDone ? props.onDone() : router.push(`/w/${weddingId}/budget`))}>Just looking</button>
       </div>
     </div>
   );

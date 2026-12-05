@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Back, NoLocation, SourceNote } from "@/components/explore/explore-bits";
+import { DirectoryNav, NoLocation, SourceNote } from "@/components/explore/explore-bits";
 import { PlaceList, PlaceMap } from "@/components/explore/place-bits";
 import { Loading } from "@/components/shell/page-bits";
 import { EmptyState } from "@/components/ui/status";
@@ -64,12 +64,12 @@ async function Venues({ params, searchParams }: { params: Promise<{ weddingId: s
 
   return (
     <>
-      <Back href={`${base}/explore`} />
       <h1 className="h-page mb-1">Venues</h1>
       <p className="mb-4 text-text-muted">
         {booked ? <>You&apos;ve booked your venue. Still looking for a rehearsal dinner or after-party spot? These are near you.</> :
           venuePlan > 0 ? <>Places near you that may host weddings. Your venue plan is <span className="money">{formatMoney(venuePlan)}</span>; ask each for their price.</> : "Places near you that may host weddings."}
       </p>
+      <DirectoryNav weddingId={weddingId} current="venue" view={view} booked={new Set(Object.keys(ctx.byCategory).filter((k) => ctx.byCategory[k].committed > 0))} />
       <nav aria-label="Kind of place" className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
         <Link href={q({ type: null })} className={`chip chip-toggle shrink-0 ${!type ? "chip-success" : ""}`}>All kinds</Link>
         {VENUE_TYPES.map((t) => <Link key={t.key} href={q({ type: t.key })} className={`chip chip-toggle shrink-0 ${type?.key === t.key ? "chip-success" : ""}`}>{t.label}</Link>)}

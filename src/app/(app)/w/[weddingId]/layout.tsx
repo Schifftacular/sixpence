@@ -2,15 +2,15 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AppMenu } from "@/components/shell/app-menu";
 import { formatMoney } from "@/lib/money";
-import { menuFor } from "@/lib/nav";
+import { navFor } from "@/lib/nav";
 import { todayIso } from "@/lib/today";
 import { loadWedding } from "@/lib/wedding";
 
-// The app shell for one wedding: menu (five pillars), the "Still flexible" line, the + button.
+// The app shell for one wedding: Home, Plan and Explore across the top, the "Still flexible" line, + and the avatar menu.
 // Everything personal sits inside Suspense so the route keeps a static shell (cacheComponents).
 export default function WeddingLayout({ children, params }: LayoutProps<"/w/[weddingId]">) {
   return (
-    <div className="flex min-h-dvh flex-1">
+    <div className="flex min-h-dvh flex-1 flex-col">
       <Suspense fallback={<ShellFallback />}>
         <Shell params={params}>{children}</Shell>
       </Suspense>
@@ -30,24 +30,28 @@ async function Shell({ params, children }: { params: Promise<{ weddingId: string
   const { weddingId } = await params;
   const ctx = await loadWedding(weddingId);
   const base = `/w/${weddingId}`;
-  const items = menuFor({ weddingId, role: ctx.role, weddingDate: ctx.wedding.date, today: todayIso() });
+  const nav = navFor({ weddingId, role: ctx.role, weddingDate: ctx.wedding.date, today: todayIso() });
   const flex = ctx.money
     ? ctx.money.stillFlexible >= 0
-      ? { label: `Still flexible ${formatMoney(ctx.money.stillFlexible)}`, over: false }
-      : { label: `${formatMoney(-ctx.money.stillFlexible)} over plan`, over: true }
+      ? { label: `Still flexible ${formatMoney(ctx.money.stillFlexible)}`, amount: formatMoney(ctx.money.stillFlexible), over: false }
+      : { label: `${formatMoney(-ctx.money.stillFlexible)} over plan`, amount: formatMoney(-ctx.money.stillFlexible), over: true }
     : null;
+  const initial = (ctx.displayName ?? ctx.wedding.name ?? "S").trim().charAt(0).toUpperCase() || "S";
 
   return (
     <>
       <AppMenu
-        items={items}
+        nav={nav}
+        base={base}
         weddingName={ctx.wedding.name}
+        initial={initial}
         stillFlexible={flex}
         budgetHref={`${base}/budget`}
-        addHref={ctx.readOnly ? null : `${base}/add`}
+        canAdd={!ctx.readOnly}
         partnerDot={ctx.partnerDot}
+        signedIn={!!ctx.userId}
       />
-      <main className="flex min-w-0 flex-1 flex-col px-4 pb-16 pt-20 sm:px-6 lg:px-10">
+      <main className="flex min-w-0 flex-1 flex-col px-4 pb-16 pt-6 sm:px-6 lg:px-10">
         {ctx.wedding.is_sample ? (
           <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-md bg-primary-soft px-4 py-3 text-sm">
             <span>This is a sample wedding, so you can look around but not change anything.</span>

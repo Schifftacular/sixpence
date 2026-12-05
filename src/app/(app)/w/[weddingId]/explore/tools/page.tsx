@@ -1,0 +1,44 @@
+import { CalendarSearch, Palette, Sofa, Wallet } from "lucide-react";
+import Link from "next/link";
+import { Suspense } from "react";
+import { Loading, PageTitle } from "@/components/shell/page-bits";
+import { loadWedding } from "@/lib/wedding";
+
+// Tools: the play area. Play in Explore, keep in Plan: what you make here feeds your plan when you choose.
+export default function ToolsPage({ params }: PageProps<"/w/[weddingId]/explore/tools">) {
+  return <Suspense fallback={<Loading />}><Tools params={params} /></Suspense>;
+}
+
+async function Tools({ params }: { params: Promise<{ weddingId: string }> }) {
+  const { weddingId } = await params;
+  const ctx = await loadWedding(weddingId);
+  const base = `/w/${weddingId}`;
+  const pal = ctx.wedding.palette;
+  const tools = [
+    { href: `${base}/studio`, icon: Sofa, title: "Table Studio", what: "Design a reception table in 3D: linens, place settings, centerpieces, light. Then see what it would take to rent.", hero: true },
+    { href: `${base}/explore/tools/palette`, icon: Palette, title: "Palette maker", what: pal ? `Yours: ${pal.name}. Tweak it or start fresh.` : "Pick your colors, or pull them from a photo. Your palette shapes the ideas you see." },
+    { href: `${base}/explore/tools/dates`, icon: CalendarSearch, title: "Date finder", what: "Compare Saturdays by typical weather, sunset time and holiday weekends." },
+    { href: `${base}/explore/cost`, icon: Wallet, title: "What things cost", what: "What weddings your size usually spend, category by category." },
+  ];
+  return (
+    <>
+      <PageTitle sub="Try things on. Nothing here changes your plan until you say so.">Tools</PageTitle>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {tools.map((t) => (
+          <li key={t.title} className={t.hero ? "sm:col-span-2" : undefined}>
+            <Link href={t.href} className={`card card-pad card-link flex h-full items-start gap-3 ${t.hero ? "bg-text text-bg hover:bg-text/90" : ""}`}>
+              <t.icon size={t.hero ? 28 : 22} strokeWidth={1.75} className={`mt-0.5 shrink-0 ${t.hero ? "text-accent" : "text-primary"}`} aria-hidden />
+              <span>
+                <span className={`block font-medium ${t.hero ? "font-display text-xl" : ""}`}>{t.title}</span>
+                <span className={`text-sm ${t.hero ? "text-bg/75" : "text-text-muted"}`}>{t.what}</span>
+                {t.title === "Palette maker" && pal ? (
+                  <span className="mt-2 flex w-40 overflow-hidden rounded-sm" aria-hidden>{pal.colors.map((c) => <span key={c} className="h-3 flex-1" style={{ background: c }} />)}</span>
+                ) : null}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

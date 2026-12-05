@@ -380,7 +380,7 @@ Mike's own wedding is the prototype's first and main dataset: user research and 
 - **Why:** at metro scale (a few thousand places per city) this is fast without a GiST index, works on any Postgres, and removes an extension from the setup Mike has to do. PostGIS can come back if a national index or polygon queries (service areas) need it.
 - **Trade-off:** no spatial index; the box filter keeps it cheap. Revisit past ~200k rows.
 
-## 7a. Navigation and routes (v1.9)
+## 7a. Navigation and routes (v1.9, replaced by 7d in v2.2)
 
 > **Revised Nov 19 for discovery** ([discovery-proposal.md](../user-flows/discovery-proposal.md), approved by Mike): six pillars with **Explore** second; Vendors renamed **Your vendors**; **Boards** added below the divider. Venues live inside Explore. Discovery rules: no paid ranking, no sponsored results, no lead forms; saving never contacts anyone; every vendor shows budget fit once a price is known.
 
@@ -438,6 +438,19 @@ A full-screen 3D table designer at `/w/[id]/studio` (menu: More → Table studio
 - **Seating math:** about 24 in per guest, rental-house sizes (60 in round = 8, 72 in = 10, 8 ft banquet = 8), remainder stated plainly ("14 tables of 8, 1 of 6"), comfort warns but never blocks. Seats follow size until set by hand.
 - **Saving:** autosaved to the browser (`localStorage`, per wedding). No table yet; a `table_design` table with RLS and server actions comes with saved variants (phase 4). The studio never writes to the plan or budget.
 - **Built:** phase 1 (venues, table and seating, linens, hotspots, camera fly-to, drag handles, undo/redo, picture export). Phases 2 to 4 (place setting, centerpieces, lighting, placement tool, reveal, shopping list) show on the step rail as "coming next".
+
+## 7d. App structure: Home, Plan, Explore (v2.2)
+
+Mike approved a restructure on Dec 5, 2026 (project file `user-flows/app-structure-proposal.md`). Two moods: **Explore** is for dreaming and playing, **Plan** is for anything with a cost, a date or a decision. Rule for new features: *play in Explore, keep in Plan.*
+
+- **Header** (`src/components/shell/app-menu.tsx`, built from `navFor()` in `src/lib/nav.ts`): logo = Home, then Plan and Explore as words, the Still flexible line, one + (a sheet, not a page) and an avatar menu (People, Settings, Help, Sign out). No hamburger, no left rail. Under Plan or Explore, a row of tabs. Funders see Home, Budget, My contribution.
+- **Plan tabs:** To-do (`/plan`), Budget (`/budget`), Guests, Vendors, The Day (moves to the front in the last 3 months), Wedding book (`/book`).
+- **Explore tabs:** For you (`/explore`, a feed shaped by style tags, the couple's palette and season), Ideas, Vendors & venues (one directory; Venues is the first chip), Tools (`/explore/tools`: Table Studio, Palette maker, Date finder, What things cost), Saved (`/explore/saved`, was Boards).
+- **One page per category** at `/c/[key]` (custom categories by id): plan vs local range, shortlist side by side with quotes, payments, to-dos, saved ideas, guide. Old `/budget/[id]` and `/vendors/category/[key]` redirect here.
+- **To-dos carry help** (`src/lib/plan/task-help.ts`): find link, tool, guide and category chip. Booking a vendor still writes its follow-up tasks (`book_vendor`).
+- **What-if** opens as a sheet in Budget and Guests (`WhatIfSheet`); `/budget/what-if` stays as a fallback page.
+- **Palette maker** saves `wedding.palette` (migration `20261206000000_palette.sql`); `paletteQuery()` turns it into the photo search for For you and Ideas. **Date finder** computes holidays and sunset locally and averages 10 years of Open-Meteo history (`src/lib/explore/dates.ts`, `weather.ts`).
+- **Redirects kept:** `/together` → `/people`, `/boards` → `/explore/saved`, `/add` → Home.
 
 ## 8. Repository layout
 
@@ -508,6 +521,7 @@ Order follows the user flows thread's section 12 (money first, because it is the
 10. **Domain.** Forward-to-email and branded email sending need the Sixpence domain (on Cloudflare for Email Routing).
 
 ## Changelog
+- 2026-12-06: v2.2, app structure (section 7d): Home / Plan / Explore header with tabs, one page per category, palette maker, date finder, Saved, People.
 - 2026-12-05: v2.1, Ideas feeds: every source from explore-feeds-list.md wired into Explore > Ideas (section 7b); board items gain `link` and `embed` kinds.
 - 2026-12-05: v2.1, Reception Table Studio phase 1 (section 7c): full-screen 3D table designer with an Every table / Just this one mode built into the design model; drafts saved in the browser.
 - 2026-11-19: v2.0, full prototype built on the sample wedding (section 7b). PostGIS dropped for lat/lng + haversine (ADR-006). Places ETL uses pyarrow. Location search via Open-Meteo geocoding.

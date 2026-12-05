@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Back, NoLocation, SourceNote } from "@/components/explore/explore-bits";
+import { DirectoryNav, NoLocation, SourceNote } from "@/components/explore/explore-bits";
 import { PlaceList, PlaceMap } from "@/components/explore/place-bits";
 import { Loading } from "@/components/shell/page-bits";
 import { EmptyState } from "@/components/ui/status";
@@ -24,6 +25,7 @@ const VENDOR_CATS = CATEGORIES.filter((c) => !["venue", "other", "favors"].inclu
 async function ExploreVendors({ params, searchParams }: { params: Promise<{ weddingId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { weddingId } = await params;
   const sp = await searchParams;
+  if (sp.cat === "venue") redirect(`/w/${weddingId}/explore/venues${sp.view === "map" ? "?view=map" : ""}`);
   const ctx = await loadWedding(weddingId);
   const base = `/w/${weddingId}`;
   const cat = VENDOR_CATS.find((c) => c.key === sp.cat) ?? VENDOR_CATS.find((c) => !ctx.byCategory[c.key]?.committed) ?? VENDOR_CATS[0];
@@ -35,7 +37,7 @@ async function ExploreVendors({ params, searchParams }: { params: Promise<{ wedd
   if (lat == null || lng == null) body = <NoLocation weddingId={weddingId} />;
   else {
     const [places, saved] = await Promise.all([placesNear({ lat, lng, category: cat.key, kind: "vendor", limit: 40 }), savedPlaces(weddingId)]);
-    if (places.length === 0) body = <EmptyState title={`No ${cat.vendorNoun}s listed near you yet`}>Public listings are thin for some categories. You can still add one you know in <Link className="underline" href={`${base}/vendors/category/${cat.key}`}>Your vendors</Link>.</EmptyState>;
+    if (places.length === 0) body = <EmptyState title={`No ${cat.vendorNoun}s listed near you yet`}>Public listings are thin for some categories. You can still add one you know in <Link className="underline" href={`${base}/c/${cat.key}`}>Your vendors</Link>.</EmptyState>;
     else body = (
       <div className={view === "map" ? "grid gap-4 md:grid-cols-2" : ""}>
         {view === "map" && <PlaceMap places={places.slice(0, 20)} home={{ lat, lng }} homeLabel={ctx.wedding.location_text ?? "your wedding"} />}
@@ -54,7 +56,7 @@ async function ExploreVendors({ params, searchParams }: { params: Promise<{ wedd
     fit = (
       <p className="card card-pad mb-4 text-sm">
         {committed > 0 ? <>You&apos;ve already booked {cat.name.toLowerCase()} for <span className="money">{formatMoney(committed)}</span>. </> : null}
-        Your plan: <strong className="money">{formatMoney(Number(bc?.target_amount ?? 0))}</strong>
+        <Link href={`${base}/c/${cat.key}`} className="text-primary hover:underline">Your plan</Link>: <strong className="money">{formatMoney(Number(bc?.target_amount ?? 0))}</strong>
         {b ? <> · typical for your size <span className="money">{formatMoney(b.low)}–{formatMoney(b.high)}</span></> : null}.{" "}
         <Link href={`${base}/explore/cost`} className="text-primary hover:underline">What things cost</Link>
       </p>
@@ -63,16 +65,9 @@ async function ExploreVendors({ params, searchParams }: { params: Promise<{ wedd
 
   return (
     <>
-      <Back href={`${base}/explore`} />
-      <h1 className="h-page mb-1">Vendors near you</h1>
+      <h1 className="h-page mb-1">{cat.name}</h1>
       <p className="mb-4 text-text-muted">{ctx.wedding.location_text ? `Around ${ctx.wedding.location_text}, closest first.` : "Closest first."}</p>
-      <nav aria-label="Category" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        {VENDOR_CATS.map((c) => (
-          <Link key={c.key} href={href(c.key)} className={`chip chip-toggle shrink-0 ${c.key === cat.key ? "chip-success" : ""}`} aria-current={c.key === cat.key ? "page" : undefined}>
-            {c.name}{ctx.byCategory[c.key]?.committed ? " ✓" : ""}
-          </Link>
-        ))}
-      </nav>
+      <DirectoryNav weddingId={weddingId} current={cat.key} view={view} booked={new Set(Object.keys(ctx.byCategory).filter((k) => ctx.byCategory[k].committed > 0))} />
       {fit}
       <div className="mb-3 flex gap-2" role="group" aria-label="View">
         <Link href={href(cat.key, "list")} className={`btn btn-sm ${view === "list" ? "btn-secondary" : "btn-quiet"}`} aria-current={view === "list" ? "page" : undefined}>List</Link>

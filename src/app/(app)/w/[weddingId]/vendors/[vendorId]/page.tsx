@@ -57,7 +57,7 @@ async function Vendor({ params }: { params: Promise<{ weddingId: string; vendorI
 
   return (
     <>
-      <Link href={`${base}/vendors/category/${v.category_key}`} className="btn btn-quiet -ml-2 mb-2">← {meta?.name ?? "Your vendors"}</Link>
+      <Link href={`${base}/c/${v.category_key}`} className="btn btn-quiet -ml-2 mb-2">← {meta?.name ?? "Your vendors"}</Link>
       <header className="mb-5">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="h-page">{v.name}</h1>

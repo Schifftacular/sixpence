@@ -11,6 +11,7 @@ export function describeActivity(a: ActivityRow): string {
   switch (a.action) {
     case "plan.saved": return "made the starting plan";
     case "task.completed": return "checked off a task";
+    case "wedding.palette": return d.name ? `picked the palette ${s(d.name)}` : "cleared the palette";
     case "task.added": return "added a task";
     case "task.updated": return "updated a task";
     case "vendor.added": return `saved ${s(d.name) || "a vendor"}${d.category ? ` for ${categoryName(s(d.category)).toLowerCase()}` : ""}`;

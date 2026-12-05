@@ -1,4 +1,3 @@
-import { CalendarClock } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AddTask } from "@/components/plan/add-task";
@@ -6,7 +5,7 @@ import { TaskCheck } from "@/components/plan/task-check";
 import { RecoverTask, TaskEdit } from "@/components/plan/task-edit";
 import { Loading, PageTitle } from "@/components/shell/page-bits";
 import { addDays, daysBetween, shortDate } from "@/lib/dates";
-import { CATEGORIES } from "@/lib/plan/templates";
+import { taskHelp } from "@/lib/plan/task-help";
 import { createClient } from "@/lib/supabase/server";
 import { todayIso } from "@/lib/today";
 import { loadWedding } from "@/lib/wedding";
@@ -57,12 +56,9 @@ async function Plan({ params, searchParams }: { params: Promise<{ weddingId: str
   const totalActive = all.filter((t) => t.status !== "skipped").length;
   const doneAll = all.filter((t) => t.status === "done").length;
   const pct = totalActive ? Math.round((doneAll / totalActive) * 100) : 0;
-  const dayOut = ctx.wedding.date ? daysBetween(today, ctx.wedding.date) : null;
 
   const row = (t: Task) => {
-    const cat = CATEGORIES.find((c) => c.key === t.category);
-    const browse = t.status === "todo" && t.template_key?.startsWith("book_") && cat
-      ? cat.key === "venue" ? `${base}/explore/venues` : `${base}/explore/vendors?cat=${cat.key}` : null;
+    const help = taskHelp(t);
     const ready = t.status === "todo" && t.due_date && t.due_date < today;
     return (
       <li key={t.id} className="flex items-start gap-2 px-4 py-3">
@@ -74,7 +70,9 @@ async function Plan({ params, searchParams }: { params: Promise<{ weddingId: str
               {t.due_date && <span>{ready ? "Ready when you are" : shortDate(t.due_date)}</span>}
               {t.assignee_member_id && <span className="chip chip-muted">{nameOf.get(t.assignee_member_id) ?? "Someone"}</span>}
               {t.vendor && <Link className="text-primary hover:underline" href={`${base}/vendors/${t.vendor.id}`}>{t.vendor.name}</Link>}
-              {browse && <Link className="text-primary hover:underline" href={browse}>Find {cat!.vendorNoun}s near you</Link>}
+              {help.map((h) => (
+                <Link key={h.href} href={`${base}${h.href}`} className={h.kind === "place" ? "chip chip-muted hover:underline" : "text-primary hover:underline"}>{h.label}</Link>
+              ))}
             </p>
             {t.notes && <p className="whitespace-pre-wrap">{t.notes}</p>}
           </div>
@@ -86,18 +84,8 @@ async function Plan({ params, searchParams }: { params: Promise<{ weddingId: str
 
   return (
     <>
-      <PageTitle sub={`${doneAll} of ${totalActive} done`}>Plan</PageTitle>
+      <PageTitle sub={`${doneAll} of ${totalActive} done. New to-dos appear on their own as you book vendors.`}>To-do</PageTitle>
       <div className="bar-track mb-5" aria-hidden><div className="bar-fill bar-fill-paid" style={{ width: `${pct}%` }} /></div>
-
-      {dayOut != null && dayOut >= 0 && (
-        <Link href={`${base}/plan/day`} className="card card-pad card-link mb-5 flex items-center gap-3">
-          <CalendarClock size={20} className="text-primary" aria-hidden />
-          <span className="flex-1">
-            <span className="block font-medium">The day</span>
-            <span className="text-sm text-text-muted">Your timeline, who arrives when, and who to call.</span>
-          </span>
-        </Link>
-      )}
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Link href={`${base}/plan`} className={`chip chip-toggle ${filter === "all" ? "chip-success" : ""}`}>Everything</Link>

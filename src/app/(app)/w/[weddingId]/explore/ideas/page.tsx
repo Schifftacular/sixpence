@@ -7,6 +7,7 @@ import { commons, openverse } from "@/lib/explore/feeds/open";
 import { seasonOf } from "@/lib/explore/feeds/season";
 import { pexels, unsplash } from "@/lib/explore/feeds/stock";
 import { interleave, type IdeaPhoto } from "@/lib/explore/feeds/types";
+import { paletteQuery } from "@/lib/explore/color";
 import { COST_WORD, STYLES } from "@/lib/explore/ideas";
 import { categoryName } from "@/lib/plan/templates";
 import { createClient } from "@/lib/supabase/server";
@@ -31,12 +32,14 @@ async function Ideas({ params, searchParams }: { params: Promise<{ weddingId: st
   const style = STYLES.find((s) => s.key === sp.style) ?? STYLES.find((s) => mine.includes(s.key)) ?? STYLES[0];
   const season = seasonOf(ctx.wedding.date);
   const custom = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
-  const query = custom || [season, style.query].filter(Boolean).join(" ");
-  const label = typeof sp.label === "string" ? sp.label.slice(0, 80) : custom;
+  // Your palette tints the feed until you pick a style or search.
+  const pal = !custom && !sp.style ? ctx.wedding.palette : null;
+  const query = custom || (pal ? paletteQuery(pal.colors) : [season, style.query].filter(Boolean).join(" "));
+  const label = typeof sp.label === "string" ? sp.label.slice(0, 80) : custom || (pal ? pal.name : "");
 
   return (
     <>
-      <IdeasHeader weddingId={weddingId} shelf="" title="Ideas" sub="Inspiration for your style and season, with a sense of what it costs. Save what you love to your board." />
+      <IdeasHeader weddingId={weddingId} shelf="" title="Ideas" sub="Inspiration for your style, colors and season, with a sense of what it costs. Heart what you love to keep it in Saved." />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <nav aria-label="Style" className="-mx-4 flex flex-1 gap-2 overflow-x-auto px-4 pb-1">
           {STYLES.map((s) => (
@@ -70,7 +73,7 @@ async function Ideas({ params, searchParams }: { params: Promise<{ weddingId: st
       )}
 
       <section className="mb-8">
-        <h2 className="h-section mb-2">{custom ? `Photos for “${label}”` : `Photos${season ? ` for a ${season} ${style.name.toLowerCase()} wedding` : ""}`}</h2>
+        <h2 className="h-section mb-2">{custom || pal ? `Photos for “${label}”` : `Photos${season ? ` for a ${season} ${style.name.toLowerCase()} wedding` : ""}`}</h2>
         <Suspense fallback={<p className="text-sm text-text-muted">Finding photos…</p>}>
           <StockPhotos query={query} weddingId={weddingId} readOnly={ctx.readOnly} />
         </Suspense>
