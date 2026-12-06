@@ -5,6 +5,8 @@ import { AttireRoomLoader } from "@/components/attire/attire-loader";
 import type { Kind } from "@/lib/attire/model";
 import { createClient } from "@/lib/supabase/server";
 import { todayIso } from "@/lib/today";
+import { ATTIRE_STUDIOS } from "@/lib/studio-sync/resolve";
+import { loadStudioDrafts } from "@/lib/studio-sync/load";
 import { loadWedding } from "@/lib/wedding";
 
 const TITLES: Record<Kind, string> = { gown: "The gown", suit: "The suit", bridesmaids: "Bridesmaids", groomsmen: "Groomsmen" };
@@ -26,7 +28,7 @@ export default function AttireRoomPage({ params }: PageProps<"/w/[weddingId]/att
 async function Room({ params }: { params: Promise<{ weddingId: string; kind: string }> }) {
   const { weddingId, kind } = await params;
   if (!isKind(kind)) notFound();
-  const ctx = await loadWedding(weddingId);
+  const [ctx, shared] = await Promise.all([loadWedding(weddingId), loadStudioDrafts(weddingId, ATTIRE_STUDIOS)]);
   // The attire line of the budget, only when this person can see the budget (RLS decides too).
   let budget: { target: number; committed: number } | null = null;
   if (ctx.money) {
@@ -36,6 +38,6 @@ async function Room({ params }: { params: Promise<{ weddingId: string; kind: str
   }
   return (
     <AttireRoomLoader weddingId={weddingId} kind={kind} closeHref={`/w/${weddingId}/attire`} planHref={`/w/${weddingId}/plan`}
-      weddingDate={ctx.wedding.date} today={todayIso()} budget={budget} canEdit={!ctx.readOnly} />
+      weddingDate={ctx.wedding.date} today={todayIso()} budget={budget} canEdit={!ctx.readOnly} shared={shared} />
   );
 }

@@ -20,7 +20,7 @@ The hub (`/attire`) shows four arched doors with each room's current look.
 - The figure is the menu: hotspots on the figure jump to the step that changes that part.
 - Every option card previews the choice (a drawn dress, suit, neckline or fabric sample).
 - "Everyone / Just this one" (party rooms): an Everyone change clears one-off changes to the same field only. This is a core mode, as in the Table Studio.
-- Undo/redo (Cmd-Z), autosave to `localStorage` key `sixpence.attire.<weddingId>.<kind>`.
+- Undo/redo (Cmd-Z), autosave to the wedding (`studio_draft`, studio `attire:<kind>`) so both partners see the same look, with a copy in `localStorage` key `sixpence.attire.<weddingId>.<kind>`. See "Shared studio drafts" in docs/architecture.md.
 - Sound is synthesized (WebAudio, no files) and can be turned off; it's remembered per device. Short haptics where the phone allows.
 - Price chip always in view. It pulses when the range moves and shows "Over plan" in brass, never red.
 - Reveal: cinema bars, a camera sweep (with a twirl in the atelier), photos as JPEG downloads, cost breakdown, attire budget comparison and "Add these to my plan".

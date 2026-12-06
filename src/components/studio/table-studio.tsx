@@ -3,7 +3,7 @@
 // One mode switch decides reach: All (every table and seat) or Just this one (the table or chair you tapped).
 import { ArrowLeft, Camera, Copy, FlipHorizontal2, Redo2, Repeat2, RotateCw, Trash2, Undo2, Unlink, Users, X } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CP_HEIGHT, RECIPES, STEPS, applyStyle, baseStyle, commit, initialDesign, overrideCount, parseDesign, redo, resetAll, resetTable, resizeTable,
   seatStyle, snapToRental, startHistory, stepReady, suggestGlaze, tableStyle, undo,
@@ -15,12 +15,18 @@ import {
 } from "@/lib/studio/items";
 import { WHOLE_LOOKS, applyRecipe, applyWholeLook, recipeForVenue, surpriseLook } from "@/lib/studio/looks";
 import type { SavedDesign } from "@/actions/studio";
+import { stableJson, type ServerDraft } from "@/lib/studio-sync/resolve";
+import { bootDraft, useStudioDraft, type DraftSource } from "@/lib/studio-sync/use-studio-draft";
 import { LINEN_TABS, LinensPanel, SubTabs, TABLE_TABS, TablePanel, VenuePanel, planChip, type PanelApi } from "./panels";
 import { CP_TABS, CenterpiecePanel, LIGHT_TABS, LightingPanel, SETTING_TABS, SettingPanel } from "./panels2";
 import { HOTSPOT_STEP, StudioScene, type HandleKey, type HotspotKey, type ScreenPoint } from "./scene";
 import { PhotoSheet, RevealPanel, SavedSheet, ShoppingSheet, StartPanel, type SheetKey } from "./sheets";
 
-type Props = { weddingId: string; guestEstimate: number | null; closeHref: string; saved: SavedDesign[]; canSave: boolean };
+type Props = {
+  weddingId: string; guestEstimate: number | null; closeHref: string; saved: SavedDesign[]; canSave: boolean;
+  /** The wedding's working draft (shared by both partners), and whether drafts can be kept on the wedding. */
+  draft: ServerDraft | null; draftsReady: boolean; canEdit: boolean;
+};
 
 const STEP_COPY: Record<StepKey, { title: string; hint: string }> = {
   venue: { title: "Where is it?", hint: "Pick a room. The light changes with it." },
@@ -44,30 +50,35 @@ function applyInsets(scene: StudioScene | null, tray: HTMLElement, open: boolean
 }
 
 const storeKey = (id: string) => `sixpence.studio.${id}`;
-function readDraft(id: string): { design: Design; visited: StepKey[] | null } | null {
+/** A stored draft ({design, visited}), from this device or the wedding. */
+function readPayload(raw: unknown): { design: Design; visited: StepKey[] | null } | null {
   try {
-    const raw = JSON.parse(localStorage.getItem(storeKey(id)) ?? "null");
-    const parsed = parseDesign(raw?.design);
+    const r = raw as { design?: unknown; visited?: unknown } | null;
+    const parsed = parseDesign(r?.design);
     const design = parsed ? reflow(parsed) : null;
-    return design ? { design, visited: Array.isArray(raw.visited) ? raw.visited : null } : null;
+    return design ? { design, visited: Array.isArray(r!.visited) ? (r!.visited as StepKey[]) : null } : null;
   } catch {
     return null; // a bad draft just means a fresh start
   }
 }
+const designJson = (raw: unknown) => { const p = readPayload(raw); return p ? stableJson(p.design) : null; };
+const sameDesign = (a: unknown, b: unknown) => { const x = designJson(a); return x !== null && x === designJson(b); };
 
 const onTable = (t: Design["table"], x: number, z: number) =>
   t.shape === "round" ? Math.hypot(x, z) <= t.length / 2 : Math.abs(x) <= t.length / 2 && Math.abs(z) <= t.width / 2;
 /** What the studio opens on the first time: a fully dressed Candlelit Classic table. */
 const firstDesign = (guestEstimate: number | null) => applyWholeLook(initialDesign(guestEstimate), WHOLE_LOOKS[0]);
 
-export function TableStudio({ weddingId, guestEstimate, closeHref, saved: savedInitial, canSave }: Props) {
+export function TableStudio({ weddingId, guestEstimate, closeHref, saved: savedInitial, canSave, draft, draftsReady, canEdit }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<StudioScene | null>(null);
   const hotspotRefs = useRef<Partial<Record<HotspotKey | HandleKey, HTMLElement | null>>>({});
   const lastKey = useRef<string | undefined>(undefined);
 
-  // Start from the draft saved on this device, else the styled default. (Client only: see studio-loader.)
-  const [saved] = useState(() => readDraft(weddingId));
+  // Start from the wedding's draft (or this device's, carried over), else the styled default. (Client only: see studio-loader.)
+  const [source] = useState<DraftSource>(() => ({ weddingId, studio: "table", storageKey: storeKey(weddingId), server: draft, serverReady: draftsReady, canEdit, same: sameDesign }));
+  const [boot] = useState(() => bootDraft(source));
+  const [saved] = useState(() => readPayload(boot.initial));
   const [history, setHistory] = useState<History>(() => startHistory(saved?.design ?? firstDesign(guestEstimate)));
   // First visit: the start screen with whole looks. Returning: straight to the last design.
   const [started, setStarted] = useState(() => !!saved);
@@ -101,15 +112,6 @@ export function TableStudio({ weddingId, guestEstimate, closeHref, saved: savedI
     const t = trayRef.current;
     if (t) applyInsets(sceneRef.current, t, trayOpen);
   }, [trayOpen]);
-
-  // Autosave, always on.
-  useEffect(() => {
-    const t = setTimeout(() => {
-      if (!started) return; // nothing to keep until a look is chosen
-      try { localStorage.setItem(storeKey(weddingId), JSON.stringify({ design, visited })); } catch { /* storage full or blocked */ }
-    }, 400);
-    return () => clearTimeout(t);
-  }, [design, visited, weddingId, started]);
 
   // The scene.
   useEffect(() => {
@@ -181,6 +183,26 @@ export function TableStudio({ weddingId, guestEstimate, closeHref, saved: savedI
   }, [doUndo, doRedo]);
 
   const flash = (msg: string) => { setToast(msg); setTimeout(() => setToast(null), 2200); };
+
+  // Autosave, always on: this device right away, the wedding a moment later, and a partner's changes picked up.
+  const payload = useMemo(() => (started ? { design, visited } : null), [started, design, visited]);
+  const sync = useStudioDraft(source, boot, payload, (data) => {
+    const p = readPayload(data);
+    if (!p) return;
+    lastKey.current = undefined;
+    setHistory((h) => commit(h, p.design));
+    if (p.visited) setVisited(p.visited);
+    setStarted(true);
+    flash("Updated with the latest changes");
+  }, () => flash("Saved on this device. It will be shared once you're back online."));
+  const takeOffer = () => {
+    const p = readPayload(sync.offer);
+    sync.dismissOffer();
+    if (!p) return;
+    lastKey.current = undefined;
+    setHistory((h) => commit(h, p.design)); // undo goes back to the shared one
+    flash("Opened the version from this device. Undo to go back.");
+  };
 
   // ---------- Navigation ----------
 
@@ -543,6 +565,17 @@ export function TableStudio({ weddingId, guestEstimate, closeHref, saved: savedI
 
       {toast && <div role="status" className="absolute top-28 left-1/2 -translate-x-1/2 rounded-pill bg-white px-3 py-1.5 text-sm text-[#1E2430] shadow-lg">{toast}</div>}
 
+      {sync.offer != null && started && (
+        <div role="dialog" aria-label="A different version on this device" className="absolute inset-x-3 top-[calc(max(env(safe-area-inset-top),12px)+92px)] z-10 mx-auto max-w-md rounded-[18px] bg-white p-3 text-[#1E2430] shadow-xl">
+          <p className="text-sm font-semibold">This device has a different version</p>
+          <p className="mt-0.5 text-[13px] text-[#1E2430]/70">You&apos;re looking at the one you both share. The other one was made here before designs were shared, or while offline.</p>
+          <div className="mt-2.5 flex gap-2">
+            <button type="button" onClick={takeOffer} className="rounded-pill bg-[#1E2430] px-3 py-1.5 text-sm font-semibold text-white">Open this device&apos;s</button>
+            <button type="button" onClick={sync.dismissOffer} className="rounded-pill px-3 py-1.5 text-sm font-semibold text-[#1E2430]/70 hover:bg-black/5">Keep the shared one</button>
+          </div>
+        </div>
+      )}
+
       {/* Bottom tray. */}
       <section ref={trayRef} aria-label={started ? STEP_COPY[step].title : "Pick a look"}
         className={`absolute inset-x-0 bottom-0 mx-auto max-w-2xl transition-[opacity,transform] duration-300 lg:inset-x-auto lg:top-[72px] lg:right-3 lg:bottom-3 lg:w-[400px] lg:max-w-none lg:translate-y-0 ${fade} ${trayOpen ? "translate-y-0" : "translate-y-[calc(100%-56px)]"}`}>
@@ -614,7 +647,7 @@ export function TableStudio({ weddingId, guestEstimate, closeHref, saved: savedI
               )}
             </>
           )}
-          <p className="mt-3 text-center text-[11px] text-text-muted">Saved on this device as you go. Nothing here changes your plan or budget.</p>
+          <p className="mt-3 text-center text-[11px] text-text-muted">Saved as you go, for both of you. Nothing here changes your plan or budget.</p>
         </div>
       </section>
     </div>

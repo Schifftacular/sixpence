@@ -1,10 +1,10 @@
 "use client";
-// The way in: four doors, one per fitting room. Each door shows the look saved on this device.
+// The way in: four doors, one per fitting room. Each door shows the look saved to the wedding.
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { costRange, initialRoom, memberLook, moneyRange, type Kind, type Room } from "@/lib/attire/model";
-import { readDraft } from "./attire-room";
+import { readDraft, type AttireDrafts } from "./attire-room";
 import { DressGlyph, SuitGlyph } from "./ui/glyphs";
 import { sfx } from "./ui/sound";
 
@@ -32,12 +32,12 @@ function Figures({ room }: { room: Room }) {
   }
 }
 
-export function AttireHub({ weddingId, closeHref }: { weddingId: string; closeHref: string }) {
+export function AttireHub({ weddingId, closeHref, shared }: { weddingId: string; closeHref: string; shared: AttireDrafts }) {
   // Only ever rendered in the browser (see attire-loader), so drafts can be read up front.
   const [rooms] = useState(() => {
     const out = {} as Record<Kind, { room: Room; started: boolean }>;
     for (const d of DOORS) {
-      const saved = readDraft(weddingId, d.kind);
+      const saved = readDraft(weddingId, d.kind, shared);
       out[d.kind] = { room: saved?.room ?? initialRoom(d.kind), started: !!saved };
     }
     return out;
@@ -84,7 +84,7 @@ export function AttireHub({ weddingId, closeHref }: { weddingId: string; closeHr
           })}
         </ul>
 
-        <p className="mt-auto pt-10 text-center text-xs text-white/45">Looks are saved on this device. Nothing changes your plan or budget until you add it.</p>
+        <p className="mt-auto pt-10 text-center text-xs text-white/45">Looks are saved to your wedding, so you both see the same ones. Nothing changes your plan or budget until you add it.</p>
       </div>
     </div>
   );

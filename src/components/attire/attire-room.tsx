@@ -5,6 +5,8 @@ import { ArrowLeft, Camera, Check, Download, Redo2, RotateCcw, Undo2, Volume2, V
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { addAttireToPlan } from "@/actions/attire";
+import { bootData, readLocalEntry, stableJson, type ServerDraft, type StudioKey } from "@/lib/studio-sync/resolve";
+import { bootDraft, useStudioDraft, type DraftSource } from "@/lib/studio-sync/use-studio-draft";
 import {
   applyLook, colorName, commit, costLines, costRange, coupleCost, describeGown, describeSuit, dueDate, initialRoom, memberLook, money,
   moneyRange, overrideCount, parseRoom, planTasks, redo, startHistory, tidyGown, undo, updateMember,
@@ -25,7 +27,10 @@ export type AttireRoomProps = {
   /** The attire budget line, when this person can see the budget. */
   budget: { target: number; committed: number } | null;
   canEdit: boolean;
+  /** The wedding's attire drafts (shared by both partners), and whether drafts can be kept on the wedding. */
+  shared: AttireDrafts;
 };
+export type AttireDrafts = { drafts: Partial<Record<StudioKey, ServerDraft>>; ready: boolean };
 
 const SET: Record<Kind, SetKey> = { gown: "atelier", suit: "tailor", bridesmaids: "lineup", groomsmen: "lineup" };
 const ROOM_NAME: Record<Kind, { name: string; sub: string }> = {
@@ -37,14 +42,31 @@ const ROOM_NAME: Record<Kind, { name: string; sub: string }> = {
 const isParty = (r: Room): r is BridesmaidsRoom | GroomsmenRoom => r.kind === "bridesmaids" || r.kind === "groomsmen";
 
 export const draftKey = (weddingId: string, kind: Kind) => `sixpence.attire.${weddingId}.${kind}`;
-export function readDraft(weddingId: string, kind: Kind): { room: Room; visited: string[] } | null {
+/** A stored draft ({room, visited}), from this device or the wedding. */
+function readPayload(raw: unknown, kind: Kind): { room: Room; visited: string[] } | null {
   try {
-    const raw = JSON.parse(localStorage.getItem(draftKey(weddingId, kind)) ?? "null");
-    const room = parseRoom(raw?.room, kind);
-    return room ? { room, visited: Array.isArray(raw.visited) ? raw.visited.filter((v: unknown) => typeof v === "string") : [] } : null;
+    const r = raw as { room?: unknown; visited?: unknown } | null;
+    const room = parseRoom(r?.room, kind);
+    return room ? { room, visited: Array.isArray(r!.visited) ? r!.visited.filter((v: unknown): v is string => typeof v === "string") : [] } : null;
   } catch {
     return null; // a bad draft just means a fresh start
   }
+}
+const sameRoom = (kind: Kind) => (a: unknown, b: unknown) => {
+  const x = readPayload(a, kind), y = readPayload(b, kind);
+  return !!x && !!y && stableJson(x.room) === stableJson(y.room);
+};
+const sourceFor = (weddingId: string, kind: Kind, shared: AttireDrafts, canEdit: boolean): DraftSource => ({
+  weddingId, studio: `attire:${kind}`, storageKey: draftKey(weddingId, kind), server: shared.drafts[`attire:${kind}`] ?? null,
+  serverReady: shared.ready, canEdit, same: sameRoom(kind),
+});
+
+/** The look a room would open with: the wedding's copy, or this device's when it is newer or not shared yet. */
+export function readDraft(weddingId: string, kind: Kind, shared: AttireDrafts): { room: Room; visited: string[] } | null {
+  let local = null;
+  try { local = readLocalEntry(localStorage.getItem(draftKey(weddingId, kind))); } catch { /* storage blocked */ }
+  const server = shared.ready ? shared.drafts[`attire:${kind}`] ?? null : null;
+  return readPayload(bootData(local, server, sameRoom(kind)), kind);
 }
 
 function glSupported() {
@@ -83,7 +105,9 @@ export function AttireRoom(props: AttireRoomProps) {
   const pinRefs = useRef<Record<string, HTMLElement | null>>({});
   const lastKey = useRef<string | undefined>(undefined);
 
-  const [boot] = useState(() => readDraft(weddingId, kind));
+  const [source] = useState(() => sourceFor(weddingId, kind, props.shared, props.canEdit));
+  const [draftBoot] = useState(() => bootDraft(source));
+  const [boot] = useState(() => readPayload(draftBoot.initial, kind));
   const [history, setHistory] = useState<History<Room>>(() => startHistory(boot?.room ?? initialRoom(kind)));
   const room = history.present;
   const [stepIdx, setStepIdx] = useState(() => (boot && boot.visited.length > 1 ? 1 : 0));
@@ -113,14 +137,25 @@ export function AttireRoom(props: AttireRoomProps) {
   // ---------- Saving ----------
 
   useEffect(() => { const t = setTimeout(() => setIntro(false), 1400); return () => clearTimeout(t); }, []);
-  useEffect(() => {
-    const t = setTimeout(() => {
-      try { localStorage.setItem(draftKey(weddingId, kind), JSON.stringify({ room, visited })); } catch { /* storage full or blocked */ }
-    }, 250);
-    return () => clearTimeout(t);
-  }, [room, visited, weddingId, kind]);
-
   const flash = useCallback((msg: string) => { setToast(msg); window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 2200); }, []);
+
+  // This device right away, the wedding a moment later, and a partner's changes picked up.
+  const payload = useMemo(() => ({ room, visited }), [room, visited]);
+  const sync = useStudioDraft(source, draftBoot, payload, (data) => {
+    const p = readPayload(data, kind);
+    if (!p) return;
+    lastKey.current = undefined;
+    setHistory((h) => commit(h, p.room));
+    flash("Updated with the latest changes");
+  }, () => flash("Saved on this device. It will be shared once you're back online."));
+  const takeOffer = () => {
+    const p = readPayload(sync.offer, kind);
+    sync.dismissOffer();
+    if (!p) return;
+    lastKey.current = undefined;
+    setHistory((h) => commit(h, p.room)); // undo goes back to the shared one
+    flash("Opened the version from this device. Undo to go back.");
+  };
 
   const change = useCallback((next: Room, coalesce?: string) => {
     setHistory((h) => commit(h, next, coalesce, lastKey.current));
@@ -171,7 +206,7 @@ export function AttireRoom(props: AttireRoomProps) {
 
   const select = useCallback((i: number) => { setSel(i); stageRef.current?.setHero(i); stageRef.current?.select(i); }, []);
   const focus = useCallback((f: Focus) => stageRef.current?.focus(f, hero), [hero]);
-  const peek = useCallback((k: Kind) => readDraft(weddingId, k)?.room ?? null, [weddingId]);
+  const peek = useCallback((k: Kind) => readDraft(weddingId, k, props.shared)?.room ?? null, [weddingId, props.shared]);
 
   const api: Api = { kind, room, change, gown, suit, setGown, setSuit, person, setPerson, sel: hero, select, focus, peek };
 
@@ -482,6 +517,16 @@ export function AttireRoom(props: AttireRoomProps) {
       )}
 
       {toast && <div role="status" className="absolute top-28 left-1/2 max-w-[90vw] -translate-x-1/2 rounded-pill bg-white px-3 py-1.5 text-center text-sm text-[#1E2430] shadow-lg lg:left-[calc((100%-412px)/2)]">{toast}</div>}
+      {sync.offer != null && (
+        <div role="dialog" aria-label="A different version on this device" className="absolute inset-x-3 top-[calc(max(env(safe-area-inset-top),12px)+92px)] z-20 mx-auto max-w-md rounded-[18px] bg-white p-3 text-[#1E2430] shadow-xl lg:right-[424px]">
+          <p className="text-sm font-semibold">This device has a different version</p>
+          <p className="mt-0.5 text-[13px] text-[#1E2430]/70">You&apos;re looking at the one you both share. The other one was made here before designs were shared, or while offline.</p>
+          <div className="mt-2.5 flex gap-2">
+            <button type="button" onClick={takeOffer} className="rounded-pill bg-[#1E2430] px-3 py-1.5 text-sm font-semibold text-white">Open this device&apos;s</button>
+            <button type="button" onClick={sync.dismissOffer} className="rounded-pill px-3 py-1.5 text-sm font-semibold text-[#1E2430]/70 hover:bg-black/5">Keep the shared one</button>
+          </div>
+        </div>
+      )}
 
       {/* The tray. */}
       <section ref={trayRef} aria-label={step.title}
@@ -526,7 +571,7 @@ export function AttireRoom(props: AttireRoomProps) {
                 </button>
               ) : <Link href={closeHref} className="btn btn-secondary">Back to the fitting rooms</Link>}
             </div>
-            <p className="mt-2 text-center text-[11px] text-text-muted">Saved on this device as you go. Nothing changes your plan until you add it.</p>
+            <p className="mt-2 text-center text-[11px] text-text-muted">Saved as you go, for both of you. Nothing changes your plan until you add it.</p>
           </div>
         </div>
       </section>

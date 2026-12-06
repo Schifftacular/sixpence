@@ -29,7 +29,7 @@ export type Api = {
   sel: number;
   select: (i: number) => void;
   focus: (f: Focus) => void;
-  /** Read another room's saved draft on this device (for "match the groom" and "match the bride's flowers"). */
+  /** Read another room's saved draft (the wedding's, or this device's if newer) (for "match the groom" and "match the bride's flowers"). */
   peek: (k: Kind) => Room | null;
 };
 

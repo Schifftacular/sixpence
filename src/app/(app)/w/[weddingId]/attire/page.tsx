@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AttireHubLoader } from "@/components/attire/attire-loader";
+import { ATTIRE_STUDIOS } from "@/lib/studio-sync/resolve";
+import { loadStudioDrafts } from "@/lib/studio-sync/load";
 
 export const metadata: Metadata = { title: "Attire studio" };
 
@@ -15,5 +17,6 @@ export default function AttirePage({ params }: PageProps<"/w/[weddingId]/attire"
 
 async function Hub({ params }: { params: Promise<{ weddingId: string }> }) {
   const { weddingId } = await params;
-  return <AttireHubLoader weddingId={weddingId} closeHref={`/w/${weddingId}/explore/tools`} />;
+  const shared = await loadStudioDrafts(weddingId, ATTIRE_STUDIOS);
+  return <AttireHubLoader weddingId={weddingId} closeHref={`/w/${weddingId}/explore/tools`} shared={shared} />;
 }

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { StudioLoader as TableStudio } from "@/components/studio/studio-loader";
 import type { SavedDesign } from "@/actions/studio";
 import { createClient } from "@/lib/supabase/server";
+import { loadStudioDrafts } from "@/lib/studio-sync/load";
 import { loadWedding } from "@/lib/wedding";
 
 export const metadata: Metadata = { title: "Table studio" };
@@ -21,9 +22,10 @@ async function Studio({ params }: { params: Promise<{ weddingId: string }> }) {
   const ctx = await loadWedding(weddingId);
   // Saved versions. If the table isn't there yet (migration not applied), the studio still works without them.
   const supabase = await createClient();
-  const { data, error } = await supabase.from("table_design").select("id,name,design,created_at").eq("wedding_id", weddingId).order("created_at", { ascending: false }).limit(24);
+  const [{ data, error }, shared] = await Promise.all([supabase.from("table_design").select("id,name,design,created_at").eq("wedding_id", weddingId).order("created_at", { ascending: false }).limit(24), loadStudioDrafts(weddingId, ["table"])]);
   return (
     <TableStudio weddingId={weddingId} guestEstimate={ctx.wedding.guest_estimate} closeHref={`/w/${weddingId}`}
-      saved={(data ?? []) as SavedDesign[]} canSave={!ctx.readOnly && !error} />
+      saved={(data ?? []) as SavedDesign[]} canSave={!ctx.readOnly && !error}
+      draft={shared.drafts.table ?? null} draftsReady={shared.ready} canEdit={!ctx.readOnly} />
   );
 }

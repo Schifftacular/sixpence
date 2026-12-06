@@ -1,6 +1,7 @@
 // Plain sentences for the activity feed ("Sam booked Laurel Ridge Farm"). Pure and shared by This week and Together.
 import { formatMoney } from "@/lib/money";
 import { categoryName } from "@/lib/plan/templates";
+import { studioLabel } from "@/lib/studio-sync/resolve";
 
 export type ActivityRow = { id: number; actor_type: string; actor_id: string | null; action: string; entity_type: string | null; entity_id: string | null; diff: Record<string, unknown> | null; created_at: string };
 
@@ -28,6 +29,7 @@ export function describeActivity(a: ActivityRow): string {
     case "guests.estimate_changed": return typeof d.to === "number" ? `set the guest count to ${d.to}` : "changed the guest count";
     case "contribution.added": return `added money from ${s(d.from) || "someone"}`;
     case "table_design.saved": return `saved a table design, ${s(d.name) || "untitled"}`;
+    case "studio_draft.updated": return `worked on ${studioLabel(s(d.studio))} in the studio`;
     case "table_design.removed": return `removed the table design ${s(d.name) || ""}`.trim();
     case "document.added": return "added a document to the wedding book";
     case "document.updated": return "updated a document";
