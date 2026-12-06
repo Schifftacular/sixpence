@@ -98,3 +98,9 @@ export function categoryName(key: string): string {
 export function vendorNoun(key: string): string {
   return CATEGORIES.find((c) => c.key === key)?.vendorNoun ?? "vendor";
 }
+
+/** "florist" → "florists", "rental company" → "rental companies", "DJ or band" → "DJs or bands". */
+export function plural(noun: string): string {
+  const one = (w: string) => (/[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`);
+  return noun.includes(" or ") ? noun.split(" or ").map(one).join(" or ") : one(noun);
+}

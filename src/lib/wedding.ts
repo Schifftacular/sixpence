@@ -26,6 +26,7 @@ export type WeddingRow = {
   planning_stage: string | null;
   priorities: string[];
   style_tags: string[];
+  palette: { name: string; colors: string[] } | null;
 };
 
 export type CategoryMoney = { committed: number; paid: number; due: number };
@@ -44,7 +45,7 @@ export type WeddingContext = {
 };
 
 const WEDDING_COLS =
-  "id,name,date,date_flex,date_is_estimate,location_text,lat,lng,guest_estimate,guest_estimate_is_estimate,budget_total,budget_is_estimate,is_sample,outbound_enabled,rsvp_deadline,meal_options,ceremony_time,planning_stage,priorities,style_tags";
+  "id,name,date,date_flex,date_is_estimate,location_text,lat,lng,guest_estimate,guest_estimate_is_estimate,budget_total,budget_is_estimate,is_sample,outbound_enabled,rsvp_deadline,meal_options,ceremony_time,planning_stage,priorities,style_tags,palette";
 
 type QuoteRow = { total: number; pricing_basis: "flat" | "per_guest"; per_guest_amount: number | null; accepted_at: string | null; vendor: { category_key: string; status: string } | null };
 type PaymentRow = { amount: number; paid_on: string | null; vendor: { category_key: string } | null };

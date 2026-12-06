@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Back, NoLocation, SourceNote } from "@/components/explore/explore-bits";
+import { DirectoryNav, NoLocation, SourceNote } from "@/components/explore/explore-bits";
 import { PlaceList, PlaceMap } from "@/components/explore/place-bits";
 import { Loading } from "@/components/shell/page-bits";
 import { EmptyState } from "@/components/ui/status";
 import { placesNear, savedPlaces } from "@/lib/explore/load";
+import { parkSitesNear } from "@/lib/explore/feeds/ridb";
 import { VENUE_TYPES } from "@/lib/explore/places";
 import { formatMoney } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
@@ -63,12 +64,12 @@ async function Venues({ params, searchParams }: { params: Promise<{ weddingId: s
 
   return (
     <>
-      <Back href={`${base}/explore`} />
       <h1 className="h-page mb-1">Venues</h1>
       <p className="mb-4 text-text-muted">
         {booked ? <>You&apos;ve booked your venue. Still looking for a rehearsal dinner or after-party spot? These are near you.</> :
           venuePlan > 0 ? <>Places near you that may host weddings. Your venue plan is <span className="money">{formatMoney(venuePlan)}</span>; ask each for their price.</> : "Places near you that may host weddings."}
       </p>
+      <DirectoryNav weddingId={weddingId} current="venue" view={view} booked={new Set(Object.keys(ctx.byCategory).filter((k) => ctx.byCategory[k].committed > 0))} />
       <nav aria-label="Kind of place" className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
         <Link href={q({ type: null })} className={`chip chip-toggle shrink-0 ${!type ? "chip-success" : ""}`}>All kinds</Link>
         {VENUE_TYPES.map((t) => <Link key={t.key} href={q({ type: t.key })} className={`chip chip-toggle shrink-0 ${type?.key === t.key ? "chip-success" : ""}`}>{t.label}</Link>)}
@@ -82,7 +83,34 @@ async function Venues({ params, searchParams }: { params: Promise<{ weddingId: s
         </span>
       </div>
       {body}
+      {lat != null && lng != null && (
+        <Suspense fallback={null}>
+          <ParkSites lat={lat} lng={lng} miles={miles} />
+        </Suspense>
+      )}
       <SourceNote />
     </>
+  );
+}
+
+// Federal parks' pavilions, lodges and group sites from Recreation.gov. Shown only with an RIDB key.
+async function ParkSites({ lat, lng, miles }: { lat: number; lng: number; miles: number }) {
+  const sites = await parkSitesNear(lat, lng, miles);
+  if (!sites?.length) return null;
+  return (
+    <section className="mt-8">
+      <h2 className="h-section mb-1">Outdoor and park venues</h2>
+      <p className="mb-2 text-sm text-text-muted">Pavilions, lodges and group sites on public land. Most need a permit or reservation for an event.</p>
+      <ul className="flex flex-col gap-2">
+        {sites.map((s) => (
+          <li key={s.id} className="card card-pad">
+            <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline">{s.name}</a>
+            <p className="text-xs text-text-muted">{s.type}{s.reservable ? " · Reservable" : ""}</p>
+            {s.summary && <p className="mt-1 text-sm text-text-muted">{s.summary}</p>}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-text-muted">Data Source: Recreation.gov</p>
+    </section>
   );
 }

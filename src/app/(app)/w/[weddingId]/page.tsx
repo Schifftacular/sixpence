@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Lightbulb } from "lucide-react";
+import { Check, ChevronRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { MarkPaid } from "@/components/budget/mark-paid";
@@ -7,12 +7,15 @@ import { TaskDone } from "@/components/week/task-done";
 import { describeActivity, relativeTime, type ActivityRow } from "@/lib/activity-text";
 import { countdown, longDate, shortDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
-import { CATEGORIES } from "@/lib/plan/templates";
+import { GUIDES } from "@/lib/explore/guides";
+import { CATEGORIES, plural } from "@/lib/plan/templates";
 import { createClient } from "@/lib/supabase/server";
 import { thisWeek, type WeekCard } from "@/lib/this-week";
 import { todayIso } from "@/lib/today";
 import { loadWedding } from "@/lib/wedding";
 
+// Home: "Are we okay, and what's next?" One status line, what changed, the top three things
+// (pulled from Plan, never a second list), the money pulse and one idea for this stage.
 export default function ThisWeekPage({ params }: PageProps<"/w/[weddingId]">) {
   return (
     <Suspense fallback={<Loading />}>
@@ -24,6 +27,8 @@ export default function ThisWeekPage({ params }: PageProps<"/w/[weddingId]">) {
 type Pay = { id: string; label: string; amount: number; due_on: string | null; vendor: { name: string } | null };
 type Quote = { total: number; expires_on: string | null; accepted_at: string | null; vendor: { id: string; name: string; status: string } | null };
 
+const STAGE_GUIDE: Record<string, string> = { just_engaged: "first-month", venue_booked: "compare-caterer-quotes", some_vendors: "payment-schedules", final_stretch: "final-month" };
+
 async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) {
   const { weddingId } = await params;
   const ctx = await loadWedding(weddingId);
@@ -34,10 +39,8 @@ async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) 
   const planner = ctx.role !== "funder";
   const canMoney = !!ctx.money;
 
-  const [{ data: tasks }, { count: total }, { count: done }, payRes, quoteRes, hhRes, actRes, { data: members }, { data: vendors }] = await Promise.all([
+  const [{ data: tasks }, payRes, quoteRes, hhRes, actRes, { data: members }, { data: vendors }] = await Promise.all([
     supabase.from("task").select("id,title,due_date,vendor_id").eq("wedding_id", weddingId).eq("status", "todo").order("due_date", { ascending: true, nullsFirst: false }).limit(20),
-    supabase.from("task").select("id", { count: "exact", head: true }).eq("wedding_id", weddingId).neq("status", "skipped"),
-    supabase.from("task").select("id", { count: "exact", head: true }).eq("wedding_id", weddingId).eq("status", "done"),
     canMoney ? supabase.from("payment").select("id,label,amount,due_on,vendor:vendor_id(name)").eq("wedding_id", weddingId).is("paid_on", null).order("due_on").returns<Pay[]>() : Promise.resolve({ data: [] as Pay[] }),
     canMoney ? supabase.from("quote").select("total,expires_on,accepted_at,vendor:vendor_id(id,name,status)").eq("wedding_id", weddingId).is("accepted_at", null).returns<Quote[]>() : Promise.resolve({ data: [] as Quote[] }),
     planner ? supabase.from("household").select("id,responded_at") .eq("wedding_id", weddingId) : Promise.resolve({ data: [] as { id: string; responded_at: string | null }[] }),
@@ -73,18 +76,28 @@ async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) 
   const setup = [
     { done: !!w.date && !w.date_is_estimate, label: "Pick your date", href: `${base}/settings` },
     { done: w.lat != null, label: "Add where it is", href: `${base}/settings` },
-    { done: !!w.guest_estimate && !w.guest_estimate_is_estimate, label: "Settle a guest count", href: `${base}/budget/what-if` },
-    { done: (members ?? []).length > 1, label: "Invite your partner", href: `${base}/together` },
+    { done: !!w.guest_estimate && !w.guest_estimate_is_estimate, label: "Settle a guest count", href: `${base}/guests` },
+    { done: (members ?? []).length > 1, label: "Invite your partner", href: `${base}/people` },
     { done: bookedKeys.has("venue"), label: "Book a venue", href: `${base}/explore/venues` },
   ];
   const setupLeft = setup.filter((s) => !s.done);
+
+  // One status line. Calm on purpose: never "overdue", never red.
+  const dueSoon = week.cards.filter((c) => c.sub.startsWith("This week") || c.kind === "payment" || c.title.startsWith("Ready when")).length;
+  const overPlan = !!ctx.money && ctx.money.stillFlexible < 0;
+  const status = `${overPlan ? "Your budget needs a small rethink." : "You're on track."} ${dueSoon === 0 ? "Nothing needs you this week." : `${dueSoon} ${dueSoon === 1 ? "thing" : "things"} this week.`}`;
+
+  // One idea for this stage: the next category you haven't booked, in the usual booking order.
+  const next = openCats[0];
+  const stageGuide = GUIDES.find((g) => g.category === next?.key) ?? GUIDES.find((g) => g.slug === STAGE_GUIDE[w.planning_stage ?? ""]) ?? GUIDES[0];
 
   return (
     <>
       <header className="mb-6">
         <p className="eyebrow">{w.name}</p>
         <h1 className="h-page">{countdown(w.date, today, w.date_is_estimate)}</h1>
-        <p className="mt-1 text-text-muted">
+        {planner ? <p className="mt-2 text-lg text-text">{status}</p> : null}
+        <p className="mt-1 text-sm text-text-muted">
           {[w.date ? longDate(w.date) + (w.date_is_estimate ? " (estimate)" : "") : null, w.location_text, w.guest_estimate ? `${w.guest_estimate} guests` : null].filter(Boolean).join(" · ")}
         </p>
       </header>
@@ -100,12 +113,12 @@ async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) 
               </li>
             ))}
           </ul>
-          <Link href={`${base}/together`} className="mt-2 inline-block text-sm text-primary hover:underline">See everything</Link>
+          <Link href={`${base}/people`} className="mt-2 inline-block text-sm text-primary hover:underline">See everything</Link>
         </section>
       )}
 
       <section className="mb-8">
-        <h2 className="h-section mb-3">This week</h2>
+        <h2 className="h-section mb-3">Next up</h2>
         {week.cards.length === 0 ? (
           <p className="card card-pad text-text-muted">Nothing needs you this week. Enjoy it.</p>
         ) : (
@@ -113,7 +126,7 @@ async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) 
             {week.cards.map((c) => <WeekCardView key={c.key} c={c} base={base} weddingId={weddingId} today={today} readOnly={ctx.readOnly} pay={payById.get(c.refId)} />)}
           </ul>
         )}
-        {week.more > 0 && planner && <Link href={`${base}/plan`} className="mt-3 inline-block text-sm text-primary hover:underline">{week.more} more on your plan →</Link>}
+        {week.more > 0 && planner && <Link href={`${base}/plan`} className="mt-3 inline-block text-sm text-primary hover:underline">{week.more} more in your to-do list →</Link>}
       </section>
 
       {ctx.money && (
@@ -153,23 +166,17 @@ async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) 
         </section>
       )}
 
-      {planner && (
-        <>
-          <section className="mb-6 grid grid-cols-3 gap-3 text-center">
-            <Link href={`${base}/vendors`} className="card card-pad card-link"><span className="block text-2xl font-semibold">{bookedKeys.size}</span><span className="text-xs text-text-muted">vendors booked</span></Link>
-            <Link href={`${base}/plan`} className="card card-pad card-link"><span className="block text-2xl font-semibold">{done ?? 0}<span className="text-base text-text-muted">/{total ?? 0}</span></span><span className="text-xs text-text-muted">tasks done</span></Link>
-            <Link href={`${base}/guests`} className="card card-pad card-link"><span className="block text-2xl font-semibold">{households.length - waiting}<span className="text-base text-text-muted">/{households.length}</span></span><span className="text-xs text-text-muted">RSVPs in</span></Link>
-          </section>
-          {openCats.length > 0 && (
-            <Link href={`${base}/explore`} className="card card-pad card-link flex items-start gap-3">
-              <Lightbulb size={20} className="mt-0.5 shrink-0 text-accent" aria-hidden />
-              <span>
-                <span className="block font-medium">Still to find: {openCats.slice(0, 3).map((c) => c.name.toLowerCase()).join(", ")}</span>
-                <span className="text-sm text-text-muted">See who&apos;s near you in Explore. Saving never contacts anyone.</span>
-              </span>
-            </Link>
-          )}
-        </>
+      {planner && next && (
+        <section className="card card-pad mb-6">
+          <p className="eyebrow flex items-center gap-1.5"><Sparkles size={14} className="text-accent" aria-hidden /> An idea for where you are</p>
+          <p className="mt-1 font-medium">Next to find: {next.name.toLowerCase()}</p>
+          <p className="text-sm text-text-muted">Look at ideas first, then see who&apos;s near you. Saving never contacts anyone.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link href={`${base}/explore/ideas?q=${encodeURIComponent(`wedding ${next.name.toLowerCase()}`)}&label=${encodeURIComponent(next.name)}`} className="btn btn-secondary btn-sm">See {next.name.toLowerCase()} ideas</Link>
+            <Link href={next.key === "venue" ? `${base}/explore/venues` : `${base}/explore/vendors?cat=${next.key}`} className="btn btn-quiet">Find {plural(next.vendorNoun)} near you</Link>
+          </div>
+          {stageGuide ? <Link href={`${base}/explore/guides/${stageGuide.slug}`} className="mt-3 block text-sm text-primary hover:underline">Guide: {stageGuide.title} →</Link> : null}
+        </section>
       )}
     </>
   );

@@ -8,8 +8,10 @@ export function Sheet({
   title,
   buttonClass = "btn btn-secondary btn-sm",
   disabled,
+  ariaLabel,
   children,
 }: {
+  ariaLabel?: string;
   label: React.ReactNode;
   title: string;
   buttonClass?: string;
@@ -26,7 +28,7 @@ export function Sheet({
   }, [open]);
   return (
     <>
-      <button type="button" className={buttonClass} onClick={() => setOpen(true)} disabled={disabled}>
+      <button type="button" className={buttonClass} onClick={() => setOpen(true)} disabled={disabled} aria-label={ariaLabel}>
         {label}
       </button>
       <dialog

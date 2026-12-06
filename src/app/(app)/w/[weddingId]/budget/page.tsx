@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ChevronRight } from "lucide-react";
 import { AddCategory, AddContribution, BudgetTotal } from "@/components/budget/budget-forms";
 import { MarkPaid } from "@/components/budget/mark-paid";
+import { WhatIfSheet } from "@/components/budget/what-if-sheet";
 import { EstimateChip, Loading, PageTitle } from "@/components/shell/page-bits";
 import { Money } from "@/components/ui/status";
 import { addDays, monthLabel, shortDate } from "@/lib/dates";
@@ -11,6 +12,7 @@ import { categoryBenchmark } from "@/lib/plan/benchmarks";
 import { createClient } from "@/lib/supabase/server";
 import { todayIso } from "@/lib/today";
 import { loadWedding } from "@/lib/wedding";
+import { loadWhatIf } from "@/lib/what-if";
 
 export default function BudgetPage({ params }: PageProps<"/w/[weddingId]/budget">) {
   return (
@@ -37,11 +39,13 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
   }
   const today = todayIso();
   const supabase = await createClient();
-  const [{ data: catsRaw }, { data: paysRaw }, { data: contribs }] = await Promise.all([
+  const [{ data: catsRaw }, { data: paysRaw }, { data: contribs }, whatIf] = await Promise.all([
     supabase.from("budget_category").select("id,key,name,target_amount,per_guest").eq("wedding_id", weddingId).order("sort").returns<Cat[]>(),
     supabase.from("payment").select("id,label,amount,due_on,paid_on,vendor:vendor_id(name)").eq("wedding_id", weddingId).order("due_on").returns<Pay[]>(),
     supabase.from("contribution").select("id,from_label,amount").eq("wedding_id", weddingId).order("amount", { ascending: false }),
+    loadWhatIf(weddingId, ctx),
   ]);
+  const catHref = (c: { id: string; key: string | null }) => `${base}/c/${c.key ?? c.id}`;
   const cats = (catsRaw ?? []).map((c) => ({ ...c, planned: Number(c.target_amount) }));
   const m = ctx.money;
   const guests = ctx.wedding.guest_estimate ?? 0;
@@ -77,7 +81,7 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
 
   return (
     <>
-      <PageTitle sub="Four numbers, always in the same order.">Budget</PageTitle>
+      <PageTitle sub="Four numbers, always in the same order. Tap a category to see everything in it.">Budget</PageTitle>
 
       {over ? (
         <section className="card card-pad mb-6 border-accent">
@@ -87,13 +91,13 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
             {fewerGuests ? (
               <li className="flex items-center justify-between gap-3 py-2">
                 <span>Invite about {fewerGuests} fewer guests</span>
-                <Link className="btn btn-secondary btn-sm" href={`${base}/budget/what-if?guests=${Math.max(1, guests - fewerGuests)}`}>Try it</Link>
+                {whatIf ? <WhatIfSheet weddingId={weddingId} readOnly={ctx.readOnly} data={whatIf} startGuests={Math.max(1, guests - fewerGuests)} label="Try it" buttonClass="btn btn-secondary btn-sm" /> : null}
               </li>
             ) : null}
             {room.map((r) => (
               <li key={r.c.id} className="flex items-center justify-between gap-3 py-2">
                 <span>Trim {r.c.name.toLowerCase()} (nothing booked yet, {formatMoney(r.room)} planned)</span>
-                <Link className="btn btn-secondary btn-sm" href={`${base}/budget/${r.c.id}`}>Review</Link>
+                <Link className="btn btn-secondary btn-sm" href={catHref(r.c)}>Review</Link>
               </li>
             ))}
             <li className="flex items-center justify-between gap-3 py-2">
@@ -124,7 +128,7 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
         </dl>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {!ctx.readOnly ? <BudgetTotal weddingId={weddingId} current={m.total} label="Change total" /> : null}
-          <Link href={`${base}/budget/what-if`} className="btn btn-quiet">What if we invite more or fewer guests?</Link>
+          {whatIf ? <WhatIfSheet weddingId={weddingId} readOnly={ctx.readOnly} data={whatIf} /> : null}
         </div>
       </section>
 
@@ -144,7 +148,7 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
             const overCat = mny.committed > c.planned;
             return (
               <li key={c.id}>
-                <Link href={`${base}/budget/${c.id}`} className="card-link flex flex-col gap-2 px-4 py-3">
+                <Link href={catHref(c)} className="card-link flex flex-col gap-2 px-4 py-3">
                   <span className="flex items-center justify-between gap-3">
                     <span className="font-medium text-text">{c.name}{c.per_guest ? <span className="ml-2 text-xs font-normal text-text-muted">per guest</span> : null}</span>
                     <span className="flex items-center gap-1 text-sm text-text-muted">

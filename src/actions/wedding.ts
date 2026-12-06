@@ -79,3 +79,22 @@ export async function saveWelcome(input: unknown): Promise<ActionResult> {
   refresh();
   return ok(null);
 }
+
+/** Save (or clear) the couple's palette from the Palette maker. */
+export async function savePalette(input: unknown): Promise<ActionResult> {
+  const p = z.object({
+    weddingId: z.uuid(),
+    palette: z.object({
+      name: z.string().trim().min(1).max(60),
+      colors: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).min(2).max(6),
+    }).nullable(),
+  }).safeParse(input);
+  if (!p.success) return fail("That palette didn't look right.");
+  const g = await editor(p.data.weddingId);
+  if ("error" in g) return fail(g.error);
+  const { error } = await g.supabase.from("wedding").update({ palette: p.data.palette }).eq("id", p.data.weddingId);
+  if (error) return fail("We couldn't save that. Please try again.");
+  await logActivity(g.supabase, p.data.weddingId, "wedding.palette", "wedding", p.data.weddingId, { name: p.data.palette?.name ?? null });
+  refresh();
+  return ok(null);
+}

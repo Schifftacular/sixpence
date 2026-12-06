@@ -1,6 +1,7 @@
 import { ChevronRight, Download } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import { WhatIfSheet } from "@/components/budget/what-if-sheet";
 import { PasteList, QuickAdd, RsvpSettings } from "@/components/guests/guest-forms";
 import { Loading, PageTitle } from "@/components/shell/page-bits";
 import { EmptyState } from "@/components/ui/status";
@@ -9,6 +10,7 @@ import { rsvpCounts } from "@/lib/guests/parse";
 import { formatMoney } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 import { loadWedding } from "@/lib/wedding";
+import { loadWhatIf } from "@/lib/what-if";
 
 export default function GuestsPage({ params, searchParams }: PageProps<"/w/[weddingId]/guests">) {
   return (
@@ -32,11 +34,13 @@ async function Guests({ params, searchParams }: { params: Promise<{ weddingId: s
   const side = typeof sp.side === "string" ? sp.side : "";
   const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase() : "";
   const supabase = await createClient();
+  const whatIfP = loadWhatIf(weddingId, ctx);
   const [{ data }, { data: cats }] = await Promise.all([
     supabase.from("household").select("id,name,side,group_name,responded_at,plus_one_allowed,guest(id,first_name,last_name,is_child,is_plus_one,attending)")
       .eq("wedding_id", weddingId).order("name").returns<Household[]>(),
     ctx.money ? supabase.from("budget_category").select("target_amount,per_guest").eq("wedding_id", weddingId).eq("per_guest", true) : Promise.resolve({ data: [] }),
   ]);
+  const whatIf = await whatIfP;
   const all = data ?? [];
   const counts = rsvpCounts(all.map((h) => ({ responded_at: h.responded_at, guests: h.guest })));
   const sides = [...new Set([...w.name.split(/\s*&\s*|\s+and\s+/).map((s) => s.trim()).filter((s) => s && s.length < 30), ...all.map((h) => h.side).filter((s): s is string => !!s)])].slice(0, 4);
@@ -73,10 +77,10 @@ async function Guests({ params, searchParams }: { params: Promise<{ weddingId: s
         <div className="card card-pad"><span className="block text-2xl font-semibold">{counts.no}</span><span className="text-xs text-text-muted">can&apos;t come</span></div>
       </section>
       {perGuest > 0 && (
-        <p className="mb-5 text-sm text-text-muted">
+        <div className="mb-5 text-sm text-text-muted">
           Each guest adds about <span className="money font-medium text-text">{formatMoney(Math.round(perGuest))}</span> (food, cake, rentals and so on).{" "}
-          <Link href={`${base}/budget/what-if${counts.guests ? `?guests=${counts.guests}` : ""}`} className="text-primary hover:underline">See the what-if</Link>
-        </p>
+          {whatIf ? <WhatIfSheet weddingId={weddingId} readOnly={ctx.readOnly} data={whatIf} startGuests={counts.guests || undefined} label="See the what-if" buttonClass="text-primary hover:underline" /> : null}
+        </div>
       )}
 
       {!ctx.readOnly && (
