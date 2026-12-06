@@ -17,6 +17,9 @@ import { HOTSPOT_LABEL, HOTSPOT_STEP, stepsFor, type Api, type Step } from "./st
 import { DressGlyph, SuitGlyph } from "./ui/glyphs";
 import { setSound, sfx, soundOn } from "./ui/sound";
 import { capture } from "@/lib/analytics/client";
+import { HeartButton } from "@/components/hearts/hearts";
+import { fingerprint, type HeartItem, type HeartPayload } from "@/lib/hearts";
+import { shrinkPicture } from "@/lib/thumb";
 
 export type AttireRoomProps = {
   weddingId: string;
@@ -40,6 +43,7 @@ const ROOM_NAME: Record<Kind, { name: string; sub: string }> = {
   bridesmaids: { name: "The bridesmaids", sub: "Dresses for the party" },
   groomsmen: { name: "The groomsmen", sub: "Suits for the party" },
 };
+const LOOK_TITLE: Record<Kind, string> = { gown: "A gown look", suit: "A suit look", bridesmaids: "A bridesmaids look", groomsmen: "A groomsmen look" };
 const isParty = (r: Room): r is BridesmaidsRoom | GroomsmenRoom => r.kind === "bridesmaids" || r.kind === "groomsmen";
 
 export const draftKey = (weddingId: string, kind: Kind) => `sixpence.attire.${weddingId}.${kind}`;
@@ -384,6 +388,12 @@ export function AttireRoom(props: AttireRoomProps) {
     const url = st.snapshot();
     setShots((s) => [url, ...s].slice(0, 6));
   };
+  // "Love this look": the heart is on this exact look, so tweaking it makes a new one to love.
+  const lookItem = useMemo<HeartItem>(() => ({ kind: "design", title: LOOK_TITLE[kind], matchKey: `design:attire:${kind}:${fingerprint(room)}` }), [kind, room]);
+  const lookPayload = async (): Promise<HeartPayload> => {
+    const shot = stageRef.current && !noGl ? await shrinkPicture(stageRef.current.snapshot()) : undefined;
+    return { type: "attire", attireKind: kind, room, thumb: shot };
+  };
   const download = (url: string, i: number) => {
     capture("studio.picture_saved", { studio: "attire", attire_kind: kind });
     const a = document.createElement("a");
@@ -543,7 +553,10 @@ export function AttireRoom(props: AttireRoomProps) {
                 <h2 className="font-display text-[22px] leading-tight text-text">{isReveal ? "Your look" : step.title}</h2>
                 {!isReveal && <p className="text-sm text-text-muted">{step.hint}</p>}
               </div>
-              {!noGl && <button type="button" onClick={takePhoto} className="btn btn-secondary btn-sm shrink-0" aria-label="Take a photo of this view"><Camera size={16} /> <span className="hidden sm:inline">Photo</span></button>}
+              <div className="flex shrink-0 items-center gap-2">
+                {props.canEdit && <HeartButton compact className="shadow-none ring-1 ring-border" item={lookItem} getPayload={lookPayload} />}
+                {!noGl && <button type="button" onClick={takePhoto} className="btn btn-secondary btn-sm shrink-0" aria-label="Take a photo of this view"><Camera size={16} /> <span className="hidden sm:inline">Photo</span></button>}
+              </div>
             </div>
             {scoped && party && <ModeBar room={party} mode={mode} setMode={(m) => { sfx.tick(); setMode(m); stageRef.current?.focus("full", hero); }} sel={hero} onMatch={(all) => {
               if (all) change({ ...party, overrides: {} } as Room);

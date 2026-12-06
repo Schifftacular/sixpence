@@ -36,6 +36,8 @@ export function describeActivity(a: ActivityRow): string {
     case "document.removed": return "removed a document";
     case "board.saved": return `saved ${s(d.title) || "an idea"} to the board`;
     case "board.removed": return "removed something from the board";
+    case "board.loved": return `loved ${s(d.title) || "an idea"} too`;
+    case "board.matched": return `loved ${s(d.title) || "an idea"} too, so you both love it now`;
     case "member.joined": return "joined the wedding";
     case "rsvp.received": return "sent an RSVP";
     case "household.added": return typeof d.count === "number" ? `added ${d.count} household${d.count === 1 ? "" : "s"}` : "added guests";

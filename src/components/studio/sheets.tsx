@@ -2,6 +2,8 @@
 // The start screen, the reveal's buttons, and the three sheets behind them: photo, saved versions and the shopping list.
 import { ArrowLeft, Camera, Copy, ListChecks, Play, Save, Shuffle, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
+import { HeartButton, LoversLine } from "@/components/hearts/hearts";
+import { shrinkPicture } from "@/lib/thumb";
 import { removeTableDesign, saveTableDesign, type SavedDesign } from "@/actions/studio";
 import { RECIPES, parseDesign, type Design } from "@/lib/studio/design";
 import { reflow } from "@/lib/studio/items";
@@ -214,6 +216,9 @@ export function SavedSheet({ weddingId, design, saved, setSaved, canSave, shoot,
             <span className="min-w-0 flex-1 truncate">{s.name}</span>
             {s.id !== "now" && (
               <>
+                <LoversLine matchKey={`design:table:${s.id}`} className="hidden sm:inline-flex" />
+                {canSave && <HeartButton compact className="shrink-0 shadow-none ring-1 ring-border" item={{ kind: "design", title: s.name, matchKey: `design:table:${s.id}` }}
+                  getPayload={async () => { const d = toDesign(s as SavedDesign); return { type: "table", designId: s.id, thumb: d ? await shrinkPicture(shoot(d)) : undefined }; }} />}
                 <button type="button" className="btn btn-quiet btn-sm" onClick={() => { const d = toDesign(s as SavedDesign); if (d) onOpen(d, s.name); }}>Open</button>
                 {canSave && <button type="button" className="grid size-9 place-items-center rounded-full hover:bg-primary-soft" disabled={pending} onClick={() => remove(s.id)} aria-label={`Remove ${s.name}`}><Trash2 size={15} /></button>}
               </>

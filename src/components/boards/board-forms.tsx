@@ -1,24 +1,13 @@
 "use client";
-import { Heart, X } from "lucide-react";
-import { useState } from "react";
+import { X } from "lucide-react";
+import { HeartButton } from "@/components/hearts/hearts";
+import type { HeartItem } from "@/lib/hearts";
 import { removeBoardItem, saveEmbed, saveToBoard } from "@/actions/boards";
 import { FormError, Sheet, useAction } from "@/components/ui/sheet";
 
-type Item = { kind: "photo" | "place" | "note" | "link" | "embed"; title: string; imageUrl?: string; credit?: string; sourceUrl?: string; placeId?: string; categoryKey?: string; note?: string; photoId?: string };
-
-export function SaveToBoard({ weddingId, item, saved = false, compact = false }: { weddingId: string; item: Item; saved?: boolean; compact?: boolean }) {
-  const { run, pending, error } = useAction(saveToBoard);
-  const [done, setDone] = useState(saved);
-  const label = done ? "On your board" : "Save to board";
-  return (
-    <>
-      <button type="button" aria-pressed={done} disabled={pending || done} onClick={() => run({ weddingId, ...item }, () => setDone(true))}
-        className={compact ? "flex size-9 items-center justify-center rounded-full bg-surface/90 text-primary shadow-float" : "btn btn-quiet btn-sm"} aria-label={compact ? label : undefined}>
-        <Heart size={16} fill={done ? "currentColor" : "none"} />{compact ? null : ` ${label}`}
-      </button>
-      <FormError error={error} />
-    </>
-  );
+/** The heart on Explore cards. Kept under this name for the pages that already use it. */
+export function SaveToBoard({ item, compact = false }: { weddingId: string; item: HeartItem; saved?: boolean; compact?: boolean }) {
+  return <HeartButton item={item} compact={compact} />;
 }
 
 export function AddNote({ weddingId }: { weddingId: string }) {

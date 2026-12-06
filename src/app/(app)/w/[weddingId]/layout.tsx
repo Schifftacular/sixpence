@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AnalyticsIdentify } from "@/components/analytics/identify";
+import { HeartsProvider } from "@/components/hearts/hearts";
 import { AppMenu } from "@/components/shell/app-menu";
+import { loadHearts, type HeartsData } from "@/lib/hearts-server";
 import { formatMoney } from "@/lib/money";
 import { navFor } from "@/lib/nav";
 import { todayIso } from "@/lib/today";
@@ -37,10 +39,11 @@ async function Shell({ params, children }: { params: Promise<{ weddingId: string
       ? { label: `Still flexible ${formatMoney(ctx.money.stillFlexible)}`, amount: formatMoney(ctx.money.stillFlexible), over: false }
       : { label: `${formatMoney(-ctx.money.stillFlexible)} over plan`, amount: formatMoney(-ctx.money.stillFlexible), over: true }
     : null;
+  const hearts: HeartsData = ctx.readOnly || !ctx.userId ? { me: null, partners: [], items: [] } : await loadHearts(weddingId, ctx.userId);
   const initial = (ctx.displayName ?? ctx.wedding.name ?? "S").trim().charAt(0).toUpperCase() || "S";
 
   return (
-    <>
+    <HeartsProvider weddingId={weddingId} data={hearts}>
       <AnalyticsIdentify userId={ctx.userId} weddingId={weddingId} role={ctx.role} isSample={ctx.wedding.is_sample} />
       <AppMenu
         nav={nav}
@@ -64,6 +67,6 @@ async function Shell({ params, children }: { params: Promise<{ weddingId: string
         ) : null}
         <div className="mx-auto w-full max-w-3xl">{children}</div>
       </main>
-    </>
+    </HeartsProvider>
   );
 }

@@ -464,6 +464,15 @@ Mike approved a restructure on Dec 5, 2026 (project file `user-flows/app-structu
 - **Palette maker** saves `wedding.palette` (migration `20261206020000_palette.sql`); `paletteQuery()` turns it into the photo search for For you and Ideas. **Date finder** computes holidays and sunset locally and averages 10 years of Open-Meteo history (`src/lib/explore/dates.ts`, `weather.ts`).
 - **Redirects kept:** `/together` → `/people`, `/boards` → `/explore/saved`, `/add` → Home.
 
+## 7f. You both loved it (v2.5)
+
+Mike picked this from the inspiration scout (Dec 6, 2026), with a change: hearts are visible, not private.
+
+- **Data** (migration `20261206040000_hearts.sql`): `board_item` is the thing; `board_heart (item_id, user_id)` says who loved it. `board_item.match_key` makes the same photo, place, palette or design one item whichever partner taps it (`matchKeyOf()` in `src/lib/hearts.ts`); `payload` holds palette colors or a studio design's small picture and look. An item lives while someone loves it; the last heart taken off removes it. RLS: planners read, editors add or remove only their own heart. Existing items are backfilled with a heart from whoever saved them.
+- **Actions:** `setHeart` (on/off for the signed-in partner, returns `matched`) and `saveToBoard` (notes and links, auto-hearted) in `src/actions/boards.ts`. A match logs `board.matched` and sends the `hearts.matched` analytics event (kind only).
+- **UI:** `HeartsProvider` in the wedding shell holds every heart, so any card shows "Ariel loved this" (`HeartButton`, `LoversLine`). A match throws small brass hearts and shows a toast linking to the shelf; matches made while you were away get one line on your next visit. Saved (`/explore/saved`) opens with a **You both loved** shelf and filters You loved / Partner loved / Both. Hearts appear on Ideas, places, palettes (Ideas and Palette maker share a key), Table Studio saved versions and Attire Studio looks.
+- Dev preview without sign-in: `/dev/hearts` (fictional couple, not in production builds).
+
 ## 8. Repository layout
 
 ```
@@ -533,6 +542,7 @@ Order follows the user flows thread's section 12 (money first, because it is the
 10. **Domain.** Forward-to-email and branded email sending need the Sixpence domain (on Cloudflare for Email Routing).
 
 ## Changelog
+- 2026-12-06: v2.5, "You both loved it" (section 7f): per-partner hearts, match shelf in Saved, match moment, hearts on studio designs and palettes.
 - 2026-12-06: v2.4, shared studio drafts: Table Studio and Attire Studio designs saved to the wedding (`studio_draft`) instead of only the browser; designs already in a browser are carried over.
 - 2026-12-06: v2.3, app structure (section 7e): Home / Plan / Explore header with tabs, one page per category, palette maker, date finder, Saved, People.
 - 2026-12-05: v2.1, Ideas feeds: every source from explore-feeds-list.md wired into Explore > Ideas (section 7b); board items gain `link` and `embed` kinds.

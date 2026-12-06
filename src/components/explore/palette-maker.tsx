@@ -3,6 +3,8 @@ import { ImagePlus } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { savePalette } from "@/actions/wedding";
+import { HeartButton } from "@/components/hearts/hearts";
+import { paletteKey } from "@/lib/hearts";
 import { FormError, useAction } from "@/components/ui/sheet";
 import { extractPalette, paletteQuery } from "@/lib/explore/color";
 
@@ -94,6 +96,7 @@ export function PaletteMaker({ weddingId, readOnly, starters, current }: { weddi
               {saved && !dirty ? "This is your palette" : "Make this our palette"}
             </button>
             {saved ? <button type="button" className="btn btn-quiet" disabled={pending} onClick={() => run({ weddingId, palette: null }, () => setSaved(null))}>Clear</button> : null}
+            <HeartButton item={{ kind: "note", title: `Palette: ${p.name.trim() || "Our colors"}`.slice(0, 200), note: p.colors.join("  "), matchKey: paletteKey(p.colors), payload: { type: "palette", colors: p.colors } }} />
             <span className="text-sm text-text-muted">Your palette shapes the photos in Explore.</span>
           </div>
         ) : null}
