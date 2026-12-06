@@ -354,12 +354,23 @@ export function AttireRoom(props: AttireRoomProps) {
     a.click();
   };
   const addToPlan = () => {
+    if (adding || planState?.done) return;
     startAdding(async () => {
-      const res = await addAttireToPlan({ weddingId, kind, room });
-      if (!res.ok) { setPlanState({ done: false, msg: res.error }); return; }
-      sfx.sparkle();
-      const { added, already } = res.data;
-      setPlanState({ done: true, msg: added ? `Added ${added} to-do${added === 1 ? "" : "s"} to your plan.${already ? ` ${already} ${already === 1 ? "was" : "were"} already there.` : ""}` : "These to-dos are already in your plan." });
+      try {
+        const res = await addAttireToPlan({ weddingId, kind, room });
+        if (!res.ok) { setPlanState({ done: false, msg: res.error }); flash(res.error); return; }
+        sfx.sparkle();
+        navigator.vibrate?.([10, 40, 10]);
+        const { added, already } = res.data;
+        const msg = added ? `Added ${added} to-do${added === 1 ? "" : "s"} to your plan.${already ? ` ${already} ${already === 1 ? "was" : "were"} already there.` : ""}` : "These to-dos are already in your plan.";
+        setPlanState({ done: true, msg });
+        flash(msg);
+      } catch {
+        // Usually a page opened before an update: the server no longer knows this button.
+        const msg = "We couldn't reach Sixpence. Refresh the page and try again. Your look is saved on this phone.";
+        setPlanState({ done: false, msg });
+        flash(msg);
+      }
     });
   };
 
@@ -507,6 +518,12 @@ export function AttireRoom(props: AttireRoomProps) {
                 <button type="button" className={next.key === "reveal" ? "btn btn-primary bg-[var(--color-brass)] hover:bg-[var(--color-brass-deep)]" : "btn btn-primary"} onClick={() => goStep(stepIdx + 1)}>
                   {next.key === "reveal" ? "See the reveal" : `Next: ${next.label}`}
                 </button>
+              ) : planState?.done ? (
+                <Link href={props.planHref} className="btn btn-primary">See it in your plan</Link>
+              ) : props.canEdit ? (
+                <button type="button" className="btn btn-primary bg-[var(--color-brass)] hover:bg-[var(--color-brass-deep)]" onClick={addToPlan} disabled={adding}>
+                  {adding ? "Adding…" : "Add to my plan"}
+                </button>
               ) : <Link href={closeHref} className="btn btn-secondary">Back to the fitting rooms</Link>}
             </div>
             <p className="mt-2 text-center text-[11px] text-text-muted">Saved on this device as you go. Nothing changes your plan until you add it.</p>
@@ -637,7 +654,7 @@ function RevealPanel({ room, props, shots, onShot, onDownload, noGl, adding, pla
           </div>
         ) : props.canEdit ? (
           <>
-            <button type="button" className="btn btn-primary w-full" onClick={onAdd} disabled={adding}>{adding ? "Adding…" : "Add these to my plan"}</button>
+            <button type="button" className="btn btn-secondary w-full" onClick={onAdd} disabled={adding}>{adding ? "Adding…" : "Add these to my plan"}</button>
             {planState && !planState.done && <p role="alert" className="mt-1.5 text-xs text-text">{planState.msg}</p>}
           </>
         ) : (

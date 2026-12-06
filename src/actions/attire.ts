@@ -17,14 +17,23 @@ const AddToPlan = z.object({
 export type AttirePlanResult = { added: number; already: number };
 
 export async function addAttireToPlan(input: unknown): Promise<ActionResult<AttirePlanResult>> {
+  try {
+    return await add(input);
+  } catch (e) {
+    console.error("[attire] add to plan threw", e instanceof Error ? e.message : e);
+    return fail("We couldn't add those to your plan. Your look is still safe on this device.");
+  }
+}
+
+async function add(input: unknown): Promise<ActionResult<AttirePlanResult>> {
   const p = AddToPlan.safeParse(input);
-  if (!p.success) return fail("Something went wrong. Please try again.");
+  if (!p.success) { console.error("[attire] add to plan: bad input", p.error.issues.map((i) => i.path.join("."))); return fail("Something went wrong. Please try again."); }
   const kind = p.data.kind as Kind;
   const room = parseRoom(p.data.room, kind);
-  if (!room) return fail("That look couldn't be read. It's still safe on this device.");
+  if (!room) { console.error("[attire] add to plan: room didn't parse", kind); return fail("That look couldn't be read. It's still safe on this device."); }
 
   const g = await editor(p.data.weddingId);
-  if ("error" in g) return fail(g.error);
+  if ("error" in g) { console.error("[attire] add to plan: not allowed", g.error); return fail(g.error); }
 
   const { data: wedding } = await g.supabase.from("wedding").select("date").eq("id", p.data.weddingId).maybeSingle<{ date: string | null }>();
   const tasks = planTasks(room);
@@ -47,7 +56,7 @@ export async function addAttireToPlan(input: unknown): Promise<ActionResult<Atti
 
   if (rows.length) {
     const { error } = await g.supabase.from("task").insert(rows);
-    if (error) return fail("We couldn't add those to your plan. Your look is still safe on this device.");
+    if (error) { console.error("[attire] add to plan: insert failed", error.code, error.message); return fail("We couldn't add those to your plan. Your look is still safe on this device."); }
   }
   const c = costRange(room);
   await logActivity(g.supabase, p.data.weddingId, "attire.added_to_plan", "task", null, { kind, added: rows.length, cost_low: c.low, cost_high: c.high });
