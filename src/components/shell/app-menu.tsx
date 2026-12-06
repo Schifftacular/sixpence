@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Sheet } from "@/components/ui/sheet";
+import { resetAnalytics } from "@/lib/analytics/client";
 import { createClient } from "@/lib/supabase/client";
 import { activeKey, type Nav, type NavLink } from "@/lib/nav";
 
@@ -146,7 +147,7 @@ function AccountMenu({ links, initial, partnerDot, signedIn }: { links: NavLink[
           ))}
           {signedIn ? (
             <button type="button" role="menuitem" className="w-full rounded-sm px-3 py-2 text-left text-sm text-text-muted hover:bg-primary-soft"
-              onClick={async () => { await createClient().auth.signOut(); router.replace("/"); router.refresh(); }}>
+              onClick={async () => { await createClient().auth.signOut(); resetAnalytics(); router.replace("/"); router.refresh(); }}>
               Sign out
             </button>
           ) : null}

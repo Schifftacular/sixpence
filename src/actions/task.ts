@@ -1,7 +1,7 @@
 "use server";
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { actor, canEdit, fail, ok, type ActionResult } from "@/lib/actions";
+import { actor, canEdit, fail, logActivity, ok, type ActionResult } from "@/lib/actions";
 
 const SetTaskStatus = z.object({
   taskId: z.uuid(),
@@ -24,13 +24,7 @@ export async function setTaskStatus(input: unknown): Promise<ActionResult> {
 
   const { error } = await supabase.from("task").update({ status }).eq("id", taskId);
   if (error) return fail("We couldn't save that. Please try again.");
-  await supabase.rpc("log_activity", {
-    w: task.wedding_id,
-    p_action: status === "done" ? "task.completed" : "task.updated",
-    p_entity_type: "task",
-    p_entity_id: taskId,
-    p_diff: { status: [task.status, status] },
-  });
+  await logActivity(supabase, task.wedding_id, status === "done" ? "task.completed" : "task.updated", "task", taskId, { status: [task.status, status] });
   refresh();
   return ok(null);
 }
@@ -56,13 +50,7 @@ export async function addTask(input: unknown): Promise<ActionResult<{ taskId: st
     .select("id")
     .single<{ id: string }>();
   if (error || !data) return fail("We couldn't add that task. Please try again.");
-  await supabase.rpc("log_activity", {
-    w: weddingId,
-    p_action: "task.added",
-    p_entity_type: "task",
-    p_entity_id: data.id,
-    p_diff: { title },
-  });
+  await logActivity(supabase, weddingId, "task.added", "task", data.id, { title });
   refresh();
   return ok({ taskId: data.id });
 }
@@ -97,7 +85,7 @@ export async function updateTask(input: unknown): Promise<ActionResult> {
   }
   const { error } = await supabase.from("task").update(patch).eq("id", taskId);
   if (error) return fail("We couldn't save that. Please try again.");
-  await supabase.rpc("log_activity", { w: task.wedding_id, p_action: "task.updated", p_entity_type: "task", p_entity_id: taskId, p_diff: { fields: Object.keys(patch) } });
+  await logActivity(supabase, task.wedding_id, "task.updated", "task", taskId, { fields: Object.keys(patch) });
   refresh();
   return ok(null);
 }

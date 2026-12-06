@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { AnalyticsIdentify } from "@/components/analytics/identify";
 import { AppMenu } from "@/components/shell/app-menu";
 import { formatMoney } from "@/lib/money";
 import { navFor } from "@/lib/nav";
@@ -40,6 +41,7 @@ async function Shell({ params, children }: { params: Promise<{ weddingId: string
 
   return (
     <>
+      <AnalyticsIdentify userId={ctx.userId} weddingId={weddingId} role={ctx.role} isSample={ctx.wedding.is_sample} />
       <AppMenu
         nav={nav}
         base={base}
