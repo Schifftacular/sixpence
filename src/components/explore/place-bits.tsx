@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
+import { HeartButton, LoversLine } from "@/components/hearts/hearts";
 import { SaveFromPlace } from "@/components/vendors/vendor-forms";
 import { distanceText, project, SUBTYPE_LABEL, type Place } from "@/lib/explore/places";
 
@@ -17,12 +18,14 @@ export function PlaceList({ places, weddingId, saved, readOnly, numbered }: {
             <span className="block truncate text-sm text-text-muted">
               {SUBTYPE_LABEL[p.subtype ?? ""] ?? p.subtype} · {distanceText(p.distance_km)}{p.locality ? ` · ${p.locality}` : ""}
             </span>
+            <LoversLine matchKey={`place:${p.id}`} className="mt-0.5" />
           </Link>
           {p.website && (
             <a href={p.website} target="_blank" rel="noopener noreferrer" className="hidden text-text-muted hover:text-primary sm:block" aria-label={`${p.name} website`}>
               <ExternalLink size={16} />
             </a>
           )}
+          {!readOnly && <HeartButton compact className="shrink-0 shadow-none ring-1 ring-border" item={{ kind: "place", title: p.name, placeId: p.id, categoryKey: p.category_key ?? undefined }} />}
           <SaveFromPlace weddingId={weddingId} placeId={p.id} categoryKey={p.category_key} saved={saved.has(p.id)} vendorId={saved.get(p.id)} readOnly={readOnly} />
         </li>
       ))}

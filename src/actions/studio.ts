@@ -35,6 +35,8 @@ export async function removeTableDesign(input: unknown): Promise<ActionResult> {
   if ("error" in g) return fail(g.error);
   const { error } = await g.supabase.from("table_design").delete().eq("id", row.id);
   if (error) return fail("We couldn't remove that. Please try again.");
+  // Hearts on this version go with it.
+  await g.supabase.from("board_item").delete().eq("wedding_id", row.wedding_id).eq("match_key", `design:table:${row.id}`);
   await logActivity(g.supabase, row.wedding_id as string, "table_design.removed", "table_design", row.id as string, { name: row.name });
   return ok(null);
 }

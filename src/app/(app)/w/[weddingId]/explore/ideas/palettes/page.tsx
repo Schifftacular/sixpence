@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { paletteKey } from "@/lib/hearts";
 import { SaveToBoard } from "@/components/boards/board-forms";
 import { Credit, IdeasHeader } from "@/components/ideas/idea-bits";
 import { Loading } from "@/components/shell/page-bits";
@@ -31,7 +32,7 @@ async function Palettes({ params }: { params: Promise<{ weddingId: string }> }) 
               <Link href={`${base}?q=${encodeURIComponent(p.query)}&label=${encodeURIComponent(p.name)}`} className="font-medium hover:underline">{p.name}</Link>
               <span className="flex items-center gap-2">
                 <span className="text-xs text-text-muted capitalize">{p.season === "any" ? "Any season" : p.season}</span>
-                {!ctx.readOnly && <SaveToBoard weddingId={weddingId} compact item={{ kind: "note", title: `Palette: ${p.name}`, note: p.colors.join("  ") }} />}
+                {!ctx.readOnly && <SaveToBoard weddingId={weddingId} compact item={{ kind: "note", title: `Palette: ${p.name}`, note: p.colors.join("  "), payload: { type: "palette", colors: p.colors }, matchKey: paletteKey(p.colors) }} />}
               </span>
             </div>
             <p className="text-xs text-text-muted">{p.colors.join(" · ")}</p>
