@@ -2,6 +2,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { editor, fail, logActivity, ok, type ActionResult } from "@/lib/actions";
+import { track } from "@/lib/analytics/server";
 
 export async function markPaid(input: unknown): Promise<ActionResult> {
   const p = z.object({ weddingId: z.uuid(), paymentId: z.uuid(), amount: z.coerce.number().positive(), paidOn: z.iso.date() }).safeParse(input);
@@ -10,6 +11,7 @@ export async function markPaid(input: unknown): Promise<ActionResult> {
   if ("error" in g) return fail(g.error);
   const { error } = await g.supabase.rpc("mark_payment_paid", { p_payment: p.data.paymentId, p_amount: p.data.amount, p_paid_on: p.data.paidOn });
   if (error) return fail(error.message.includes("bad amount") ? "That's more than this payment." : "That didn't save. Try again; nothing was lost.");
+  track(g.userId, "payment.marked_paid", { area: "budget", wedding_id: p.data.weddingId });
   refresh();
   return ok(null);
 }

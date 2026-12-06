@@ -1,5 +1,6 @@
 "use server";
 import { generatePlan, PlanAnswers } from "@/lib/plan/generate-plan";
+import { track } from "@/lib/analytics/server";
 import { actor, fail, ok, type ActionResult } from "@/lib/actions";
 import { todayIso } from "@/lib/today";
 
@@ -44,5 +45,12 @@ export async function savePlan(input: unknown): Promise<ActionResult<{ weddingId
     p_tasks: plan.tasks,
   });
   if (error || !data) return fail("We couldn't save your plan just now. Please try again.");
+  track(userId, "wedding.created", {
+    area: "onboarding",
+    wedding_id: data as string,
+    date_known: answers.date.kind,
+    guests_known: answers.guests !== null,
+    task_count: plan.tasks.length,
+  });
   return ok({ weddingId: data as string });
 }

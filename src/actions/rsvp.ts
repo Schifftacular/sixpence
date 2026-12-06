@@ -1,6 +1,7 @@
 "use server";
 import { z } from "zod";
 import { fail, ok, type ActionResult } from "@/lib/actions";
+import { trackAnonymous } from "@/lib/analytics/server";
 import { createClient } from "@/lib/supabase/server";
 
 // Public RSVP: a guest with a private household link, no sign-in. Off unless production AND the wedding turned sending on.
@@ -15,5 +16,7 @@ export async function submitRsvp(input: unknown): Promise<ActionResult> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("rsvp_submit", { p_token: p.data.token, p_guests: p.data.guests, p_note: p.data.note ?? null });
   if (error || data !== true) return fail("This link isn't working. Please check with the couple.");
+  // Counts only: no guest ids, names, meals or notes.
+  trackAnonymous("rsvp.submitted", { area: "guests", guest_count: p.data.guests.length, attending_count: p.data.guests.filter((g) => g.attending).length });
   return ok(null);
 }

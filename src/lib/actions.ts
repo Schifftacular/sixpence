@@ -1,4 +1,6 @@
 import "server-only";
+import { after } from "next/server";
+import { track } from "@/lib/analytics/server";
 import { createClient } from "@/lib/supabase/server";
 
 // Shared pieces for src/actions/*. Every write: zod parse → permission check → write → activity row.
@@ -39,4 +41,22 @@ export async function logActivity(
   diff?: Record<string, unknown>,
 ) {
   await supabase.rpc("log_activity", { w: weddingId, p_action: action, p_entity_type: entityType, p_entity_id: entityId, p_diff: diff ?? null });
+  // Usage analytics: every logged change is also a PostHog event named after the activity
+  // (e.g. "vendor.added"). Only the action, entity type and wedding id go out, never `diff`,
+  // which can hold names and amounts.
+  const { data } = await supabase.auth.getClaims();
+  const userId = (data?.claims?.sub as string | undefined) ?? null;
+  after(() => track(userId, action, { area: areaFor(action), entity_type: entityType, wedding_id: weddingId }));
+}
+
+/** Which part of the app an activity belongs to, for grouping in PostHog. */
+export function areaFor(action: string): string {
+  const head = action.split(".")[0];
+  const map: Record<string, string> = {
+    task: "plan", timeline: "the_day", event: "the_day",
+    budget: "budget", payment: "budget", contribution: "budget", guests: "guests", household: "guests", invite: "together",
+    vendor: "vendors", quote: "vendors", document: "wedding_book", table_design: "table_studio", studio_draft: "studios",
+    attire: "attire_studio", board: "explore", wedding: "settings",
+  };
+  return map[head] ?? head;
 }

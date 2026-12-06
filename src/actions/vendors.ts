@@ -2,6 +2,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { editor, fail, logActivity, ok, type ActionResult } from "@/lib/actions";
+import { track } from "@/lib/analytics/server";
 import { addDays } from "@/lib/dates";
 import { CATEGORIES } from "@/lib/plan/templates";
 import { todayIso } from "@/lib/today";
@@ -197,6 +198,7 @@ export async function bookVendor(input: unknown): Promise<ActionResult> {
   const tasks = p.data.addTasks ? vendorTasks(v.category_key, weddingDate, today) : [];
   const { error } = await g.supabase.rpc("book_vendor", { p_vendor: v.id, p_quote: quoteId, p_payments: payments, p_tasks: tasks });
   if (error) return fail("We couldn't book that. Please try again.");
+  track(g.userId, "vendor.booked", { area: "vendors", wedding_id: v.wedding_id, category: v.category_key, schedule: p.data.schedule, from_quote: !!p.data.quoteId, added_tasks: tasks.length });
   refresh();
   return ok(null);
 }

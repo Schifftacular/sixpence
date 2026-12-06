@@ -3,6 +3,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { editor, fail, logActivity, ok, type ActionResult } from "@/lib/actions";
+import { track } from "@/lib/analytics/server";
 import { draftDay } from "@/lib/plan/day";
 
 const Time = z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/);
@@ -33,6 +34,7 @@ export async function removeEvent(input: unknown): Promise<ActionResult> {
   const g = await editor(e.wedding_id as string);
   if ("error" in g) return fail(g.error);
   await g.supabase.from("timeline_event").delete().eq("id", e.id);
+  track(g.userId, "timeline.event_removed", { area: "the_day", wedding_id: e.wedding_id as string });
   refresh();
   return ok(null);
 }

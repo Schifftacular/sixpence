@@ -2,6 +2,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { actor, fail, logActivity, ok, type ActionResult } from "@/lib/actions";
+import { track } from "@/lib/analytics/server";
 
 // Together: invite a partner, family helping pay, or someone to look but not change.
 // The link is copied and shared by the couple. We don't email anyone.
@@ -26,6 +27,7 @@ export async function revokeInvite(input: unknown): Promise<ActionResult> {
   if (!userId) return fail("Please sign in.");
   const { error } = await supabase.from("invite").delete().eq("id", p.data.inviteId).is("accepted_at", null);
   if (error) return fail("We couldn't cancel that link.");
+  track(userId, "invite.revoked", { area: "together" });
   refresh();
   return ok(null);
 }
@@ -37,5 +39,6 @@ export async function acceptInvite(input: unknown): Promise<ActionResult<{ weddi
   if (!userId) return fail("Please sign in first.");
   const { data, error } = await supabase.rpc("accept_invite", { p_token: p.data.token });
   if (error || !data) return fail(error?.message.includes("expired") ? "This invite has expired. Ask for a new link." : "This invite was already used.");
+  track(userId, "invite.accepted", { area: "together", wedding_id: data as string });
   return ok({ weddingId: data as string });
 }

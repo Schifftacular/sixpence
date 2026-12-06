@@ -5,6 +5,7 @@ import { addHouseholds } from "@/actions/guests";
 import { addPayment } from "@/actions/payments";
 import { addVendor } from "@/actions/vendors";
 import { editor, fail, logActivity, ok, type ActionResult } from "@/lib/actions";
+import { track } from "@/lib/analytics/server";
 import { DOC_TYPES, guessDocType, isTextFile, readDocument, type Proposal } from "@/lib/book/read";
 import { CATEGORIES } from "@/lib/plan/templates";
 import { createClient } from "@/lib/supabase/server";
@@ -213,6 +214,7 @@ export async function confirmItem(input: unknown): Promise<ActionResult> {
   const doc = await docFor(item.document_id);
   const res = await saveOne(g.supabase, g.userId, item, p.data.values, doc?.vendor_id ?? null);
   if (!res.ok) return res;
+  track(g.userId, "document.item_confirmed", { area: "wedding_book", wedding_id: item.wedding_id, target: item.target_entity, edited: !!p.data.values });
   refresh();
   return ok(null);
 }
@@ -243,6 +245,7 @@ export async function confirmAll(input: unknown): Promise<ActionResult<{ saved: 
     const res = await saveOne(g.supabase, g.userId, item, undefined, vendorId);
     if (res.ok) { saved += 1; vendorId = res.data.vendorId; }
   }
+  track(g.userId, "document.items_confirmed_all", { area: "wedding_book", wedding_id: doc.wedding_id, saved, left: items.length - saved });
   refresh();
   return ok({ saved, left: items.length - saved });
 }
@@ -258,6 +261,7 @@ export async function discardItems(input: unknown): Promise<ActionResult> {
   const g = await editor(data[0].wedding_id);
   if ("error" in g) return fail(g.error);
   await markReviewed(g.supabase, g.userId, data.map((r) => r.id), "discarded");
+  track(g.userId, "document.items_discarded", { area: "wedding_book", wedding_id: data[0].wedding_id, count: data.length });
   refresh();
   return ok(null);
 }

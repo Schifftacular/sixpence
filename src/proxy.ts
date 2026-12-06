@@ -7,7 +7,7 @@ export default async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Skip static files and images.
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest)$).*)",
+    // Skip static files, images and the PostHog proxy (/ingest).
+    "/((?!ingest/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest)$).*)",
   ],
 };

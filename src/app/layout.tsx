@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
+import { Suspense } from "react";
+import { PostHogBoot } from "@/components/analytics/posthog-boot";
 import { brand } from "@/lib/brand";
 import "./globals.css";
 
@@ -24,7 +26,12 @@ export const viewport: Viewport = { themeColor: "#3550C4" };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fraunces.variable} ${inter.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <Suspense fallback={null}>
+          <PostHogBoot />
+        </Suspense>
+      </body>
     </html>
   );
 }

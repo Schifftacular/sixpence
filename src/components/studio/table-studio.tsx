@@ -21,6 +21,7 @@ import { LINEN_TABS, LinensPanel, SubTabs, TABLE_TABS, TablePanel, VenuePanel, p
 import { CP_TABS, CenterpiecePanel, LIGHT_TABS, LightingPanel, SETTING_TABS, SettingPanel } from "./panels2";
 import { HOTSPOT_STEP, StudioScene, type HandleKey, type HotspotKey, type ScreenPoint } from "./scene";
 import { PhotoSheet, RevealPanel, SavedSheet, ShoppingSheet, StartPanel, type SheetKey } from "./sheets";
+import { capture } from "@/lib/analytics/client";
 
 type Props = {
   weddingId: string; guestEstimate: number | null; closeHref: string; saved: SavedDesign[]; canSave: boolean;
@@ -224,6 +225,7 @@ export function TableStudio({ weddingId, guestEstimate, closeHref, saved: savedI
     setRepeat(null);
     setMirrorLines([]);
     setVisited((v) => (v.includes(k) ? v : [...v, k]));
+    capture("studio.step_opened", { studio: "table", step: k, via: from ? "hotspot" : "nav" });
     if (k === "reveal") { startReveal(); return; }
     s?.stopReveal();
     s?.setDim(null);
@@ -409,6 +411,7 @@ export function TableStudio({ weddingId, guestEstimate, closeHref, saved: savedI
     a.href = s.snapshot();
     a.download = "table-design.jpg";
     a.click();
+    capture("studio.picture_saved", { studio: "table" });
     flash("Picture saved");
   };
 
@@ -590,7 +593,7 @@ export function TableStudio({ weddingId, guestEstimate, closeHref, saved: savedI
               <StartPanel picked={lookKey}
                 onPick={(l) => { setLookKey(l.key); change(applyWholeLook(design, l)); }}
                 onSurprise={() => { setLookKey("surprise"); change(surpriseLook(design)); }}
-                onStart={() => { setStarted(true); lastKey.current = undefined; setHistory((h) => startHistory(h.present)); goStep("venue"); }} />
+                onStart={() => { capture("studio.started", { studio: "table" }); setStarted(true); lastKey.current = undefined; setHistory((h) => startHistory(h.present)); goStep("venue"); }} />
             </>
           ) : sheet === "photo" ? (
             <PhotoSheet recipe={design.lighting.recipe} onBack={closeSheet} onSave={saveImage}

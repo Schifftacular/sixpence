@@ -16,6 +16,7 @@ import { AttireStage, type FigureSpec, type Focus, type ScreenPoint, type SetKey
 import { HOTSPOT_LABEL, HOTSPOT_STEP, stepsFor, type Api, type Step } from "./steps";
 import { DressGlyph, SuitGlyph } from "./ui/glyphs";
 import { setSound, sfx, soundOn } from "./ui/sound";
+import { capture } from "@/lib/analytics/client";
 
 export type AttireRoomProps = {
   weddingId: string;
@@ -306,9 +307,10 @@ export function AttireRoom(props: AttireRoomProps) {
     setStepIdx(i);
     setTrayOpen(true);
     setVisited((v) => (v.includes(s.key) ? v : [...v, s.key]));
+    capture("studio.step_opened", { studio: "attire", attire_kind: kind, step: s.key });
     if (s.key === "reveal") { void runReveal(); return; }
     stageRef.current?.focus(s.focus, hero);
-  }, [steps, runReveal, hero]);
+  }, [steps, runReveal, hero, kind]);
   const goKey = useCallback((k: string) => { const i = steps.findIndex((s) => s.key === k); if (i >= 0) goStep(i); }, [steps, goStep]);
   const onHotspot = useCallback((e: React.MouseEvent<HTMLButtonElement>) => { const k = e.currentTarget.dataset.step; if (k) goKey(k); }, [goKey]);
 
@@ -383,6 +385,7 @@ export function AttireRoom(props: AttireRoomProps) {
     setShots((s) => [url, ...s].slice(0, 6));
   };
   const download = (url: string, i: number) => {
+    capture("studio.picture_saved", { studio: "attire", attire_kind: kind });
     const a = document.createElement("a");
     a.href = url;
     a.download = `${kind}-look-${i + 1}.jpg`;
