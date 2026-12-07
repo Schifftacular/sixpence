@@ -1,4 +1,4 @@
-import { ChevronRight, Download } from "lucide-react";
+import { ChevronRight, Download, Mailbox, Armchair } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { WhatIfSheet } from "@/components/budget/what-if-sheet";
@@ -35,10 +35,11 @@ async function Guests({ params, searchParams }: { params: Promise<{ weddingId: s
   const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase() : "";
   const supabase = await createClient();
   const whatIfP = loadWhatIf(weddingId, ctx);
-  const [{ data }, { data: cats }] = await Promise.all([
+  const [{ data }, { data: cats }, { count: newReplies }] = await Promise.all([
     supabase.from("household").select("id,name,side,group_name,responded_at,plus_one_allowed,guest(id,first_name,last_name,is_child,is_plus_one,attending)")
       .eq("wedding_id", weddingId).order("name").returns<Household[]>(),
     ctx.money ? supabase.from("budget_category").select("target_amount,per_guest").eq("wedding_id", weddingId).eq("per_guest", true) : Promise.resolve({ data: [] }),
+    supabase.from("address_reply").select("id", { count: "exact", head: true }).eq("wedding_id", weddingId).eq("status", "new"),
   ]);
   const whatIf = await whatIfP;
   const all = data ?? [];
@@ -76,6 +77,10 @@ async function Guests({ params, searchParams }: { params: Promise<{ weddingId: s
         <div className="card card-pad"><span className="block text-2xl font-semibold">{counts.waiting}</span><span className="text-xs text-text-muted">still thinking</span></div>
         <div className="card card-pad"><span className="block text-2xl font-semibold">{counts.no}</span><span className="text-xs text-text-muted">can&apos;t come</span></div>
       </section>
+      <nav aria-label="Guest tools" className="mb-5 flex flex-wrap gap-2">
+        <Link href={`${base}/guests/seating`} className="btn btn-secondary btn-sm"><Armchair size={16} /> Seating chart</Link>
+        <Link href={`${base}/guests/addresses`} className="btn btn-secondary btn-sm"><Mailbox size={16} /> Collect addresses{newReplies ? <span className="chip chip-brass ml-1">{newReplies} new</span> : null}</Link>
+      </nav>
       {perGuest > 0 && (
         <div className="mb-5 text-sm text-text-muted">
           Each guest adds about <span className="money font-medium text-text">{formatMoney(Math.round(perGuest))}</span> (food, cake, rentals and so on).{" "}

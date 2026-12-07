@@ -473,6 +473,16 @@ Mike picked this from the inspiration scout (Dec 6, 2026), with a change: hearts
 - **UI:** `HeartsProvider` in the wedding shell holds every heart, so any card shows "Ariel loved this" (`HeartButton`, `LoversLine`). A match throws small brass hearts and shows a toast linking to the shelf; matches made while you were away get one line on your next visit. Saved (`/explore/saved`) opens with a **You both loved** shelf and filters You loved / Partner loved / Both. Hearts appear on Ideas, places, palettes (Ideas and Palette maker share a key), Table Studio saved versions and Attire Studio looks.
 - Dev preview without sign-in: `/dev/hearts` (fictional couple, not in production builds).
 
+## 7g. What the top five apps share (v2.6)
+
+From the recon of The Knot, Zola, WeddingWire, Joy and Bridebook (`replica/recon.md`, `replica/features.csv`, Dec 7, 2026). Sixpence already had most shared features; these were the gaps.
+
+- **Data** (migration `20261207000000_website_seating.sql`): `website` (one per wedding: slug, published, headline, story, travel note, and small JSON lists for schedule, hotels, registries, cash funds and Q&A; `collect_addresses`), `seating_table` plus `guest.table_id`, and `address_reply` (guest replies waiting for review). RLS: planners read, editors write; nobody inserts `address_reply` directly.
+- **Public pages** follow the RSVP rule: `/site/[slug]` and `/collect/[slug]` work only when `APP_ENV=production` AND `wedding.outbound_enabled` (and, for the site, `published`; for the collector, `collect_addresses`). Security-definer functions `site_public`, `site_rsvp_find` (exact first + last name, max 3 households, returns their private RSVP links) and `collect_open` / `collect_submit` (1,000-reply ceiling, honeypot field, best-guess household match) are the only way in. The site never exposes the guest list.
+- **Actions:** `src/actions/website.ts` (createWebsite drafts from the plan, saveWebsite, setWebsiteOptions, findRsvp), `seating.ts` (addTables, saveTable, removeTable, seatGuests), `addresses.ts` (submitAddress, acceptAddress, dismissAddress). Accepting a reply is the only thing that writes to the guest list.
+- **UI:** Plan > **Website** (editor, preview, save-the-date card to print or save as PDF); Guests > **Seating chart** (tap a household then a table, or drag; prints a chart) and **Collect addresses** (copy link, review replies). Cash funds point at the couple's own Venmo, PayPal or Zelle; Sixpence never touches money.
+- Dev preview without sign-in: `/dev/shared?view=site|editor|seating|collect|replies` (fictional, not in production builds).
+
 ## 8. Repository layout
 
 ```
@@ -542,6 +552,7 @@ Order follows the user flows thread's section 12 (money first, because it is the
 10. **Domain.** Forward-to-email and branded email sending need the Sixpence domain (on Cloudflare for Email Routing).
 
 ## Changelog
+- 2026-12-07: v2.6, shared features from the top five apps (section 7g): guest website with registry links and zero-fee cash funds, RSVP by name, save-the-date card, seating chart, address collector.
 - 2026-12-06: v2.5, "You both loved it" (section 7f): per-partner hearts, match shelf in Saved, match moment, hearts on studio designs and palettes.
 - 2026-12-06: v2.4, shared studio drafts: Table Studio and Attire Studio designs saved to the wedding (`studio_draft`) instead of only the browser; designs already in a browser are carried over.
 - 2026-12-06: v2.3, app structure (section 7e): Home / Plan / Explore header with tabs, one page per category, palette maker, date finder, Saved, People.

@@ -41,6 +41,7 @@ export function navFor(opts: { weddingId: string; role: Role | null; weddingDate
     { key: "vendors", label: "Vendors", href: `${base}/vendors` },
     { key: "day", label: "The Day", href: `${base}/plan/day` },
     { key: "book", label: "Wedding book", href: `${base}/book` },
+    { key: "website", label: "Website", href: `${base}/website` },
   ];
   // In the final three months The Day moves to the front.
   if (daysOut <= 92 && daysOut >= -1) plan.unshift(plan.splice(4, 1)[0]);
