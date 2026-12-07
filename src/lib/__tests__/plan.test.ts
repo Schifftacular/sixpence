@@ -64,7 +64,7 @@ describe("navFor", () => {
   it("gives planners three places: Home, Plan, Explore", () => {
     const n = owner("2027-09-18");
     expect(n.places.map((i) => i.key)).toEqual(["home", "plan", "explore"]);
-    expect(n.plan.map((i) => i.key)).toEqual(["todo", "budget", "guests", "vendors", "day", "book"]);
+    expect(n.plan.map((i) => i.key)).toEqual(["todo", "budget", "guests", "vendors", "day", "book", "website"]);
     expect(n.explore.map((i) => i.key)).toEqual(["for-you", "ideas", "vendors", "tools", "saved"]);
   });
   it("moves The Day to the front in the final three months", () => {

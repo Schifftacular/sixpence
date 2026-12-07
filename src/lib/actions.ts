@@ -57,6 +57,7 @@ export function areaFor(action: string): string {
     budget: "budget", payment: "budget", contribution: "budget", guests: "guests", household: "guests", invite: "together",
     vendor: "vendors", quote: "vendors", document: "wedding_book", table_design: "table_studio", studio_draft: "studios",
     attire: "attire_studio", board: "explore", wedding: "settings",
+    website: "website", seating: "guests", address: "guests",
   };
   return map[head] ?? head;
 }
