@@ -40,19 +40,43 @@ export function StartFlow({ supabaseReady }: { supabaseReady: boolean }) {
   return <Flow supabaseReady={supabaseReady} today={today} />;
 }
 
+const MONTH_SEASON: Season[] = ["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "fall", "fall", "fall", "winter"];
+const toNumber = (s: string | null) => {
+  const n = Number((s ?? "").replace(/[$,\s]/g, ""));
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+};
+
+/** Answers handed over by the landing page's form (/start?from=landing&when=2027-09&guests=110&budget=30000). */
+function landingAnswers(thisYear: number) {
+  const q = new URLSearchParams(window.location.search);
+  if (q.get("from") !== "landing") return null;
+  const when = /^(\d{4})-(\d{2})$/.exec(q.get("when") ?? "");
+  const year = when ? Number(when[1]) : null;
+  const date: DateAnswer =
+    when && year && year >= thisYear && year <= thisYear + 3
+      ? { kind: "season", season: MONTH_SEASON[Number(when[2]) - 1] ?? "fall", year }
+      : { kind: "unknown" };
+  const guests = toNumber(q.get("guests"));
+  const budget = toNumber(q.get("budget"));
+  return { date, guests: guests && guests <= 1000 ? guests : null, budget: budget && budget <= 10_000_000 ? budget : null };
+}
+
 function Flow({ supabaseReady, today }: { supabaseReady: boolean; today: string }) {
   const router = useRouter();
   const thisYear = Number(today.slice(0, 4));
-  const [step, setStep] = useState(0);
-  const [date, setDate] = useState<DateAnswer>({ kind: "unknown" });
-  const [dateMode, setDateMode] = useState<"exact" | "season" | "unknown" | null>(null);
+  const [handoff] = useState(() => landingAnswers(thisYear));
+  const [step, setStep] = useState(handoff ? 3 : 0);
+  const [date, setDate] = useState<DateAnswer>(handoff?.date ?? { kind: "unknown" });
+  const [dateMode, setDateMode] = useState<"exact" | "season" | "unknown" | null>(
+    handoff ? (handoff.date.kind === "season" ? "season" : "unknown") : null,
+  );
   const [exact, setExact] = useState("");
-  const [season, setSeason] = useState<Season>("fall");
-  const [year, setYear] = useState(thisYear + 1);
-  const [guestsText, setGuestsText] = useState("");
-  const [budgetText, setBudgetText] = useState("");
-  const [guests, setGuests] = useState<number | null>(null);
-  const [budget, setBudget] = useState<number | null>(null);
+  const [season, setSeason] = useState<Season>(handoff?.date.kind === "season" ? handoff.date.season : "fall");
+  const [year, setYear] = useState(handoff?.date.kind === "season" ? handoff.date.year : thisYear + 1);
+  const [guestsText, setGuestsText] = useState(handoff?.guests ? String(handoff.guests) : "");
+  const [budgetText, setBudgetText] = useState(handoff?.budget ? String(handoff.budget) : "");
+  const [guests, setGuests] = useState<number | null>(handoff?.guests ?? null);
+  const [budget, setBudget] = useState<number | null>(handoff?.budget ?? null);
   const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
