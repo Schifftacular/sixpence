@@ -78,23 +78,12 @@
   --dur-fast: 150ms; --dur: 250ms;
 }
 
-/* The same book by lamplight: indigo cloth, dusk pages. Tags stay manila, they are objects. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #171C2A; --bg-deep: #121623; --surface: #20263A; --border: #353D55;
-    --text: #F1EADB; --text-soft: #D5CFC2; --text-muted: #A6ACBA;
-    --primary: #9DAEF5; --primary-hover: #B4C1F8; --on-primary: #121623; --primary-soft: #2A3460;
-    --cloth: #1A2670; --cloth-deep: #131C55;
-    --stitch: rgb(157 174 245 / 0.5);
-    --accent: #E2B25A; --accent-text: #E2B25A;
-    --success: #8DBB99; --success-soft: #1F2E25;
-    --over-plan: #E2B25A; --over-plan-fill: #B88A3A; --danger: #E58C74;
-    --weave-a: rgb(255 255 255 / 0.025); --weave-b: rgb(0 0 0 / 0.12);
-    --shadow-paper: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 10px rgb(0 0 0 / 0.25);
-    --shadow-primary: 0 8px 20px rgb(0 0 0 / 0.35);
-  }
-}
+/* The app is the Swatch book in daylight: linen pages, manila tags, blue cloth, whatever the device's theme.
+   (Following the device into dark turned the pages to dusk and lost the linen, so it no longer read as the book.)
+   The lamplight palette stays available behind data-theme="dark" for a future setting. */
+:root { color-scheme: light; }
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --bg: #171C2A; --bg-deep: #121623; --surface: #20263A; --border: #353D55;
   --text: #F1EADB; --text-soft: #D5CFC2; --text-muted: #A6ACBA;
   --primary: #9DAEF5; --primary-hover: #B4C1F8; --on-primary: #121623; --primary-soft: #2A3460;

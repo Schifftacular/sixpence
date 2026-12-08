@@ -71,7 +71,7 @@ async function Vendors({ params, searchParams }: { params: Promise<{ weddingId: 
         <EmptyState title={show === "booked" ? "Nothing booked yet" : "Nothing here yet"}>Find people near you in <Link className="underline" href={`${base}/explore/vendors`}>Explore</Link>.</EmptyState>
       ) : (
         // One card per category: a single column on a phone, two or three across on a wide page.
-        <div className="grid items-start gap-4 @3xl:grid-cols-2 @6xl:grid-cols-3">
+        <div className="grid items-start gap-4 @3xl:grid-cols-2 @6xl:grid-cols-3 @[90rem]:grid-cols-4">
           {visible.map((c) => {
             const list = (byKey.get(c.key!) ?? []).filter((v) => v.status !== "passed");
             const passed = (byKey.get(c.key!) ?? []).length - list.length;

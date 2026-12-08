@@ -31,7 +31,7 @@ export function ShelfNav({ weddingId, current }: { weddingId: string; current: s
 /** Masonry grid of hotlinked photos, each with its required credit and a save button. */
 export function PhotoGrid({ photos, weddingId, readOnly, categoryKey }: { photos: IdeaPhoto[]; weddingId: string; readOnly: boolean; categoryKey?: string }) {
   return (
-    <ul className="columns-2 gap-3 @xl:columns-3 @5xl:columns-4">
+    <ul className="columns-2 gap-3 @xl:columns-3 @5xl:columns-4 @7xl:columns-5">
       {photos.map((ph) => (
         <li key={ph.id} className="relative mb-3 break-inside-avoid overflow-hidden rounded-[var(--radius-md)] bg-surface-sunken">
           <a href={ph.pageUrl} target="_blank" rel="noopener noreferrer">
@@ -75,7 +75,7 @@ const postDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeri
 /** Blog posts as headline cards: the blog's own headline, its name, the date, and a link to read it there. */
 export function PostList({ posts, weddingId, readOnly, grid, categoryKey }: { posts: Post[]; weddingId: string; readOnly: boolean; grid?: boolean; categoryKey?: string }) {
   return (
-    <ul className={grid ? "grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-3" : "flex flex-col gap-2"}>
+    <ul className={grid ? "grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-3 @7xl:grid-cols-4" : "flex flex-col gap-2"}>
       {posts.map((p) => (
         <li key={p.link} className="card card-pad flex items-start gap-3">
           <a href={p.link} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 flex-col gap-1 hover:underline">

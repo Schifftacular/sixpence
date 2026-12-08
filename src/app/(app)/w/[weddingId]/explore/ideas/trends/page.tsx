@@ -24,7 +24,7 @@ async function Trends({ params }: { params: Promise<{ weddingId: string }> }) {
         <p className="mb-3 text-sm text-text-muted">
           Published {TREND_SOURCE.date}. <a className="underline" href={TREND_SOURCE.url} target="_blank" rel="noopener noreferrer">Read the full report on Pinterest</a>.
         </p>
-        <ul className="grid gap-2 @xl:grid-cols-2 @5xl:grid-cols-3">
+        <ul className="grid gap-2 @xl:grid-cols-2 @5xl:grid-cols-3 @7xl:grid-cols-4">
           {TRENDS.map((t) => (
             <li key={t.key} className="card card-pad flex items-center justify-between gap-2">
               <Link href={`${base}?q=${encodeURIComponent(t.query)}&label=${encodeURIComponent(t.name)}`} className="min-w-0 flex-1 hover:underline">

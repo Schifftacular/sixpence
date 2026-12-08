@@ -27,7 +27,7 @@ async function Honeymoon({ params, searchParams }: { params: Promise<{ weddingId
         <button className="btn-icon btn-icon-primary size-11" aria-label="Search" title="Search"><Search size={18} strokeWidth={2} aria-hidden /></button>
       </form>
       {places.length === 0 ? <p className="text-sm text-text-muted">No guide found{q ? ` for “${q}”` : " just now"}.</p> : (
-        <ul className="grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-3">
+        <ul className="grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-3 @7xl:grid-cols-4">
           {places.map((p) => (
             <li key={p.title} className="card card-pad flex flex-col gap-2">
               <div className="flex items-start justify-between gap-2">

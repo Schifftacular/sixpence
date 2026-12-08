@@ -31,7 +31,7 @@ async function Videos({ params, searchParams }: { params: Promise<{ weddingId: s
       ) : list.length === 0 ? (
         <p className="text-sm text-text-muted">No videos came back just now.</p>
       ) : (
-        <ul className="grid gap-4 @xl:grid-cols-2 @5xl:grid-cols-3">
+        <ul className="grid gap-4 @xl:grid-cols-2 @5xl:grid-cols-3 @7xl:grid-cols-4">
           {list.map((v) => (
             <li key={v.id} className="card overflow-hidden">
               <iframe src={`https://www.youtube-nocookie.com/embed/${v.id}`} title={v.title} className="block aspect-video w-full border-0" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />

@@ -30,7 +30,7 @@ colors:
   sage-soft: "#DCE8DD"
   blush: "#EBC6B8"
   clay: "#A8452F"
-  # The same book by lamplight (prefers-color-scheme: dark, or data-theme="dark")
+  # The same book by lamplight (only with data-theme="dark"; the app no longer follows the device setting)
   dark-bg: "#171C2A"
   dark-bg-deep: "#121623"
   dark-surface: "#20263A"
@@ -299,7 +299,7 @@ A printed-matter palette: one deep blue in three weights (cloth, action, stitch)
 - **Line** (`line`): 1px sheet edges and row dividers.
 
 ### By lamplight
-The dark theme re-points the semantic tokens and leaves the materials alone: dusk pages (`dark-bg`, `dark-surface`), indigo cloth (`dark-cloth`), a pale periwinkle action colour (`dark-primary`) with dark text on it (`dark-on-primary`), brass lifted to `dark-accent`, sage to `dark-success`, clay to `dark-danger`. Tags stay `manila` with `ink` text. It follows the system setting and can be forced with `data-theme`.
+The dark theme re-points the semantic tokens and leaves the materials alone: dusk pages (`dark-bg`, `dark-surface`), indigo cloth (`dark-cloth`), a pale periwinkle action colour (`dark-primary`) with dark text on it (`dark-on-primary`), brass lifted to `dark-accent`, sage to `dark-success`, clay to `dark-danger`. Tags stay `manila` with `ink` text. It no longer follows the system setting (Dec 8, 2026: on a Mac in dark mode it lost the linen and read as the old look); the app is always the daylight book unless `data-theme="dark"` is set, kept for a future setting.
 
 ### Named Rules
 **The Hardware Rule.** Brass is metal, not paint. It appears as a pin, a focus ring, a notification dot, a link's hover underline, and the over-plan state. It is never a button fill, a surface, or body text.
@@ -337,7 +337,7 @@ The dark theme re-points the semantic tokens and leaves the materials alone: dus
 
 On phones and tablets (under 1024px) a sticky cloth band 56px tall carries, left to right, the hexafoil charm (Home), Plan, Explore, then on the right the still-flexible money tag, a round add button and the account button. Under Plan or Explore a row of tabs sits on a `linen-deep` strip and scrolls sideways on a phone with a fade at the right edge. From 1024px the band turns into the book's spine: a 240px cloth column down the left edge, full height, with the wordmark, the still-flexible tag, Home, every Plan and Explore section listed under its own heading, and Add and the account at the foot; a running stitch follows its right edge. There is no hamburger menu at any width.
 
-Content runs in one column capped at 768px with 16px side padding on phones and 24px from 640px. From 1024px the screen becomes the book: the ground turns to cloth and the content sits on a linen leaf beside the spine (max 1240px wide inside a wedding, 944px on the small public screens; 6px corners, a stitched border inset 12px, the deep book shadow). A screen keeps the 768px reading measure unless its root is `.page-wide`; then it may use up to 72rem and open into columns with container queries on `.app-content`: `@split` (52rem, about a 1280px laptop) splits main content from a 21 to 24rem rail (Home, Budget, Guests, The Day, Wedding book, category and vendor pages), and `@5xl` (64rem) lays To-do's Now, Next and Later side by side. On a phone the reading order never changes: rails come after the main column, or are placed with grid columns so their markup order stays the phone order. Forms and reading pages (settings, people, a household, a guide) stay at the reading measure. Small public screens (start, help, invite) use the same band with just the wordmark; pages a guest sees (RSVP, address collection) carry a 12px strip of cloth along the top instead.
+Content runs in one column capped at 768px with 16px side padding on phones and 24px from 640px. From 1024px the screen becomes the book: the ground turns to cloth and the content sits on a linen leaf beside the spine (filling the width beside the spine inside a wedding, max 944px on the small public screens; 6px corners, a stitched border inset 12px, the deep book shadow). A screen keeps the 768px reading measure unless its root is `.page-wide`; then it may use up to 112rem and open into columns with container queries on `.app-content`: `@split` (52rem, about a 1280px laptop) splits main content from a 21 to 24rem rail (Home, Budget, Guests, The Day, Wedding book, category and vendor pages), and `@5xl` (64rem) lays To-do's Now, Next and Later side by side. On a phone the reading order never changes: rails come after the main column, or are placed with grid columns so their markup order stays the phone order. Forms and reading pages (settings, people, a household, a guide) stay at the reading measure. Small public screens (start, help, invite) use the same band with just the wordmark; pages a guest sees (RSVP, address collection) carry a 12px strip of cloth along the top instead.
 
 The landing is the book opened flat: spreads up to 1440px wide on a cloth frame, one page on phones and two facing pages from 900px, with an inner shadow at the gutter and the stitch running around the outside of each page.
 

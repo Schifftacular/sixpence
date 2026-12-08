@@ -89,7 +89,7 @@ a { text-underline-offset: 4px; }
   }
   .book-page::before { content: ""; position: absolute; inset: 12px; border: 2px dashed var(--stitch); border-radius: 4px; pointer-events: none; }
   /* Inside a wedding the leaf lies beside the spine and takes the room, so screens can open into columns. */
-  .book-page-app { width: calc(100% - 48px); max-width: 1240px; min-height: calc(100dvh - 48px); margin: 24px auto; }
+  .book-page-app { width: calc(100% - 48px); max-width: none; min-height: calc(100dvh - 48px); margin: 24px auto; }
 }
 
 /* Display voice: heavy, condensed. One rule so every heading matches the landing. */

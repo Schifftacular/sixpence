@@ -26,7 +26,7 @@ async function Readings({ params, searchParams }: { params: Promise<{ weddingId:
         <button className="btn-icon btn-icon-primary size-11" aria-label="Search" title="Search"><Search size={18} strokeWidth={2} aria-hidden /></button>
       </form>
       {poems.length === 0 ? <p className="text-sm text-text-muted">No poems found{q ? ` with “${q}”` : " just now"}.</p> : (
-        <ul className="grid items-start gap-3 @3xl:grid-cols-2 @6xl:grid-cols-3">
+        <ul className="grid items-start gap-3 @3xl:grid-cols-2 @6xl:grid-cols-3 @[90rem]:grid-cols-4">
           {poems.map((p) => (
             <li key={`${p.author}|${p.title}`} className="card card-pad">
               <div className="mb-2 flex items-start justify-between gap-2">

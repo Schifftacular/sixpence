@@ -65,7 +65,7 @@ async function Shell({ params, children }: { params: Promise<{ weddingId: string
           <AppMenu {...menu} />
           <main className="book-page book-page-app flex min-w-0 flex-1 flex-col px-4 pb-16 pt-6 sm:px-6 lg:px-10 xl:px-14">
             {/* Screens read at a phone's measure until they opt into columns: a page whose root is .page-wide gets the room. */}
-            <div className="app-content @container mx-auto w-full max-w-3xl has-[>.page-wide]:max-w-[72rem]">
+            <div className="app-content @container mx-auto w-full max-w-3xl has-[>.page-wide]:max-w-[112rem]">
               {ctx.wedding.is_sample ? (
                 <div className="mb-6 flex w-full flex-wrap items-center justify-between gap-2 rounded-md bg-primary-soft px-4 py-3 text-sm">
                   <span>This is a sample wedding, so you can look around but not change anything.</span>

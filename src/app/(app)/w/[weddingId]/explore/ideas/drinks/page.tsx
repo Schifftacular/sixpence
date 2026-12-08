@@ -43,7 +43,7 @@ async function Drinks({ params, searchParams }: { params: Promise<{ weddingId: s
 function DrinkGrid({ drinks, weddingId, readOnly }: { drinks: Drink[]; weddingId: string; readOnly: boolean }) {
   if (!drinks.length) return <p className="text-sm text-text-muted">No recipes came back just now.</p>;
   return (
-    <ul className="grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-3">
+    <ul className="grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-3 @7xl:grid-cols-4">
       {drinks.map((d) => (
         <li key={d.id} className="card flex gap-3 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element -- hotlinked from TheCocktailDB */}

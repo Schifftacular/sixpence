@@ -108,7 +108,7 @@ async function Boards({ params, searchParams }: { params: Promise<{ weddingId: s
       ) : (
         <>
           {showShelf && <h2 className="h-section mb-3">Everything else</h2>}
-          <ul className="columns-2 gap-3 @xl:columns-3 @5xl:columns-4">
+          <ul className="columns-2 gap-3 @xl:columns-3 @5xl:columns-4 @7xl:columns-5">
             {items.map((i) => <SavedCard key={i.id} i={i} base={base} canHeart={!!me} />)}
           </ul>
         </>
