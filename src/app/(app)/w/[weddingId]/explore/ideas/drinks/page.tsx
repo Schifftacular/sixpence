@@ -19,9 +19,9 @@ async function Drinks({ params, searchParams }: { params: Promise<{ weddingId: s
   const season = DRINK_SEASONS.find((s) => s.key === sp.season) ?? DRINK_SEASONS.find((s) => s.key === seasonOf(ctx.wedding.date)) ?? DRINK_SEASONS[0];
   const [drinks, zero] = await Promise.all([drinksByName(season.names), mocktails(4)]);
   return (
-    <>
+    <div className="page-wide">
       <IdeasHeader weddingId={weddingId} shelf="drinks" title="Signature drinks" sub="One or two signature cocktails can replace a full bar and save real money. Ask your caterer for their per-drink price." />
-      <nav aria-label="Season" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <nav aria-label="Season" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 @split:mx-0 @split:flex-wrap @split:overflow-visible @split:px-0">
         {DRINK_SEASONS.map((s) => <Link key={s.key} href={`${base}?season=${s.key}`} className={`chip chip-toggle shrink-0 ${s.key === season.key ? "chip-success" : ""}`}>{s.name}</Link>)}
       </nav>
       {drinks === null ? <Unavailable>Drink ideas need a TheCocktailDB key in this environment.</Unavailable> : (
@@ -36,14 +36,14 @@ async function Drinks({ params, searchParams }: { params: Promise<{ weddingId: s
         </>
       )}
       <Credit>Recipes and photos from <a className="underline" href="https://www.thecocktaildb.com" target="_blank" rel="noopener noreferrer">TheCocktailDB</a>.</Credit>
-    </>
+    </div>
   );
 }
 
 function DrinkGrid({ drinks, weddingId, readOnly }: { drinks: Drink[]; weddingId: string; readOnly: boolean }) {
   if (!drinks.length) return <p className="text-sm text-text-muted">No recipes came back just now.</p>;
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-3">
       {drinks.map((d) => (
         <li key={d.id} className="card flex gap-3 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element -- hotlinked from TheCocktailDB */}

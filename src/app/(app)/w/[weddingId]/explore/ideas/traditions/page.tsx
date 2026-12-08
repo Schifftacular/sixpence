@@ -27,7 +27,7 @@ async function Traditions({ params, searchParams }: { params: Promise<{ weddingI
   return (
     <>
       <IdeasHeader weddingId={weddingId} shelf="traditions" title="Traditions" sub="Timeless ideas from museum collections: gowns, rings, flowers and ceremonies through history." />
-      <nav aria-label="Topic" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <nav aria-label="Topic" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 @split:mx-0 @split:flex-wrap @split:overflow-visible @split:px-0">
         {TOPICS.map((t) => <Link key={t.key} href={`${base}?topic=${t.key}`} className={`chip chip-toggle shrink-0 ${t.key === topic.key ? "chip-success" : ""}`}>{t.name}</Link>)}
       </nav>
       <Suspense fallback={<p className="text-sm text-text-muted">Opening the archives…</p>}>

@@ -65,10 +65,14 @@ async function Guests({ params, searchParams }: { params: Promise<{ weddingId: s
   };
   const outboundOn = process.env.APP_ENV === "production" && w.outbound_enabled;
 
+  // Wide pages: the list takes the left, and the counts, tools and adding sit in a rail on the right.
+  // The rail comes first in the markup so a phone still reads counts, tools, then the list.
   return (
-    <>
+    <div className="page-wide">
       <PageTitle sub={`${counts.guests} people in ${counts.households} households${estimate && counts.guests !== estimate ? ` · your budget plans for ${estimate}` : ""}`} action={<><a href={`${base}/guests/export`} className="btn btn-quiet btn-sm" download><Download size={16} /> CSV</a></>}>Guests</PageTitle>
 
+      <div className="@split:grid @split:grid-cols-[minmax(0,1fr)_21rem] @split:items-start @split:gap-x-10">
+      <aside aria-label="Replies and guest tools" className="min-w-0 @split:col-start-2 @split:row-start-1">
       <dl className="card mb-5 grid grid-cols-3 divide-x divide-border text-center">
         <div className="px-2 py-3"><dd className="num flex items-center justify-center gap-1.5 text-2xl font-bold"><Check size={18} strokeWidth={2.25} aria-hidden className="text-success" />{counts.yes}</dd><dt className="text-xs text-text-muted">coming</dt></div>
         <div className="px-2 py-3"><dd className="num flex items-center justify-center gap-1.5 text-2xl font-bold"><Clock size={17} strokeWidth={2} aria-hidden className="text-text-muted" />{counts.waiting}</dd><dt className="text-xs text-text-muted">still thinking</dt></div>
@@ -103,13 +107,16 @@ async function Guests({ params, searchParams }: { params: Promise<{ weddingId: s
         </p>
         <Link href={`${base}/guests/rsvp-preview`} className="mt-1 inline-block text-primary hover:underline">Preview what guests will see</Link>
       </section>
+      </aside>
+
+      <div className="min-w-0 @split:col-start-1 @split:row-start-1">
 
       <form className="mb-3" action={`${base}/guests`}>
         {show !== "all" && <input type="hidden" name="show" value={show} />}
         {side && <input type="hidden" name="side" value={side} />}
         <input className="input" type="search" name="q" defaultValue={q} placeholder="Find a name" aria-label="Find a name" />
       </form>
-      <nav aria-label="Filter" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <nav aria-label="Filter" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 @split:mx-0 @split:flex-wrap @split:overflow-visible @split:px-0">
         {(Object.keys(SHOW) as (keyof typeof SHOW)[]).map((k) => <Link key={k} href={href({ show: k })} className={`chip chip-toggle shrink-0 ${show === k ? "chip-success" : ""}`}>{SHOW[k]}</Link>)}
         {sides.map((s) => <Link key={s} href={href({ side: side === s ? "" : s })} className={`chip chip-toggle shrink-0 ${side === s ? "chip-success" : ""}`}>{s}&apos;s side</Link>)}
       </nav>
@@ -142,6 +149,8 @@ async function Guests({ params, searchParams }: { params: Promise<{ weddingId: s
           })}
         </ul>
       )}
-    </>
+      </div>
+      </div>
+    </div>
   );
 }

@@ -83,8 +83,10 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
   const stripMax = Math.max(1, ...strip.map((s) => s.total));
   const funded = (contribs ?? []).reduce((a, c) => a + Number(c.amount), 0);
 
+  // Wide pages: the four tags run across the top, categories take the left, and what's coming up and who's paying
+  // sit in a rail beside them, so the money you owe soon is in view while you look at the plan.
   return (
-    <>
+    <div className="page-wide">
       <PageTitle sub="Four numbers, always in the same order. Tap a category to see everything in it.">Budget</PageTitle>
 
       {over ? (
@@ -139,6 +141,7 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
         </div>
       </section>
 
+      <div className="@split:grid @split:grid-cols-[minmax(0,1fr)_22rem] @split:items-start @split:gap-x-10 @6xl:grid-cols-[minmax(0,1fr)_24rem]">
       <section className="mb-8">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <h2 className="h-section">Categories</h2>
@@ -181,6 +184,7 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
         {!ctx.readOnly ? <div className="mt-3"><AddCategory weddingId={weddingId} /></div> : null}
       </section>
 
+      <aside aria-label="Payments and who's paying" className="min-w-0">
       <section id="coming-up" className="mb-8 scroll-mt-20">
         <div className="mb-3 flex items-end justify-between gap-2">
           <h2 className="h-section">Coming up</h2>
@@ -251,6 +255,8 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
         )}
         {!ctx.readOnly ? <div className="mt-3"><AddContribution weddingId={weddingId} /></div> : null}
       </section>
-    </>
+      </aside>
+      </div>
+    </div>
   );
 }

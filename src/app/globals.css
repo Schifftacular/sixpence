@@ -3,6 +3,8 @@
 
 /* Map Sixpence tokens (src/styles/tokens.css) into Tailwind. */
 @theme inline {
+  /* Container width where a wide page splits into a main column and a rail (about a 1280px laptop with the spine). */
+  --container-split: 52rem;
   --color-bg: var(--bg);
   --color-bg-deep: var(--bg-deep);
   --color-surface: var(--surface);
@@ -69,7 +71,7 @@ a { text-underline-offset: 4px; }
 }
 .cloth :focus-visible { outline-color: #F6DC9F; }
 
-/* On a wide screen the page is a leaf of the book, lying on the cover. */
+/* On a wide screen the page is a leaf of the book, lying on the cover beside its spine. */
 @media (min-width: 1024px) {
   .book-ground {
     background-color: var(--cloth);
@@ -86,6 +88,8 @@ a { text-underline-offset: 4px; }
       repeating-linear-gradient(90deg, var(--weave-b) 0 1px, transparent 1px 2px);
   }
   .book-page::before { content: ""; position: absolute; inset: 12px; border: 2px dashed var(--stitch); border-radius: 4px; pointer-events: none; }
+  /* Inside a wedding the leaf lies beside the spine and takes the room, so screens can open into columns. */
+  .book-page-app { width: calc(100% - 48px); max-width: 1240px; min-height: calc(100dvh - 48px); margin: 24px auto; }
 }
 
 /* Display voice: heavy, condensed. One rule so every heading matches the landing. */

@@ -97,8 +97,10 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
     .filter((s) => s.free > 0)
     .sort((a, c) => c.aboveLow - a.aboveLow);
 
+  // Wide pages: money and the shortlist on the left, payments and to-dos beside them, ideas across the bottom.
+  const hasRail = payments.length > 0 || tasks.length > 0;
   return (
-    <>
+    <div className="page-wide">
       <Back href={`${base}/budget`} label="All categories" />
       <header className="mb-5">
         <h1 className="h-page flex items-center gap-3"><CategoryIcon k={key} size={30} className="text-primary" />{name}</h1>
@@ -107,6 +109,8 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
         </p>
       </header>
 
+      <div className={hasRail ? "@split:grid @split:grid-cols-[minmax(0,1fr)_22rem] @split:items-start @split:gap-x-10" : "max-w-3xl"}>
+      <div className="min-w-0">
       {/* 1. Money: your plan next to what weddings your size pay */}
       {ctx.money && cat ? (
         <section className="card card-pad mb-6" aria-label="Money">
@@ -194,6 +198,8 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
         </section>
       ) : null}
 
+      </div>
+      <aside aria-label="Payments and to-dos" className="min-w-0">
       {/* 3. Payments */}
       {payments.length ? (
         <section className="mb-6">
@@ -231,11 +237,14 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
         </section>
       ) : null}
 
+      </aside>
+      </div>
+
       {/* 5. Ideas you saved, and planning advice from the blogs */}
         <section className="mb-6">
           <h2 className="h-section mb-2">Ideas</h2>
           {ideas.length ? (
-            <ul className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <ul className="mb-3 grid grid-cols-2 gap-2 @xl:grid-cols-4 @5xl:grid-cols-6">
               {ideas.map((i) => (
                 <li key={i.id} className="card overflow-hidden">
                   {i.image_url ? (
@@ -254,6 +263,6 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
             <Link href={`${base}/explore/guides?topic=${adviceTopic}`} className="btn btn-quiet inline-flex items-center gap-1.5"><BookOpen size={15} aria-hidden /> Planning advice</Link>
           </div>
         </section>
-    </>
+    </div>
   );
 }

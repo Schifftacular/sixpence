@@ -19,7 +19,7 @@ async function Honeymoon({ params, searchParams }: { params: Promise<{ weddingId
   const titles = q ? [q] : HONEYMOONS.map((h) => h.title);
   const [places, near] = await Promise.all([wikivoyage(titles), q ? sights(q) : Promise.resolve(null)]);
   return (
-    <>
+    <div className="page-wide">
       <IdeasHeader weddingId={weddingId} shelf="honeymoon" title="Honeymoon ideas" sub="Places to dream about, from close to home to far away. Search any destination." />
       <form action={base} className="mb-4 flex gap-2" role="search">
         <label htmlFor="hm-q" className="sr-only">Search a destination</label>
@@ -27,7 +27,7 @@ async function Honeymoon({ params, searchParams }: { params: Promise<{ weddingId
         <button className="btn-icon btn-icon-primary size-11" aria-label="Search" title="Search"><Search size={18} strokeWidth={2} aria-hidden /></button>
       </form>
       {places.length === 0 ? <p className="text-sm text-text-muted">No guide found{q ? ` for “${q}”` : " just now"}.</p> : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-3">
           {places.map((p) => (
             <li key={p.title} className="card card-pad flex flex-col gap-2">
               <div className="flex items-start justify-between gap-2">
@@ -50,6 +50,6 @@ async function Honeymoon({ params, searchParams }: { params: Promise<{ weddingId
         </section>
       )}
       <Credit>Destination text from <a className="underline" href="https://en.wikivoyage.org" target="_blank" rel="noopener noreferrer">Wikivoyage</a> under <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.</Credit>
-    </>
+    </div>
   );
 }

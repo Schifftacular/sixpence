@@ -21,9 +21,9 @@ async function Music({ params, searchParams }: { params: Promise<{ weddingId: st
   const list = SONG_LISTS.find((l) => l.key === sp.list) ?? SONG_LISTS[0];
   const songs = q ? await searchSongs(q) : list.songs;
   return (
-    <>
+    <div className="page-wide">
       <IdeasHeader weddingId={weddingId} shelf="music" title="Music" sub="Song ideas for each moment. Listen to a preview, then save the ones you like for your band or DJ." />
-      <nav aria-label="Moment" className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
+      <nav aria-label="Moment" className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 @split:mx-0 @split:flex-wrap @split:overflow-visible @split:px-0">
         {SONG_LISTS.map((l) => <Link key={l.key} href={`${base}?list=${l.key}`} className={`chip chip-toggle shrink-0 ${!q && l.key === list.key ? "chip-success" : ""}`}>{l.name}</Link>)}
       </nav>
       <form action={base} className="mb-4 flex gap-2" role="search">
@@ -41,12 +41,12 @@ async function Music({ params, searchParams }: { params: Promise<{ weddingId: st
       )}
       {!q && <h2 className="h-section mb-2">Listen: {list.name.toLowerCase()}</h2>}
       {songs.length === 0 ? <p className="text-sm text-text-muted">No songs found{q ? ` for “${q}”` : ""}.</p> : (
-        <ul className="flex flex-col gap-2">
+        <ul className="grid gap-2 @split:grid-cols-2">
           {songs.map((s) => <SongRow key={`${s.title}|${s.artist}`} song={s} weddingId={weddingId} readOnly={ctx.readOnly} moment={q ? "Song idea" : list.name} />)}
         </ul>
       )}
       <Credit>Song lists are headlines and links from blogs&apos; public RSS feeds. Song search from <a className="underline" href="https://musicbrainz.org" target="_blank" rel="noopener noreferrer">MusicBrainz</a>. 30-second previews from <a className="underline" href="https://www.deezer.com" target="_blank" rel="noopener noreferrer">Deezer</a>, played from their servers.</Credit>
-    </>
+    </div>
   );
 }
 

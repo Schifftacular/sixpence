@@ -17,14 +17,14 @@ async function Trends({ params }: { params: Promise<{ weddingId: string }> }) {
   const ctx = await loadWedding(weddingId);
   const base = `/w/${weddingId}/explore/ideas`;
   return (
-    <>
+    <div className="page-wide">
       <IdeasHeader weddingId={weddingId} shelf="trends" title="Trends" sub="What couples are choosing this year. Tap a trend to see photos of it." />
       <section className="mb-8">
         <h2 className="h-section mb-1">From the {TREND_SOURCE.name}</h2>
         <p className="mb-3 text-sm text-text-muted">
           Published {TREND_SOURCE.date}. <a className="underline" href={TREND_SOURCE.url} target="_blank" rel="noopener noreferrer">Read the full report on Pinterest</a>.
         </p>
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid gap-2 @xl:grid-cols-2 @5xl:grid-cols-3">
           {TRENDS.map((t) => (
             <li key={t.key} className="card card-pad flex items-center justify-between gap-2">
               <Link href={`${base}?q=${encodeURIComponent(t.query)}&label=${encodeURIComponent(t.name)}`} className="min-w-0 flex-1 hover:underline">
@@ -43,7 +43,7 @@ async function Trends({ params }: { params: Promise<{ weddingId: string }> }) {
         </Suspense>
       </section>
       <Credit>Trend names from the <a className="underline" href={TREND_SOURCE.url} target="_blank" rel="noopener noreferrer">{TREND_SOURCE.name}</a>. Stories are headlines and links from blogs&apos; public RSS feeds. Photos come from licensed sources, each with its own credit.</Credit>
-    </>
+    </div>
   );
 }
 

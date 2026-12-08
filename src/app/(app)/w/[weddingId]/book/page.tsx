@@ -52,13 +52,16 @@ async function Book({ params }: { params: Promise<{ weddingId: string }> }) {
   const unread = docs.filter((d) => !d.read).length;
 
   return (
-    <>
+    <div className="page-wide">
       <PageTitle sub={sub}>Wedding book</PageTitle>
+      {/* Wide pages: adding sits in a rail on the right, what to check and your documents take the left. */}
+      <div className={ctx.readOnly ? "max-w-3xl" : "@split:grid @split:grid-cols-[minmax(0,1fr)_22rem] @split:items-start @split:gap-x-10"}>
       {ctx.readOnly ? (
         ctx.wedding.is_sample ? <p className="mb-6 text-sm text-text-muted">This is the sample wedding, so adding documents is turned off here.</p> : null
       ) : (
-        <AddToBook weddingId={weddingId} />
+        <aside aria-label="Add to the book" className="min-w-0 @split:col-start-2 @split:row-start-1"><AddToBook weddingId={weddingId} /></aside>
       )}
+      <div className="min-w-0 @split:col-start-1 @split:row-start-1">
 
       {toReview.length > 0 && !ctx.readOnly ? (
         <section className="mb-8" aria-labelledby="review-h">
@@ -86,6 +89,8 @@ async function Book({ params }: { params: Promise<{ weddingId: string }> }) {
           </>
         )}
       </section>
-    </>
+      </div>
+      </div>
+    </div>
   );
 }

@@ -33,7 +33,7 @@ async function Day({ params }: { params: Promise<{ weddingId: string }> }) {
   const w = ctx.wedding;
 
   return (
-    <>
+    <div className="page-wide">
       <Back href={`${base}/plan`} label="Plan" className="print:hidden" />
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
@@ -43,6 +43,9 @@ async function Day({ params }: { params: Promise<{ weddingId: string }> }) {
         <PrintButton />
       </div>
 
+      {/* Wide pages: the timeline on the left, who to call beside it. Print stays one column. */}
+      <div className="@split:grid @split:grid-cols-[minmax(0,1fr)_24rem] @split:items-start @split:gap-x-12 print:block">
+      <div className="min-w-0">
       {ev.length === 0 ? (
         <EmptyState title="No timeline yet" action={!ctx.readOnly ? <DraftDay weddingId={weddingId} ceremonyTime={w.ceremony_time} hasEvents={false} /> : null}>
           Start from a typical day built around your ceremony time, then make it yours.
@@ -69,7 +72,8 @@ async function Day({ params }: { params: Promise<{ weddingId: string }> }) {
         </div>
       )}
 
-      <section>
+      </div>
+      <section className="min-w-0">
         <h2 className="h-section mb-2">Who to call on the day</h2>
         {(vendors ?? []).length === 0 ? <p className="text-sm text-text-muted">Booked vendors show up here with their arrival time and day-of contact.</p> : (
           <ul className="card divide-rows">
@@ -85,6 +89,7 @@ async function Day({ params }: { params: Promise<{ weddingId: string }> }) {
           </ul>
         )}
       </section>
-    </>
+      </div>
+    </div>
   );
 }

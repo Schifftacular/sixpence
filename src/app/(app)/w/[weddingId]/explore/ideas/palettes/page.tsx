@@ -20,9 +20,9 @@ async function Palettes({ params }: { params: Promise<{ weddingId: string }> }) 
   const list = [...PALETTES].sort((a, b) => Number(b.season === season) - Number(a.season === season));
   const fonts = googleFontsHref(FONT_PAIRS.flatMap((f) => [f.heading, f.body]));
   return (
-    <>
+    <div className="page-wide">
       <IdeasHeader weddingId={weddingId} shelf="palettes" title="Colors and fonts" sub={`Palettes to start from${season ? `, ${season} first` : ""}. Tap one to see photos in those colors. You can also pull colors from any photo on your board.`} />
-      <ul className="mb-8 grid gap-3 sm:grid-cols-2">
+      <ul className="mb-8 grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-3">
         {list.map((p) => (
           <li key={p.key} className="card card-pad flex flex-col gap-2">
             <div className="flex overflow-hidden rounded-[var(--radius-md)]" aria-hidden>
@@ -42,7 +42,7 @@ async function Palettes({ params }: { params: Promise<{ weddingId: string }> }) 
       <h2 className="h-section mb-2">Font pairings for invitations and your website</h2>
       {/* Google Fonts loaded only on this page. eslint-disable-next-line @next/next/no-page-custom-font */}
       <link rel="stylesheet" href={fonts} />
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-3">
         {FONT_PAIRS.map((f) => (
           <li key={f.heading} className="card card-pad">
             <p className="text-2xl" style={{ fontFamily: `'${f.heading}', serif` }}>Together with their families</p>
@@ -52,6 +52,6 @@ async function Palettes({ params }: { params: Promise<{ weddingId: string }> }) 
         ))}
       </ul>
       <Credit>Palettes are ours. Fonts from <a className="underline" href="https://fonts.google.com" target="_blank" rel="noopener noreferrer">Google Fonts</a>, free to use under open font licenses.</Credit>
-    </>
+    </div>
   );
 }

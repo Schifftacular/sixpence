@@ -335,9 +335,9 @@ The dark theme re-points the semantic tokens and leaves the materials alone: dus
 
 ## Layout
 
-The app is a single column. A sticky cloth band 56px tall carries, left to right, the hexafoil charm (Home), Plan, Explore, then on the right the still-flexible money tag, a round add button and the account button; band content is capped at 1024px. Under Plan or Explore a row of tabs sits on a `linen-deep` strip and scrolls sideways on a phone with a fade at the right edge. There is no hamburger menu.
+On phones and tablets (under 1024px) a sticky cloth band 56px tall carries, left to right, the hexafoil charm (Home), Plan, Explore, then on the right the still-flexible money tag, a round add button and the account button. Under Plan or Explore a row of tabs sits on a `linen-deep` strip and scrolls sideways on a phone with a fade at the right edge. From 1024px the band turns into the book's spine: a 240px cloth column down the left edge, full height, with the wordmark, the still-flexible tag, Home, every Plan and Explore section listed under its own heading, and Add and the account at the foot; a running stitch follows its right edge. There is no hamburger menu at any width.
 
-Content runs in one column capped at 768px with 16px side padding on phones and 24px from 640px. From 1024px the screen becomes the book: the ground turns to cloth and the content sits on a linen leaf (max 944px wide, 6px corners, 48px side padding, a stitched border inset 12px, the deep book shadow). Small public screens (start, help, invite) use the same band with just the wordmark; pages a guest sees (RSVP, address collection) carry a 12px strip of cloth along the top instead.
+Content runs in one column capped at 768px with 16px side padding on phones and 24px from 640px. From 1024px the screen becomes the book: the ground turns to cloth and the content sits on a linen leaf beside the spine (max 1240px wide inside a wedding, 944px on the small public screens; 6px corners, a stitched border inset 12px, the deep book shadow). A screen keeps the 768px reading measure unless its root is `.page-wide`; then it may use up to 72rem and open into columns with container queries on `.app-content`: `@split` (52rem, about a 1280px laptop) splits main content from a 21 to 24rem rail (Home, Budget, Guests, The Day, Wedding book, category and vendor pages), and `@5xl` (64rem) lays To-do's Now, Next and Later side by side. On a phone the reading order never changes: rails come after the main column, or are placed with grid columns so their markup order stays the phone order. Forms and reading pages (settings, people, a household, a guide) stay at the reading measure. Small public screens (start, help, invite) use the same band with just the wordmark; pages a guest sees (RSVP, address collection) carry a 12px strip of cloth along the top instead.
 
 The landing is the book opened flat: spreads up to 1440px wide on a cloth frame, one page on phones and two facing pages from 900px, with an inner shadow at the gutter and the stitch running around the outside of each page.
 
@@ -437,7 +437,7 @@ State changes take 150ms on `cubic-bezier(0.2, 0.7, 0.2, 1)`; 250ms is available
 ## Do's and Don'ts
 
 ### Do:
-- **Do** put the cloth band on every screen and let the page be linen; on screens 1024px and wider, lay the page on the cover as a stitched leaf.
+- **Do** put the cloth on every screen (the band on phones and tablets, the spine from 1024px) and let the page be linen; on screens 1024px and wider, lay the page on the cover as a stitched leaf and give working screens columns instead of a stretched phone column.
 - **Do** set every count, date and amount in Courier Prime with tabular numerals.
 - **Do** edge anything the couple fills in with the 2px dashed blue stitch.
 - **Do** use a punched manila tag for a money figure or a status, and a plain pill for a name, a filter or a toggle.

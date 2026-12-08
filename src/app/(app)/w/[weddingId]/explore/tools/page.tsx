@@ -22,11 +22,11 @@ async function Tools({ params }: { params: Promise<{ weddingId: string }> }) {
     { href: `${base}/explore/cost`, icon: Wallet, title: "What things cost", what: "What weddings your size usually spend, category by category." },
   ];
   return (
-    <>
+    <div className="page-wide">
       <PageTitle sub="Try things on. Nothing here changes your plan until you say so.">Tools</PageTitle>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-6">
         {tools.map((t) => (
-          <li key={t.title} className={t.hero ? "sm:col-span-2" : undefined}>
+          <li key={t.title} className={t.hero ? "@xl:col-span-2 @5xl:col-span-3" : "@5xl:col-span-2"}>
             <Link href={t.href} className={`card card-pad flex h-full items-start gap-3 transition ${t.hero ? "cloth border-transparent hover:brightness-110" : "card-link"}`}>
               <t.icon size={t.hero ? 28 : 22} strokeWidth={1.75} className={`mt-0.5 shrink-0 ${t.hero ? "text-[#F6DC9F]" : "text-primary"}`} aria-hidden />
               <span>
@@ -40,6 +40,6 @@ async function Tools({ params }: { params: Promise<{ weddingId: string }> }) {
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }

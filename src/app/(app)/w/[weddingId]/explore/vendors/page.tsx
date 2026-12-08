@@ -40,7 +40,7 @@ async function ExploreVendors({ params, searchParams }: { params: Promise<{ wedd
     const [places, saved] = await Promise.all([placesNear({ lat, lng, category: cat.key, kind: "vendor", limit: 40 }), savedPlaces(weddingId)]);
     if (places.length === 0) body = <EmptyState title={`No ${cat.vendorNoun}s listed near you yet`}>Public listings are thin for some categories. You can still add one you know in <Link className="underline" href={`${base}/c/${cat.key}`}>Your vendors</Link>.</EmptyState>;
     else body = (
-      <div className={view === "map" ? "grid gap-4 md:grid-cols-2" : ""}>
+      <div className={view === "map" ? "grid gap-4 @3xl:grid-cols-2" : ""}>
         {view === "map" && <PlaceMap places={places.slice(0, 20)} home={{ lat, lng }} homeLabel={ctx.wedding.location_text ?? "your wedding"} />}
         <PlaceList places={view === "map" ? places.slice(0, 20) : places} weddingId={weddingId} saved={saved} readOnly={ctx.readOnly} numbered={view === "map"} />
       </div>
@@ -65,7 +65,7 @@ async function ExploreVendors({ params, searchParams }: { params: Promise<{ wedd
   }
 
   return (
-    <>
+    <div className="page-wide">
       <h1 className="h-page mb-1">{cat.name}</h1>
       <p className="mb-4 text-text-muted">{ctx.wedding.location_text ? `Around ${ctx.wedding.location_text}, closest first.` : "Closest first."}</p>
       <DirectoryNav weddingId={weddingId} current={cat.key} view={view} booked={new Set(Object.keys(ctx.byCategory).filter((k) => ctx.byCategory[k].committed > 0))} />
@@ -76,6 +76,6 @@ async function ExploreVendors({ params, searchParams }: { params: Promise<{ wedd
       </div>
       {body}
       <SourceNote />
-    </>
+    </div>
   );
 }

@@ -58,7 +58,7 @@ async function Vendors({ params, searchParams }: { params: Promise<{ weddingId: 
   };
 
   return (
-    <>
+    <div className="page-wide">
       <PageTitle sub={`${bookedKeys.size} of ${catList.length} booked. Saving a vendor never contacts them.`} action={!ctx.readOnly && <AddVendor weddingId={weddingId} categories={catList.map((c) => ({ key: c.key!, name: c.name }))} />}>Vendors</PageTitle>
       <nav className="mb-4 flex gap-2" aria-label="Filter">
         {(["all", "deciding", "booked"] as const).map((s) => (
@@ -70,7 +70,8 @@ async function Vendors({ params, searchParams }: { params: Promise<{ weddingId: 
       {visible.length === 0 ? (
         <EmptyState title={show === "booked" ? "Nothing booked yet" : "Nothing here yet"}>Find people near you in <Link className="underline" href={`${base}/explore/vendors`}>Explore</Link>.</EmptyState>
       ) : (
-        <div className="flex flex-col gap-4">
+        // One card per category: a single column on a phone, two or three across on a wide page.
+        <div className="grid items-start gap-4 @3xl:grid-cols-2 @6xl:grid-cols-3">
           {visible.map((c) => {
             const list = (byKey.get(c.key!) ?? []).filter((v) => v.status !== "passed");
             const passed = (byKey.get(c.key!) ?? []).length - list.length;
@@ -121,6 +122,6 @@ async function Vendors({ params, searchParams }: { params: Promise<{ weddingId: 
           })}
         </div>
       )}
-    </>
+    </div>
   );
 }
