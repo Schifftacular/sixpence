@@ -57,7 +57,7 @@ async function Vendor({ params }: { params: Promise<{ weddingId: string; vendorI
   const mapsQuery = encodeURIComponent([v.name, v.address].filter(Boolean).join(" "));
 
   return (
-    <>
+    <div className="page-wide">
       <Back href={`${base}/c/${v.category_key}`} label={meta?.name ?? "Your vendors"} />
       <header className="mb-5">
         <div className="flex flex-wrap items-center gap-2">
@@ -73,6 +73,9 @@ async function Vendor({ params }: { params: Promise<{ weddingId: string; vendorI
         {v.tags.length > 0 && <div className="mt-2 flex flex-wrap gap-1">{v.tags.map((t) => <span key={t} className="chip chip-muted">{t}</span>)}</div>}
       </header>
 
+      {/* Wide pages: the deal (booking, contact, quotes, payments) on the left; to-dos, details and conversations beside it. */}
+      <div className="@split:grid @split:grid-cols-[minmax(0,1fr)_22rem] @split:items-start @split:gap-x-10">
+      <div className="min-w-0">
       {v.status === "booked" && accepted && canMoney ? (
         <section className="card card-pad mb-5">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -143,6 +146,8 @@ async function Vendor({ params }: { params: Promise<{ weddingId: string; vendorI
         </section>
       )}
 
+      </div>
+      <aside aria-label="To-dos, details and conversations" className="min-w-0">
       {(tasks ?? []).length > 0 && (
         <section className="mb-6">
           <h2 className="h-section mb-2">To-dos for {v.name}</h2>
@@ -191,8 +196,10 @@ async function Vendor({ params }: { params: Promise<{ weddingId: string; vendorI
           </ul>
         )}
       </section>
+      </aside>
+      </div>
 
       {!ctx.readOnly && <StatusActions vendorId={v.id} status={v.status} />}
-    </>
+    </div>
   );
 }

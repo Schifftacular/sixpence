@@ -18,7 +18,7 @@ async function Videos({ params, searchParams }: { params: Promise<{ weddingId: s
   const base = `/w/${weddingId}/explore/ideas/videos`;
   const list = await videos(shelf.query);
   return (
-    <>
+    <div className="page-wide">
       <IdeasHeader weddingId={weddingId} shelf="videos" title="Videos" sub="How-tos and real wedding films. Found a video or reel you love elsewhere? Paste its link onto your board." />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <nav aria-label="Video shelf" className="-mx-4 flex flex-1 gap-2 overflow-x-auto px-4 pb-1">
@@ -31,7 +31,7 @@ async function Videos({ params, searchParams }: { params: Promise<{ weddingId: s
       ) : list.length === 0 ? (
         <p className="text-sm text-text-muted">No videos came back just now.</p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-4 @xl:grid-cols-2 @5xl:grid-cols-3 @7xl:grid-cols-4">
           {list.map((v) => (
             <li key={v.id} className="card overflow-hidden">
               <iframe src={`https://www.youtube-nocookie.com/embed/${v.id}`} title={v.title} className="block aspect-video w-full border-0" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
@@ -44,6 +44,6 @@ async function Videos({ params, searchParams }: { params: Promise<{ weddingId: s
         </ul>
       )}
       <Credit>Videos play from YouTube. We don&apos;t store them, and the list refreshes daily.</Credit>
-    </>
+    </div>
   );
 }

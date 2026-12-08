@@ -64,7 +64,7 @@ async function Boards({ params, searchParams }: { params: Promise<{ weddingId: s
   };
 
   return (
-    <>
+    <div className="page-wide">
       <PageTitle sub={partner ? `Everything either of you loved. You see ${partnerName}'s hearts and ${partnerName} sees yours.` : "Everything you've loved: photos, palettes, places, designs and notes."} action={!ctx.readOnly && <div className="flex flex-wrap justify-end gap-2"><AddLink weddingId={weddingId} label="+ Add a link" /><AddNote weddingId={weddingId} /></div>}>Saved</PageTitle>
 
       {showShelf && <BothShelf items={matches} base={base} partnerName={partnerName} />}
@@ -77,7 +77,7 @@ async function Boards({ params, searchParams }: { params: Promise<{ weddingId: s
       )}
 
       {(partner || cats.length > 1) && all.length > 0 && (
-        <nav aria-label="Filter" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        <nav aria-label="Filter" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 @split:mx-0 @split:flex-wrap @split:overflow-visible @split:px-0">
           {partner && me && (
             <>
               <Chip href={href({ who: "" })} on={who === ""}>Everything</Chip>
@@ -108,12 +108,12 @@ async function Boards({ params, searchParams }: { params: Promise<{ weddingId: s
       ) : (
         <>
           {showShelf && <h2 className="h-section mb-3">Everything else</h2>}
-          <ul className="columns-2 gap-3 sm:columns-3">
+          <ul className="columns-2 gap-3 @xl:columns-3 @5xl:columns-4 @7xl:columns-5">
             {items.map((i) => <SavedCard key={i.id} i={i} base={base} canHeart={!!me} />)}
           </ul>
         </>
       )}
-    </>
+    </div>
   );
 }
 

@@ -30,7 +30,7 @@ async function Seating({ params }: { params: Promise<{ weddingId: string }> }) {
   const tables = t ?? [];
   const coming = guests.filter((g) => g.attending !== false);
   return (
-    <>
+    <div className="page-wide">
       <PrintOnly targetId="seating-print" />
       <Back href={`/w/${weddingId}/guests`} label="Guests" />
       <div className="flex items-start justify-between gap-3">
@@ -51,6 +51,6 @@ async function Seating({ params }: { params: Promise<{ weddingId: string }> }) {
           ))}
         </div>
       </div>
-    </>
+    </div>
   );
 }

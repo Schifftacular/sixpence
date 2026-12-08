@@ -84,8 +84,10 @@ async function Plan({ params, searchParams }: { params: Promise<{ weddingId: str
     );
   };
 
+  // Wide pages lay Now, Next and Later side by side, so the whole year reads at a glance.
+  const buckets = BUCKETS.map((b) => ({ ...b, list: todo.filter((t) => bucketOf(t) === b.key) })).filter((b) => b.list.length);
   return (
-    <>
+    <div className="page-wide">
       <PageTitle sub={`${doneAll} of ${totalActive} done. New to-dos appear on their own as you book vendors.`}>To-do</PageTitle>
       <div className="bar-track mb-6" aria-hidden><div className="bar-fill bar-fill-paid" style={{ width: `${pct}%` }} /></div>
 
@@ -94,19 +96,17 @@ async function Plan({ params, searchParams }: { params: Promise<{ weddingId: str
         {ctx.memberId && <Link href={`${base}/plan?who=mine`} className={`chip chip-toggle ${filter === "mine" ? "chip-success" : ""}`}>Mine</Link>}
       </div>
 
-      {!ctx.readOnly && <AddTask weddingId={weddingId} autoFocus={sp.add === "task"} />}
+      {!ctx.readOnly && <div className="@split:max-w-2xl"><AddTask weddingId={weddingId} autoFocus={sp.add === "task"} /></div>}
 
-      {BUCKETS.map((b) => {
-        const list = todo.filter((t) => bucketOf(t) === b.key);
-        if (!list.length) return null;
-        return (
-          <section key={b.key} className="mb-6">
-            <h2 className="h-section flex items-baseline gap-2">{b.title} <span className="num text-sm font-normal text-text-muted">{list.length}</span></h2>
-            <p className="mb-2 text-sm text-text-muted">{b.key === "next" && ctx.wedding.date ? `Until ${shortDate(addDays(today, 120))}.` : b.sub}</p>
-            <ul className="card divide-rows">{list.map(row)}</ul>
+      <div className={`@5xl:grid @5xl:items-start @5xl:gap-x-6 ${buckets.length >= 3 ? "@5xl:grid-cols-3" : buckets.length === 2 ? "@5xl:grid-cols-2" : ""}`}>
+        {buckets.map((b) => (
+          <section key={b.key} className="mb-6 min-w-0">
+            <h2 className="h-section flex items-baseline gap-2">{b.title} <span className="num text-sm font-normal text-text-muted">{b.list.length}</span></h2>
+            <p className="mb-2 text-sm text-text-muted @5xl:min-h-10">{b.key === "next" && ctx.wedding.date ? `Until ${shortDate(addDays(today, 120))}.` : b.sub}</p>
+            <ul className="card divide-rows">{b.list.map(row)}</ul>
           </section>
-        );
-      })}
+        ))}
+      </div>
       {todo.length === 0 && <p className="card card-pad mb-6 text-text-muted">{filter === "mine" ? "Nothing assigned to you. Nice." : "Everything's done. Truly."}</p>}
 
       {done.length > 0 && (
@@ -128,6 +128,6 @@ async function Plan({ params, searchParams }: { params: Promise<{ weddingId: str
           </ul>
         </details>
       )}
-    </>
+    </div>
   );
 }

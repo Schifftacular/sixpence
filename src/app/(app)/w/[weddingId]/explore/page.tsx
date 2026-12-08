@@ -59,7 +59,7 @@ async function Explore({ params }: { params: Promise<{ weddingId: string }> }) {
   ];
 
   return (
-    <>
+    <div className="page-wide">
       <header className="mb-5">
         <h1 className="h-page">Explore</h1>
         <p className="mt-2 text-text-soft">Dream, play, shop. Nothing here changes your plan until you say so.</p>
@@ -110,8 +110,10 @@ async function Explore({ params }: { params: Promise<{ weddingId: string }> }) {
         </ul>
       </section>
 
+      {/* Shop and read: side by side on a wide page */}
+      <div className="@split:grid @split:grid-cols-2 @split:items-start @split:gap-x-10">
       {/* Shop: what you haven't booked */}
-      <section className="mb-6">
+      <section className="@container mb-6 min-w-0">
         <div className="mb-1 flex items-baseline justify-between gap-2">
           <h2 className="h-section">Still to find</h2>
           <Link href={`${base}/explore/vendors`} className="shrink-0 text-sm font-medium text-primary hover:underline">All vendors & venues<Go /></Link>
@@ -124,7 +126,7 @@ async function Explore({ params }: { params: Promise<{ weddingId: string }> }) {
         )}
       </section>
 
-      <section className="mb-6">
+      <section className="@container mb-6 min-w-0">
         <div className="mb-2 flex items-baseline justify-between gap-2">
           <h2 className="h-section">Advice for where you are</h2>
           <Link href={`${base}/explore/guides?topic=${topic}`} className="text-sm text-primary hover:underline">More advice</Link>
@@ -133,8 +135,9 @@ async function Explore({ params }: { params: Promise<{ weddingId: string }> }) {
           <StageAdvice topic={topic} weddingId={weddingId} readOnly={ctx.readOnly} />
         </Suspense>
       </section>
+      </div>
       <SourceNote />
-    </>
+    </div>
   );
 }
 

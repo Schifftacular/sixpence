@@ -30,7 +30,7 @@ export function DirectoryNav({ weddingId, current, booked, view }: { weddingId: 
   const cats = CATEGORIES.filter((c) => !["other", "favors"].includes(c.key));
   const hrefOf = (k: string) => (k === "venue" ? `${base}/venues` : `${base}/vendors?cat=${k}`) + (view === "map" ? `${k === "venue" ? "?" : "&"}view=map` : "");
   return (
-    <nav aria-label="Category" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
+    <nav aria-label="Category" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 @split:mx-0 @split:flex-wrap @split:overflow-visible @split:px-0">
       {cats.map((c) => (
         <Link key={c.key} href={hrefOf(c.key)} className="chip chip-toggle shrink-0" aria-current={c.key === current ? "page" : undefined}>
           <CategoryIcon k={c.key} size={15} />

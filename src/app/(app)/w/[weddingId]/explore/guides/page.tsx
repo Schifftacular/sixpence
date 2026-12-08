@@ -24,11 +24,11 @@ async function Inner({ params, searchParams }: Pick<PageProps<"/w/[weddingId]/ex
   const base = `/w/${weddingId}`;
   const topic = ADVICE_TOPICS.find((t) => t.key === sp.topic) ?? null;
   return (
-    <>
+    <div className="page-wide">
       <Back href={`${base}/explore`} />
       <h1 className="h-page mb-1">Planning advice</h1>
       <p className="mb-4 text-text-muted">The latest how-tos from wedding blogs. Tap one to read it on their site.</p>
-      <nav aria-label="Topic" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <nav aria-label="Topic" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 @split:mx-0 @split:flex-wrap @split:overflow-visible @split:px-0">
         <Link href={`${base}/explore/guides`} className={`chip chip-toggle shrink-0 ${!topic ? "chip-success" : ""}`} aria-current={!topic ? "page" : undefined}>Everything</Link>
         {ADVICE_TOPICS.map((t) => (
           <Link key={t.key} href={`${base}/explore/guides?topic=${t.key}`} className={`chip chip-toggle shrink-0 ${topic?.key === t.key ? "chip-success" : ""}`} aria-current={topic?.key === t.key ? "page" : undefined}>{t.name}</Link>
@@ -38,7 +38,7 @@ async function Inner({ params, searchParams }: Pick<PageProps<"/w/[weddingId]/ex
         <Advice topic={topic?.key} topicName={topic?.name} weddingId={weddingId} readOnly={ctx.readOnly} />
       </Suspense>
       <Credit>Headlines and links from wedding blogs&apos; public RSS feeds, newest first. Nobody pays to appear here. <Link href={`${base}/explore/ideas/sources`} className="underline">Sources</Link></Credit>
-    </>
+    </div>
   );
 }
 

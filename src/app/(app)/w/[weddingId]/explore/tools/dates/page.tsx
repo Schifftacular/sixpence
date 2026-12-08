@@ -32,7 +32,7 @@ async function Dates({ params, searchParams }: { params: Promise<{ weddingId: st
       <Back href={`${base}/explore/tools`} label="Tools" />
       <h1 className="h-page mb-1">Date finder</h1>
       <p className="mb-4 text-text-muted">Every Saturday in a month{w.location_text ? ` around ${w.location_text}` : ""}: typical weather from the last ten years, sunset, and holiday weekends.</p>
-      <nav aria-label="Month" className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1">
+      <nav aria-label="Month" className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 @split:mx-0 @split:flex-wrap @split:overflow-visible @split:px-0">
         {months.slice(Math.max(0, months.indexOf(pick) - 2)).map((m) => (
           <Link key={m} href={`${base}/explore/tools/dates?m=${m}`} className={`chip chip-toggle shrink-0 ${m === pick ? "chip-success" : ""}`} aria-current={m === pick ? "page" : undefined}>{label(m)}</Link>
         ))}

@@ -89,9 +89,10 @@ async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) 
   const next = openCats[0];
   const adviceTopic = next?.key === "venue" ? "venue" : "vendors";
 
+  // Phones read top to bottom. From a wide page up, what's next keeps the left and the money and setup sit in a rail beside it.
   return (
-    <>
-      <header className="mb-8">
+    <div className="page-wide @split:grid @split:grid-cols-[minmax(0,1fr)_21rem] @split:items-start @split:gap-x-12">
+      <header className="mb-8 @split:col-span-full">
         <h1 className="h-page text-[2.75rem] sm:text-6xl">{countdown(w.date, today, w.date_is_estimate)}</h1>
         {planner ? <p className="mt-3 text-lg text-text-soft">{status}</p> : null}
         <p className="meta-row mt-3 text-sm text-text-soft">
@@ -102,6 +103,7 @@ async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) 
         </p>
       </header>
 
+      <div className="min-w-0">
       {news.length > 0 && (
         <section className="stitched mb-8 px-4 py-3">
           <h2 className="h-section">Since you last looked</h2>
@@ -128,6 +130,9 @@ async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) 
         )}
         {week.more > 0 && planner && <Link href={`${base}/plan`} className="mt-3 inline-block text-sm text-primary hover:underline">{week.more} more in your to-do list<Go /></Link>}
       </section>
+      </div>
+
+      <aside aria-label="Money and setup" className="min-w-0 @split:pt-[2.125rem]">
 
       {ctx.money && (
         <Link href={`${base}/budget`} className="card card-pad card-link mb-8 block" aria-label="Open your budget">
@@ -177,7 +182,8 @@ async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) 
           <Link href={`${base}/explore/guides?topic=${adviceTopic}`} className="mt-3 block text-sm text-primary hover:underline">Advice from wedding blogs<Go /></Link>
         </section>
       )}
-    </>
+      </aside>
+    </div>
   );
 }
 

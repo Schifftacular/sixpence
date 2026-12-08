@@ -18,7 +18,7 @@ async function Readings({ params, searchParams }: { params: Promise<{ weddingId:
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 40) : "";
   const poems: Poem[] = q ? await searchReadings(q) : await curatedReadings();
   return (
-    <>
+    <div className="page-wide">
       <IdeasHeader weddingId={weddingId} shelf="readings" title="Readings" sub="Poems for the ceremony, all in the public domain. Most take under two minutes to read aloud." />
       <form action={base} className="mb-4 flex gap-2" role="search">
         <label htmlFor="poem-q" className="sr-only">Find a poem with a word</label>
@@ -26,7 +26,7 @@ async function Readings({ params, searchParams }: { params: Promise<{ weddingId:
         <button className="btn-icon btn-icon-primary size-11" aria-label="Search" title="Search"><Search size={18} strokeWidth={2} aria-hidden /></button>
       </form>
       {poems.length === 0 ? <p className="text-sm text-text-muted">No poems found{q ? ` with “${q}”` : " just now"}.</p> : (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid items-start gap-3 @3xl:grid-cols-2 @6xl:grid-cols-3 @[90rem]:grid-cols-4">
           {poems.map((p) => (
             <li key={`${p.author}|${p.title}`} className="card card-pad">
               <div className="mb-2 flex items-start justify-between gap-2">
@@ -42,6 +42,6 @@ async function Readings({ params, searchParams }: { params: Promise<{ weddingId:
         </ul>
       )}
       <Credit>{POETRYDB_CREDIT}. The poems themselves are in the public domain.</Credit>
-    </>
+    </div>
   );
 }

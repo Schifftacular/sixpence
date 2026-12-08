@@ -40,7 +40,7 @@ async function Ideas({ params, searchParams }: { params: Promise<{ weddingId: st
   const label = typeof sp.label === "string" ? sp.label.slice(0, 80) : custom || (pal ? pal.name : "");
 
   return (
-    <>
+    <div className="page-wide">
       <IdeasHeader weddingId={weddingId} shelf="" title="Ideas" sub="Inspiration for your style, colors and season, from wedding blogs and photographers. Heart what you love to keep it in Saved." />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <nav aria-label="Style" className="-mx-4 flex flex-1 gap-2 overflow-x-auto px-4 pb-1">
@@ -91,7 +91,7 @@ async function Ideas({ params, searchParams }: { params: Promise<{ weddingId: st
       <p className="mt-6 text-xs text-text-muted">
         Photos stay on their original sites with their photographers&apos; credit. Nobody pays to appear here. <Link href={`${base}/sources`} className="underline">Sources and licenses</Link>
       </p>
-    </>
+    </div>
   );
 }
 

@@ -56,7 +56,7 @@ async function Venues({ params, searchParams }: { params: Promise<{ weddingId: s
       .sort((a, b) => Number(!!b.site_mentions_weddings) - Number(!!a.site_mentions_weddings) || a.distance_km - b.distance_km)
       .slice(0, 50);
     body = places.length === 0 ? <EmptyState title="Nothing matches yet">Try a wider distance or another kind of place.</EmptyState> : (
-      <div className={view === "map" ? "grid gap-4 md:grid-cols-2" : ""}>
+      <div className={view === "map" ? "grid gap-4 @3xl:grid-cols-2" : ""}>
         {view === "map" && <PlaceMap places={places.slice(0, 20)} home={{ lat, lng }} homeLabel={ctx.wedding.location_text ?? "your wedding"} />}
         <PlaceList places={view === "map" ? places.slice(0, 20) : places} weddingId={weddingId} saved={saved} readOnly={ctx.readOnly} numbered={view === "map"} />
       </div>
@@ -64,14 +64,14 @@ async function Venues({ params, searchParams }: { params: Promise<{ weddingId: s
   }
 
   return (
-    <>
+    <div className="page-wide">
       <h1 className="h-page mb-1">Venues</h1>
       <p className="mb-4 text-text-muted">
         {booked ? <>You&apos;ve booked your venue. Still looking for a rehearsal dinner or after-party spot? These are near you.</> :
           venuePlan > 0 ? <>Places near you that may host weddings. Your venue plan is <span className="money">{formatMoney(venuePlan)}</span>; ask each for their price.</> : "Places near you that may host weddings."}
       </p>
       <DirectoryNav weddingId={weddingId} current="venue" view={view} booked={new Set(Object.keys(ctx.byCategory).filter((k) => ctx.byCategory[k].committed > 0))} />
-      <nav aria-label="Kind of place" className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
+      <nav aria-label="Kind of place" className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 @split:mx-0 @split:flex-wrap @split:overflow-visible @split:px-0">
         <Link href={q({ type: null })} className={`chip chip-toggle shrink-0 ${!type ? "chip-success" : ""}`}>All kinds</Link>
         {VENUE_TYPES.map((t) => <Link key={t.key} href={q({ type: t.key })} className={`chip chip-toggle shrink-0 ${type?.key === t.key ? "chip-success" : ""}`}>{t.label}</Link>)}
       </nav>
@@ -90,7 +90,7 @@ async function Venues({ params, searchParams }: { params: Promise<{ weddingId: s
         </Suspense>
       )}
       <SourceNote />
-    </>
+    </div>
   );
 }
 
