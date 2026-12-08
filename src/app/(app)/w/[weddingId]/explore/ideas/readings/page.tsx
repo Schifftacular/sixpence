@@ -16,7 +16,7 @@ async function Readings({ params, searchParams }: { params: Promise<{ weddingId:
   const ctx = await loadWedding(weddingId);
   const base = `/w/${weddingId}/explore/ideas/readings`;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 40) : "";
-  const poems: (Poem & { why?: string })[] = q ? await searchReadings(q) : await curatedReadings();
+  const poems: Poem[] = q ? await searchReadings(q) : await curatedReadings();
   return (
     <>
       <IdeasHeader weddingId={weddingId} shelf="readings" title="Readings" sub="Poems for the ceremony, all in the public domain. Most take under two minutes to read aloud." />
@@ -30,7 +30,7 @@ async function Readings({ params, searchParams }: { params: Promise<{ weddingId:
           {poems.map((p) => (
             <li key={`${p.author}|${p.title}`} className="card card-pad">
               <div className="mb-2 flex items-start justify-between gap-2">
-                <div><p className="font-medium">{p.title}</p><p className="text-xs text-text-muted">{p.author}{p.why ? ` · ${p.why}` : ""}</p></div>
+                <div><p className="font-medium">{p.title}</p><p className="text-xs text-text-muted">{p.author}</p></div>
                 {!ctx.readOnly && <SaveToBoard weddingId={weddingId} compact item={{ kind: "note", title: `${p.title}, ${p.author}`.slice(0, 200), note: p.lines.join("\n").slice(0, 2000), categoryKey: "officiant" }} />}
               </div>
               <details>

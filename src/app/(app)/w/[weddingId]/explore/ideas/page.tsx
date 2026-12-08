@@ -1,21 +1,22 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AddLink, SaveToBoard } from "@/components/boards/board-forms";
-import { IdeasHeader, PhotoGrid, Unavailable } from "@/components/ideas/idea-bits";
+import { AddLink } from "@/components/boards/board-forms";
+import { IdeasHeader, PhotoGrid, PostList, Unavailable } from "@/components/ideas/idea-bits";
 import { Loading } from "@/components/shell/page-bits";
+import { styleIdeas } from "@/lib/explore/feeds/blogs";
 import { commons, openverse } from "@/lib/explore/feeds/open";
 import { seasonOf } from "@/lib/explore/feeds/season";
 import { pexels, unsplash } from "@/lib/explore/feeds/stock";
 import { interleave, type IdeaPhoto } from "@/lib/explore/feeds/types";
 import { paletteQuery } from "@/lib/explore/color";
-import { COST_WORD, STYLES } from "@/lib/explore/ideas";
-import { categoryName } from "@/lib/plan/templates";
+import { STYLES } from "@/lib/explore/ideas";
 import { createClient } from "@/lib/supabase/server";
 import { loadWedding } from "@/lib/wedding";
 
-// Ideas: inspiration tied to the couple's style, season and budget. Every photo is hotlinked from a
-// licensed source with its credit; nothing here is ranked for money.
+// Ideas: inspiration tied to the couple's style, colors and season. Nothing here is written by us:
+// photos are hotlinked from licensed sources with their credit, stories are headlines and links from
+// wedding blogs' public RSS feeds. Nothing is ranked for money.
 export default function IdeasPage({ params, searchParams }: PageProps<"/w/[weddingId]/explore/ideas">) {
   return (
     <Suspense fallback={<Loading />}>
@@ -40,7 +41,7 @@ async function Ideas({ params, searchParams }: { params: Promise<{ weddingId: st
 
   return (
     <>
-      <IdeasHeader weddingId={weddingId} shelf="" title="Ideas" sub="Inspiration for your style, colors and season, with a sense of what it costs. Heart what you love to keep it in Saved." />
+      <IdeasHeader weddingId={weddingId} shelf="" title="Ideas" sub="Inspiration for your style, colors and season, from wedding blogs and photographers. Heart what you love to keep it in Saved." />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <nav aria-label="Style" className="-mx-4 flex flex-1 gap-2 overflow-x-auto px-4 pb-1">
           {STYLES.map((s) => (
@@ -56,20 +57,14 @@ async function Ideas({ params, searchParams }: { params: Promise<{ weddingId: st
       </form>
 
       {!custom && (
-        <section className="mb-6">
-          <h2 className="h-section mb-2">{style.name} ideas that fit a budget</h2>
-          <ul className="grid gap-3 sm:grid-cols-3">
-            {style.ideas.map((i) => (
-              <li key={i.title} className="card card-pad flex flex-col gap-2">
-                <p className="font-medium">{i.title}</p>
-                <p className="text-sm text-text-muted">{i.note}</p>
-                <p className="mt-auto flex items-center justify-between gap-2 text-xs">
-                  <span className={i.cost === "saves" ? "text-success" : i.cost === "adds" ? "text-accent-text" : "text-text-muted"}>{COST_WORD[i.cost]} · {categoryName(i.category)}</span>
-                  {!ctx.readOnly && <SaveToBoard weddingId={weddingId} compact item={{ kind: "note", title: i.title, note: i.note, categoryKey: i.category }} />}
-                </p>
-              </li>
-            ))}
-          </ul>
+        <section className="mb-8">
+          <div className="mb-2 flex items-baseline justify-between gap-2">
+            <h2 className="h-section">{style.name} weddings from the blogs</h2>
+            <Link href={`${base}/real-weddings`} className="text-sm text-primary hover:underline">All real weddings</Link>
+          </div>
+          <Suspense fallback={<p className="text-sm text-text-muted">Reading the blogs…</p>}>
+            <StyleStories styleKey={style.key} styleName={style.name} weddingId={weddingId} readOnly={ctx.readOnly} />
+          </Suspense>
         </section>
       )}
 
@@ -143,5 +138,16 @@ async function Popular({ weddingId, readOnly }: { weddingId: string; readOnly: b
       <p className="mb-2 text-sm text-text-muted">Saved by at least three couples. Ordered by saves, never by payment.</p>
       <PhotoGrid photos={photos} weddingId={weddingId} readOnly={readOnly} />
     </section>
+  );
+}
+
+async function StyleStories({ styleKey, styleName, weddingId, readOnly }: { styleKey: string; styleName: string; weddingId: string; readOnly: boolean }) {
+  const posts = await styleIdeas(styleKey, 6);
+  if (!posts.length) return <p className="text-sm text-text-muted">No recent {styleName.toLowerCase()} stories in the blogs&apos; feeds right now. Real weddings has everything that&apos;s new.</p>;
+  return (
+    <>
+      <PostList posts={posts} weddingId={weddingId} readOnly={readOnly} grid />
+      <p className="mt-2 text-xs text-text-muted">Headlines and links from each blog&apos;s public RSS feed, picked by the blog&apos;s own tags. Read the story, photos and credits on their site.</p>
+    </>
   );
 }

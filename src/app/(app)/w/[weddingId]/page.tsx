@@ -7,7 +7,6 @@ import { TaskDone } from "@/components/week/task-done";
 import { describeActivity, relativeTime, type ActivityRow } from "@/lib/activity-text";
 import { countdown, longDate, shortDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
-import { GUIDES } from "@/lib/explore/guides";
 import { CATEGORIES, plural } from "@/lib/plan/templates";
 import { createClient } from "@/lib/supabase/server";
 import { thisWeek, type WeekCard } from "@/lib/this-week";
@@ -27,8 +26,6 @@ export default function ThisWeekPage({ params }: PageProps<"/w/[weddingId]">) {
 
 type Pay = { id: string; label: string; amount: number; due_on: string | null; vendor: { name: string } | null };
 type Quote = { total: number; expires_on: string | null; accepted_at: string | null; vendor: { id: string; name: string; status: string } | null };
-
-const STAGE_GUIDE: Record<string, string> = { just_engaged: "first-month", venue_booked: "compare-caterer-quotes", some_vendors: "payment-schedules", final_stretch: "final-month" };
 
 async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) {
   const { weddingId } = await params;
@@ -90,7 +87,7 @@ async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) 
 
   // One idea for this stage: the next category you haven't booked, in the usual booking order.
   const next = openCats[0];
-  const stageGuide = GUIDES.find((g) => g.category === next?.key) ?? GUIDES.find((g) => g.slug === STAGE_GUIDE[w.planning_stage ?? ""]) ?? GUIDES[0];
+  const adviceTopic = next?.key === "venue" ? "venue" : "vendors";
 
   return (
     <>
@@ -177,7 +174,7 @@ async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) 
             <Link href={`${base}/explore/ideas?q=${encodeURIComponent(`wedding ${next.name.toLowerCase()}`)}&label=${encodeURIComponent(next.name)}`} className="btn btn-secondary btn-sm">See {next.name.toLowerCase()} ideas</Link>
             <Link href={next.key === "venue" ? `${base}/explore/venues` : `${base}/explore/vendors?cat=${next.key}`} className="btn btn-quiet">Find {plural(next.vendorNoun)} near you</Link>
           </div>
-          {stageGuide ? <Link href={`${base}/explore/guides/${stageGuide.slug}`} className="mt-3 block text-sm text-primary hover:underline">Guide: {stageGuide.title}<Go /></Link> : null}
+          <Link href={`${base}/explore/guides?topic=${adviceTopic}`} className="mt-3 block text-sm text-primary hover:underline">Advice from wedding blogs<Go /></Link>
         </section>
       )}
     </>

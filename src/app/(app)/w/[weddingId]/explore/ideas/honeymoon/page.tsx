@@ -18,7 +18,6 @@ async function Honeymoon({ params, searchParams }: { params: Promise<{ weddingId
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
   const titles = q ? [q] : HONEYMOONS.map((h) => h.title);
   const [places, near] = await Promise.all([wikivoyage(titles), q ? sights(q) : Promise.resolve(null)]);
-  const vibe = (t: string) => HONEYMOONS.find((h) => h.title.toLowerCase() === t.toLowerCase())?.vibe;
   return (
     <>
       <IdeasHeader weddingId={weddingId} shelf="honeymoon" title="Honeymoon ideas" sub="Places to dream about, from close to home to far away. Search any destination." />
@@ -32,7 +31,7 @@ async function Honeymoon({ params, searchParams }: { params: Promise<{ weddingId
           {places.map((p) => (
             <li key={p.title} className="card card-pad flex flex-col gap-2">
               <div className="flex items-start justify-between gap-2">
-                <div><a href={p.url} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline">{p.title}</a>{vibe(p.title) && <p className="text-xs text-text-muted">{vibe(p.title)}</p>}</div>
+                <div><a href={p.url} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline">{p.title}</a></div>
                 {!ctx.readOnly && <SaveToBoard weddingId={weddingId} compact item={{ kind: "link", title: `Honeymoon: ${p.title}`, sourceUrl: p.url, credit: "Wikivoyage" }} />}
               </div>
               <p className="text-sm text-text-muted">{p.extract}</p>
