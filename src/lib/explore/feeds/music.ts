@@ -1,30 +1,31 @@
 import "server-only";
 import { getJson, USER_AGENT } from "./http";
 
-// Song ideas. Lists are ours; MusicBrainz (CC0 metadata) powers search; Deezer gives 30-second
+// Song ideas. The moment lists are only starting points to listen to (no descriptions of ours);
+// song-list articles come from wedding blogs' RSS feeds; MusicBrainz (CC0 metadata) powers search; Deezer gives 30-second
 // previews (streamed only, never stored). Apple Music and Spotify get plain search links, no API.
 export type Song = { title: string; artist: string; year?: string };
-export type SongList = { key: string; name: string; note: string; songs: Song[] };
+export type SongList = { key: string; name: string; songs: Song[] };
 
 export const SONG_LISTS: SongList[] = [
-  { key: "first-dance", name: "First dance", note: "Slow enough to sway to, and short is fine: most couples dance for about two minutes.", songs: [
+  { key: "first-dance", name: "First dance", songs: [
     { title: "At Last", artist: "Etta James" }, { title: "Can't Help Falling in Love", artist: "Elvis Presley" }, { title: "Perfect", artist: "Ed Sheeran" },
     { title: "Make You Feel My Love", artist: "Adele" }, { title: "La Vie en rose", artist: "Louis Armstrong" }, { title: "Lucky", artist: "Jason Mraz" },
     { title: "Unchained Melody", artist: "The Righteous Brothers" }, { title: "Bloom", artist: "The Paper Kites" },
   ] },
-  { key: "processional", name: "Walking down the aisle", note: "Pick one for the wedding party and a second for your own entrance.", songs: [
+  { key: "processional", name: "Walking down the aisle", songs: [
     { title: "Canon in D", artist: "Johann Pachelbel" }, { title: "A Thousand Years", artist: "Christina Perri" }, { title: "Here Comes the Sun", artist: "The Beatles" },
     { title: "Clair de lune", artist: "Claude Debussy" }, { title: "Marry Me", artist: "Train" }, { title: "Bridal Chorus", artist: "Richard Wagner" },
   ] },
-  { key: "recessional", name: "Walking back up the aisle", note: "Something joyful and fast. This is the start of the party.", songs: [
+  { key: "recessional", name: "Walking back up the aisle", songs: [
     { title: "Signed, Sealed, Delivered I'm Yours", artist: "Stevie Wonder" }, { title: "You Make My Dreams", artist: "Daryl Hall & John Oates" },
     { title: "Home", artist: "Edward Sharpe & The Magnetic Zeros" }, { title: "Wedding March", artist: "Felix Mendelssohn" }, { title: "Best Day of My Life", artist: "American Authors" },
   ] },
-  { key: "parents", name: "Parent dances", note: "Many couples now do one shared dance with both families instead of two.", songs: [
+  { key: "parents", name: "Parent dances", songs: [
     { title: "My Girl", artist: "The Temptations" }, { title: "What a Wonderful World", artist: "Louis Armstrong" }, { title: "Isn't She Lovely", artist: "Stevie Wonder" },
     { title: "Forever Young", artist: "Rod Stewart" }, { title: "Simple Man", artist: "Lynyrd Skynyrd" },
   ] },
-  { key: "dance-floor", name: "Get everyone dancing", note: "Songs every generation knows. Give your DJ a short must-play list and a do-not-play list.", songs: [
+  { key: "dance-floor", name: "Get everyone dancing", songs: [
     { title: "September", artist: "Earth, Wind & Fire" }, { title: "Shout", artist: "The Isley Brothers" }, { title: "Uptown Funk", artist: "Mark Ronson" },
     { title: "Dancing Queen", artist: "ABBA" }, { title: "I Wanna Dance with Somebody", artist: "Whitney Houston" }, { title: "Mr. Brightside", artist: "The Killers" },
   ] },

@@ -1,21 +1,22 @@
-// Every to-do carries what helps you do it: a guide, a tool, or the place it changes.
+// Every to-do carries what helps you do it: planning advice, a tool, or the place it changes.
 // Pure, so it is easy to test. Links are relative to the wedding's base path.
 import { CATEGORIES, plural } from "@/lib/plan/templates";
 
 export type TaskLink = { label: string; href: string; kind: "guide" | "tool" | "find" | "place" };
 
+// Advice topics (blog posts from RSS, see explore/feeds/rss.ts ADVICE_TOPICS).
 const GUIDE_BY_KEY: Record<string, string> = {
-  set_budget: "payment-schedules",
-  draft_guest_list: "guest-list",
-  chase_rsvps: "guest-list",
-  book_venue: "venue-questions",
-  venue_walkthrough: "venue-questions",
-  book_catering: "compare-caterer-quotes",
-  cater_tasting: "compare-caterer-quotes",
-  final_payments: "payment-schedules",
-  final_headcount: "final-month",
-  day_of_timeline: "final-month",
-  tip_envelopes: "final-month",
+  set_budget: "budget",
+  draft_guest_list: "guests",
+  chase_rsvps: "guests",
+  book_venue: "venue",
+  venue_walkthrough: "venue",
+  book_catering: "vendors",
+  cater_tasting: "vendors",
+  final_payments: "budget",
+  final_headcount: "timeline",
+  day_of_timeline: "timeline",
+  tip_envelopes: "etiquette",
 };
 
 const TOOL_BY_KEY: Record<string, { label: string; path: string }> = {
@@ -34,7 +35,7 @@ const TOOL_BY_KEY: Record<string, { label: string; path: string }> = {
 
 const CATEGORY_KEYS = new Set<string>(CATEGORIES.map((c) => c.key).filter((k) => k !== "other"));
 
-const GUIDE_BY_CATEGORY: Record<string, string> = { venue: "venue-questions", catering: "compare-caterer-quotes" };
+const GUIDE_BY_CATEGORY: Record<string, string> = { venue: "venue", catering: "vendors" };
 const SHOPPING = /^(book|find|choose|decide|sort out|arrange|buy)\b/i;
 
 // To-dos added from the Attire Studio carry their fitting room, so the look is one tap away.
@@ -58,7 +59,7 @@ export function taskHelp(t: { template_key: string | null; category: string | nu
   const tool = TOOL_BY_KEY[key] ?? attireTool(key);
   if (open && tool) out.push({ kind: "tool", label: tool.label, href: tool.path });
   const guide = GUIDE_BY_KEY[key] ?? (!key && t.category ? GUIDE_BY_CATEGORY[t.category] : undefined);
-  if (guide) out.push({ kind: "guide", label: "Read the guide", href: `/explore/guides/${guide}` });
+  if (guide) out.push({ kind: "guide", label: "Read planning advice", href: `/explore/guides?topic=${guide}` });
   if (t.category && CATEGORY_KEYS.has(t.category)) {
     const name = CATEGORIES.find((c) => c.key === t.category)!.name;
     out.push({ kind: "place", label: name, href: `/c/${t.category}` });

@@ -3,13 +3,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { NoLocation, SourceNote } from "@/components/explore/explore-bits";
 import { PlaceList } from "@/components/explore/place-bits";
-import { PhotoGrid } from "@/components/ideas/idea-bits";
+import { PhotoGrid, PostList } from "@/components/ideas/idea-bits";
 import { Loading } from "@/components/shell/page-bits";
 import { paletteQuery } from "@/lib/explore/color";
 import { seasonOf } from "@/lib/explore/feeds/season";
 import { pexels, unsplash } from "@/lib/explore/feeds/stock";
 import { interleave } from "@/lib/explore/feeds/types";
-import { GUIDES } from "@/lib/explore/guides";
+import { advicePosts } from "@/lib/explore/feeds/blogs";
 import { STYLES } from "@/lib/explore/ideas";
 import { placesNear, savedPlaces } from "@/lib/explore/load";
 import { CATEGORIES, PRIORITY_CATEGORIES, type Priority } from "@/lib/plan/templates";
@@ -27,7 +27,7 @@ export default function ExplorePage({ params }: PageProps<"/w/[weddingId]/explor
   );
 }
 
-const STAGE_GUIDE: Record<string, string> = { just_engaged: "first-month", venue_booked: "compare-caterer-quotes", some_vendors: "payment-schedules", final_stretch: "final-month" };
+const STAGE_TOPIC: Record<string, string> = { just_engaged: "budget", venue_booked: "vendors", some_vendors: "budget", final_stretch: "timeline" };
 
 async function Explore({ params }: { params: Promise<{ weddingId: string }> }) {
   const { weddingId } = await params;
@@ -48,7 +48,7 @@ async function Explore({ params }: { params: Promise<{ weddingId: string }> }) {
   const prio = (w.priorities ?? []).flatMap((p) => PRIORITY_CATEGORIES[p as Priority] ?? []);
   const order = [...new Set([...prio, ...CATEGORIES.map((c) => c.key)])].filter((k) => !["other", "favors", "rings", "officiant"].includes(k) && !covered.has(k));
   const picks = order.slice(0, 2);
-  const guide = GUIDES.find((g) => g.slug === STAGE_GUIDE[w.planning_stage ?? ""]) ?? GUIDES[0];
+  const topic = STAGE_TOPIC[w.planning_stage ?? ""] ?? "budget";
 
   const tools = [
     { href: `${base}/studio`, icon: Sofa, title: "Table Studio", what: "Design a table in 3D" },
@@ -123,11 +123,15 @@ async function Explore({ params }: { params: Promise<{ weddingId: string }> }) {
         )}
       </section>
 
-      <Link href={`${base}/explore/guides/${guide.slug}`} className="card card-pad card-link flex flex-col gap-1">
-        <span className="eyebrow">A guide for where you are</span>
-        <span className="font-medium">{guide.title}</span>
-        <span className="text-sm text-text-muted">{guide.summary}</span>
-      </Link>
+      <section className="mb-6">
+        <div className="mb-2 flex items-baseline justify-between gap-2">
+          <h2 className="h-section">Advice for where you are</h2>
+          <Link href={`${base}/explore/guides?topic=${topic}`} className="text-sm text-primary hover:underline">More advice</Link>
+        </div>
+        <Suspense fallback={<p className="text-sm text-text-muted">Reading the blogs…</p>}>
+          <StageAdvice topic={topic} weddingId={weddingId} readOnly={ctx.readOnly} />
+        </Suspense>
+      </section>
       <SourceNote />
     </>
   );
@@ -166,4 +170,11 @@ async function Picks({ picks, lat, lng, weddingId, readOnly }: { picks: string[]
       })}
     </div>
   );
+}
+
+async function StageAdvice({ topic, weddingId, readOnly }: { topic: string; weddingId: string; readOnly: boolean }) {
+  const onTopic = await advicePosts(topic, 3);
+  const posts = onTopic.length ? onTopic : await advicePosts(undefined, 3);
+  if (!posts.length) return <p className="text-sm text-text-muted">No new advice in the blogs&apos; feeds right now.</p>;
+  return <PostList posts={posts} weddingId={weddingId} readOnly={readOnly} />;
 }

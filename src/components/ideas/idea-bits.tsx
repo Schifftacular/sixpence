@@ -1,5 +1,7 @@
+import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { SaveToBoard } from "@/components/boards/board-forms";
+import type { Post } from "@/lib/explore/feeds/rss";
 import type { IdeaPhoto } from "@/lib/explore/feeds/types";
 
 export const SHELVES = [
@@ -65,5 +67,24 @@ export function IdeasHeader({ title, sub, weddingId, shelf }: { title: string; s
       <p className="mb-4 text-text-muted">{sub}</p>
       <ShelfNav weddingId={weddingId} current={shelf} />
     </>
+  );
+}
+
+const postDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+/** Blog posts as headline cards: the blog's own headline, its name, the date, and a link to read it there. */
+export function PostList({ posts, weddingId, readOnly, grid, categoryKey }: { posts: Post[]; weddingId: string; readOnly: boolean; grid?: boolean; categoryKey?: string }) {
+  return (
+    <ul className={grid ? "grid gap-3 sm:grid-cols-2 lg:grid-cols-3" : "flex flex-col gap-2"}>
+      {posts.map((p) => (
+        <li key={p.link} className="card card-pad flex items-start gap-3">
+          <a href={p.link} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 flex-col gap-1 hover:underline">
+            <span className="font-medium">{p.title}</span>
+            <span className="flex items-center gap-1 text-xs text-text-muted">{p.blog}{p.date ? ` · ${postDate.format(new Date(p.date))}` : ""} <ExternalLink size={12} aria-hidden /></span>
+          </a>
+          {!readOnly && <SaveToBoard weddingId={weddingId} compact item={{ kind: "link", title: p.title.slice(0, 200), sourceUrl: p.link, credit: p.blog, categoryKey }} />}
+        </li>
+      ))}
+    </ul>
   );
 }
