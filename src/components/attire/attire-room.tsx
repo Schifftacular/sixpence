@@ -479,7 +479,6 @@ export function AttireRoom(props: AttireRoomProps) {
       {/* Curtain up: the room's name over black, then the room. */}
       <div aria-hidden className={`pointer-events-none absolute inset-0 grid place-items-center bg-[#14161B] transition-opacity duration-1000 ${intro ? "opacity-100" : "opacity-0"}`}>
         <div className="text-center text-white">
-          <p className="eyebrow mb-2 text-[var(--color-brass)]">Fitting room</p>
           <p className="font-display text-4xl">{ROOM_NAME[kind].name}</p>
         </div>
       </div>

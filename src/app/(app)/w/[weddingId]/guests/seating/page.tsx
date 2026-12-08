@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { SeatingBoard, type SeatGuest, type SeatTable } from "@/components/seating/seating-board";
 import { Loading, PageTitle } from "@/components/shell/page-bits";
 import { PrintButton, PrintOnly } from "@/components/ui/print-bits";
 import { createClient } from "@/lib/supabase/server";
 import { loadWedding } from "@/lib/wedding";
+import { Back } from "@/components/ui/symbols";
 
 // Guests > Seating chart (replica/recon.md F02): who sits where, by tap or drag; prints as a simple chart.
 export default function SeatingPage({ params }: PageProps<"/w/[weddingId]/guests/seating">) {
@@ -32,9 +32,9 @@ async function Seating({ params }: { params: Promise<{ weddingId: string }> }) {
   return (
     <>
       <PrintOnly targetId="seating-print" />
-      <Link href={`/w/${weddingId}/guests`} className="btn btn-quiet -ml-2 mb-2">← Guests</Link>
+      <Back href={`/w/${weddingId}/guests`} label="Guests" />
       <div className="flex items-start justify-between gap-3">
-        <PageTitle sub="Pick a household, then tap their table. People with a ? haven't replied yet.">Seating chart</PageTitle>
+        <PageTitle sub="Pick a household, then tap their table. People with a clock haven't replied yet.">Seating chart</PageTitle>
         {tables.length > 0 && <PrintButton label="Print" />}
       </div>
       <SeatingBoard weddingId={weddingId} guests={guests} tables={tables} readOnly={ctx.readOnly} />

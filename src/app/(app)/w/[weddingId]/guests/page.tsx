@@ -1,4 +1,4 @@
-import { ChevronRight, Download, Mailbox, Armchair } from "lucide-react";
+import { ChevronRight, Download, Mailbox, Armchair, Check, Clock, X, Mail } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { WhatIfSheet } from "@/components/budget/what-if-sheet";
@@ -67,16 +67,13 @@ async function Guests({ params, searchParams }: { params: Promise<{ weddingId: s
 
   return (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <PageTitle sub={`${counts.guests} people in ${counts.households} households${estimate && counts.guests !== estimate ? ` · your budget plans for ${estimate}` : ""}`}>Guests</PageTitle>
-        <a href={`${base}/guests/export`} className="btn btn-quiet btn-sm" download><Download size={16} /> CSV</a>
-      </div>
+      <PageTitle sub={`${counts.guests} people in ${counts.households} households${estimate && counts.guests !== estimate ? ` · your budget plans for ${estimate}` : ""}`} action={<><a href={`${base}/guests/export`} className="btn btn-quiet btn-sm" download><Download size={16} /> CSV</a></>}>Guests</PageTitle>
 
-      <section className="mb-5 grid grid-cols-3 gap-3 text-center">
-        <div className="card card-pad"><span className="block text-2xl font-semibold">{counts.yes}</span><span className="text-xs text-text-muted">coming</span></div>
-        <div className="card card-pad"><span className="block text-2xl font-semibold">{counts.waiting}</span><span className="text-xs text-text-muted">still thinking</span></div>
-        <div className="card card-pad"><span className="block text-2xl font-semibold">{counts.no}</span><span className="text-xs text-text-muted">can&apos;t come</span></div>
-      </section>
+      <dl className="card mb-5 grid grid-cols-3 divide-x divide-border text-center">
+        <div className="px-2 py-3"><dd className="num flex items-center justify-center gap-1.5 text-2xl font-bold"><Check size={18} strokeWidth={2.25} aria-hidden className="text-success" />{counts.yes}</dd><dt className="text-xs text-text-muted">coming</dt></div>
+        <div className="px-2 py-3"><dd className="num flex items-center justify-center gap-1.5 text-2xl font-bold"><Clock size={17} strokeWidth={2} aria-hidden className="text-text-muted" />{counts.waiting}</dd><dt className="text-xs text-text-muted">still thinking</dt></div>
+        <div className="px-2 py-3"><dd className="num flex items-center justify-center gap-1.5 text-2xl font-bold"><X size={18} strokeWidth={2.25} aria-hidden className="text-text-muted" />{counts.no}</dd><dt className="text-xs text-text-muted">can&apos;t come</dt></div>
+      </dl>
       <nav aria-label="Guest tools" className="mb-5 flex flex-wrap gap-2">
         <Link href={`${base}/guests/seating`} className="btn btn-secondary btn-sm"><Armchair size={16} /> Seating chart</Link>
         <Link href={`${base}/guests/addresses`} className="btn btn-secondary btn-sm"><Mailbox size={16} /> Collect addresses{newReplies ? <span className="chip chip-brass ml-1">{newReplies} new</span> : null}</Link>
@@ -99,7 +96,7 @@ async function Guests({ params, searchParams }: { params: Promise<{ weddingId: s
       )}
 
       <section className="card card-pad mb-6 text-sm">
-        <p className="font-medium">RSVP links {outboundOn ? "are on" : "are off"}</p>
+        <p className="flex items-center gap-2 font-semibold"><Mail size={16} strokeWidth={1.75} aria-hidden className="text-text-muted" />RSVP links {outboundOn ? "are on" : "are off"}</p>
         <p className="text-text-muted">
           {outboundOn ? "Each household has its own private link." : "Guests can't reply online yet, so nothing goes out by accident. You can still record RSVPs you hear about."}
           {w.rsvp_deadline ? ` Replies due ${shortDate(w.rsvp_deadline)}.` : ""}
@@ -137,7 +134,7 @@ async function Guests({ params, searchParams }: { params: Promise<{ weddingId: s
                       {h.group_name ? ` · ${h.group_name}` : ""}
                     </span>
                   </span>
-                  <span className={`chip ${status === "Coming" ? "chip-success" : status === "Waiting" ? "" : "chip-muted"}`}>{status}</span>
+                  <span className={`chip shrink-0 ${status === "Coming" ? "chip-success" : status === "Waiting" ? "chip-brass" : status === "Can't come" ? "chip-muted" : ""}`}>{status}</span>
                   <ChevronRight size={16} className="text-text-muted" aria-hidden />
                 </Link>
               </li>

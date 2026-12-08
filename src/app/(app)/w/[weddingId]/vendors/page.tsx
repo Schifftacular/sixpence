@@ -10,6 +10,7 @@ import { CATEGORIES } from "@/lib/plan/templates";
 import { createClient } from "@/lib/supabase/server";
 import { todayIso } from "@/lib/today";
 import { loadWedding } from "@/lib/wedding";
+import { Go, CategoryIcon, When } from "@/components/ui/symbols";
 
 export default function VendorsPage({ params, searchParams }: PageProps<"/w/[weddingId]/vendors">) {
   return (
@@ -58,10 +59,7 @@ async function Vendors({ params, searchParams }: { params: Promise<{ weddingId: 
 
   return (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <PageTitle sub={`${bookedKeys.size} of ${catList.length} booked. Saving a vendor never contacts them.`}>Vendors</PageTitle>
-        {!ctx.readOnly && <AddVendor weddingId={weddingId} categories={catList.map((c) => ({ key: c.key!, name: c.name }))} />}
-      </div>
+      <PageTitle sub={`${bookedKeys.size} of ${catList.length} booked. Saving a vendor never contacts them.`} action={!ctx.readOnly && <AddVendor weddingId={weddingId} categories={catList.map((c) => ({ key: c.key!, name: c.name }))} />}>Vendors</PageTitle>
       <nav className="mb-4 flex gap-2" aria-label="Filter">
         {(["all", "deciding", "booked"] as const).map((s) => (
           <Link key={s} href={s === "all" ? `${base}/vendors` : `${base}/vendors?show=${s}`} className={`chip chip-toggle ${show === s ? "chip-success" : ""}`} aria-current={show === s ? "page" : undefined}>
@@ -81,13 +79,13 @@ async function Vendors({ params, searchParams }: { params: Promise<{ weddingId: 
             return (
               <section key={c.id} className="card">
                 <header className="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
-                  <Link href={`${base}/c/${c.key}`} className="h-section hover:underline">{c.name}</Link>
+                  <Link href={`${base}/c/${c.key}`} className="h-section flex items-center gap-2 hover:underline"><CategoryIcon k={c.key} size={18} className="text-text-muted" />{c.name}</Link>
                   <span className="text-sm text-text-muted money">Plan {formatMoney(Number(c.target_amount))}</span>
                 </header>
                 {list.length === 0 ? (
                   <div className="flex items-center justify-between px-4 pb-3 text-sm">
                     <span className="text-text-muted">No one yet.</span>
-                    <Link href={`${base}/explore/vendors?cat=${c.key}`} className="font-medium text-primary hover:underline">Find {nameOf(c.key!).toLowerCase()} near you →</Link>
+                    <Link href={`${base}/explore/vendors?cat=${c.key}`} className="font-medium text-primary hover:underline">Find {nameOf(c.key!).toLowerCase()} near you<Go /></Link>
                   </div>
                 ) : (
                   <ul className="divide-rows border-t border-border">
@@ -99,7 +97,7 @@ async function Vendors({ params, searchParams }: { params: Promise<{ weddingId: 
                             <span className="min-w-0 flex-1">
                               <span className="block truncate font-medium">{v.name}</span>
                               <span className="block text-sm text-text-muted">
-                                {k ? <span className="money">{k.label}</span> : v.follow_up_on ? `Follow up ${shortDate(v.follow_up_on)}` : "No quote yet"}
+                                {k ? <span className="money">{k.label}</span> : v.follow_up_on ? <When label="Follow up">Follow up <span className="num">{shortDate(v.follow_up_on)}</span></When> : "No quote yet"}
                                 {k?.note ? ` · ${k.note}` : ""}
                               </span>
                             </span>
@@ -114,7 +112,7 @@ async function Vendors({ params, searchParams }: { params: Promise<{ weddingId: 
                 {(booked && list.length > 1) || quotedCount > 1 || passed > 0 ? (
                   <p className="border-t border-border px-4 py-2 text-sm text-text-muted">
                     {booked && list.length > 1 ? `${list.length - 1} others considered. ` : ""}
-                    {!booked && quotedCount > 1 ? <Link href={`${base}/c/${c.key}`} className="font-medium text-primary hover:underline">Compare {quotedCount} quotes →</Link> : null}
+                    {!booked && quotedCount > 1 ? <Link href={`${base}/c/${c.key}`} className="font-medium text-primary hover:underline">Compare {quotedCount} quotes<Go /></Link> : null}
                     {passed > 0 ? ` ${passed} passed.` : ""}
                   </p>
                 ) : null}

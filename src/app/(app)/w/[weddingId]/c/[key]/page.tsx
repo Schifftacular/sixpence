@@ -1,4 +1,4 @@
-import { BookOpen, ExternalLink } from "lucide-react";
+import { BookOpen, ExternalLink, X, Check } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -15,6 +15,7 @@ import { CATEGORIES, plural } from "@/lib/plan/templates";
 import { createClient } from "@/lib/supabase/server";
 import { todayIso } from "@/lib/today";
 import { loadWedding } from "@/lib/wedding";
+import { Back, Go, CategoryIcon, When } from "@/components/ui/symbols";
 
 // One page per category (Flowers, Food & drink, Photography...). Replaces the separate Budget and
 // Vendor category pages: the plan and local prices, your vendors side by side, payments, to-dos and saved ideas.
@@ -98,10 +99,10 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
 
   return (
     <>
-      <Link href={`${base}/budget`} className="btn btn-quiet -ml-2 mb-2">← All categories</Link>
+      <Back href={`${base}/budget`} label="All categories" />
       <header className="mb-5">
-        <h1 className="h-page">{name}</h1>
-        <p className="text-text-muted">
+        <h1 className="h-page flex items-center gap-3"><CategoryIcon k={key} size={30} className="text-primary" />{name}</h1>
+        <p className="mt-2 text-text-soft">
           {booked ? <>Booked: <Link className="font-medium text-text hover:underline" href={`${base}/vendors/${booked.id}`}>{booked.name}</Link></> : active.length ? `${active.length} ${active.length === 1 ? noun : `${plural(noun)}`} on your shortlist` : isVendorCat ? `No ${noun} yet` : "Money set aside for surprises"}
         </p>
       </header>
@@ -109,15 +110,15 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
       {/* 1. Money: your plan next to what weddings your size pay */}
       {ctx.money && cat ? (
         <section className="card card-pad mb-6" aria-label="Money">
-          <dl className="grid grid-cols-3 gap-2 text-sm">
-            <div><dt className="text-text-muted">Planned</dt><dd className="money text-lg font-semibold">{formatMoney(planned)}</dd></div>
-            <div><dt className="text-text-muted">Committed</dt><dd className={`money text-lg font-semibold ${mny.committed > planned ? "text-over-plan" : ""}`}>{formatMoney(mny.committed)}</dd></div>
-            <div><dt className="text-text-muted">Paid</dt><dd className="money text-lg font-semibold">{formatMoney(mny.paid)}</dd></div>
+          <dl className="grid grid-cols-3 gap-2">
+            <div><dt className="eyebrow">Planned</dt><dd className="money text-lg font-bold">{formatMoney(planned)}</dd></div>
+            <div><dt className="eyebrow">Committed</dt><dd className={`money text-lg font-bold ${mny.committed > planned ? "text-over-plan" : ""}`}>{formatMoney(mny.committed)}</dd></div>
+            <div><dt className="eyebrow">Paid</dt><dd className="money text-lg font-bold">{formatMoney(mny.paid)}</dd></div>
           </dl>
           <div className="bar-track mt-4" aria-hidden="true">
             {b ? <span className="bar-band" style={{ left: `${(b.low / scale) * 100}%`, width: `${((b.high - b.low) / scale) * 100}%` }} /> : null}
             <span className={`bar-fill ${mny.committed > planned ? "bar-fill-over" : ""}`} style={{ width: `calc(${(mny.committed / scale) * 100}% - 4px)`, opacity: mny.committed ? 1 : 0 }} />
-            <span className="absolute top-0 bottom-0 w-0.5 bg-text/50" style={{ left: `${(planned / scale) * 100}%` }} />
+            <span className="absolute -top-px -bottom-px w-0 border-l-2 border-dashed border-text" style={{ left: `${(planned / scale) * 100}%` }} />
           </div>
           {b ? <p className="mt-2 text-sm text-text-muted">What {plural(noun)} usually charge for {guests || 117} guests: <span className="money">{formatMoney(b.low)} to {formatMoney(b.high)}</span></p> : null}
           {note ? <p className="mt-1 text-sm text-text-muted">{note}</p> : null}
@@ -145,21 +146,21 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
               Heart a few in Explore. They line up here, side by side, with their quotes. Saving never contacts anyone.
             </EmptyState>
           ) : (
-            <div className="-mx-4 overflow-x-auto px-4 pb-2">
-              <div className="flex gap-3" style={{ minWidth: active.length > 1 ? `${active.length * 15}rem` : undefined }}>
+            <div className="pb-2 sm:-mx-4 sm:overflow-x-auto sm:px-4">
+              <div className="flex flex-col gap-3 sm:min-w-[var(--mw)] sm:flex-row" style={{ "--mw": active.length > 1 ? `${active.length * 15}rem` : "0px" } as React.CSSProperties}>
                 {(booked ? [booked] : active).map((v) => {
                   const q = best(v);
                   const cost = q ? priced(q) : null;
                   return (
-                    <article key={v.id} className="card card-pad flex w-60 shrink-0 flex-col gap-2 sm:w-auto sm:flex-1">
+                    <article key={v.id} className="card card-pad flex flex-col gap-2 sm:flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <Link href={`${base}/vendors/${v.id}`} className="font-medium hover:underline">{v.name}</Link>
                         <VendorStatusChip status={v.status} />
                       </div>
                       {cost != null ? (
                         <>
-                          <p className="money text-xl font-semibold">{formatMoney(cost)}</p>
-                          {q!.pricing_basis === "per_guest" && <p className="money text-xs text-text-muted">{formatMoney(Number(q!.per_guest_amount))} × {guests} guests</p>}
+                          <p className="money text-xl font-bold">{formatMoney(cost)}</p>
+                          {q!.pricing_basis === "per_guest" && <p className="money text-xs text-text-muted">{formatMoney(Number(q!.per_guest_amount))} <X size={10} strokeWidth={2.5} aria-hidden className="inline align-[0px]" /><span className="sr-only">times</span> {guests} guests</p>}
                           {ctx.money ? <PlanFit cost={cost} planned={planned} /> : null}
                           {q!.inclusions && <p className="text-sm text-text-muted">{q!.inclusions}</p>}
                           {q!.expires_on && !q!.accepted_at && <p className={`text-xs text-text-muted ${q!.expires_on < today ? "line-through" : ""}`}>Good until {shortDate(q!.expires_on)}</p>}
@@ -178,7 +179,7 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
           {booked && active.length > 1 ? <p className="mt-2 text-sm text-text-muted">{active.length - 1} others considered.</p> : null}
           {passed.length > 0 && (
             <details className="mt-2">
-              <summary className="cursor-pointer text-sm text-text-muted">Passed ({passed.length})</summary>
+              <summary className="disc text-sm text-text-muted">Passed <span className="num">{passed.length}</span></summary>
               <ul className="card divide-rows mt-2">
                 {passed.map((v) => (
                   <li key={v.id} className="flex items-center justify-between px-4 py-2 text-sm">
@@ -189,7 +190,7 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
               </ul>
             </details>
           )}
-          {!booked && active.length > 0 ? <p className="mt-2 text-sm"><Link className="font-medium text-primary hover:underline" href={findHref}>Find more {plural(noun)} near you →</Link></p> : null}
+          {!booked && active.length > 0 ? <p className="mt-2 text-sm"><Link className="font-medium text-primary hover:underline" href={findHref}>Find more {plural(noun)} near you<Go /></Link></p> : null}
         </section>
       ) : null}
 
@@ -202,10 +203,11 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
               <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span>
                   <span className="block text-text">{p.vendor.name} · {p.label.toLowerCase()}</span>
-                  <span className="text-text-muted">{p.paid_on ? `Paid ${shortDate(p.paid_on)}` : p.due_on ? `Due ${shortDate(p.due_on)}` : "No date yet"}</span>
+                  <span className="text-text-muted">{p.paid_on ? <When label="Paid"><span className="num">{shortDate(p.paid_on)}</span></When> : p.due_on ? <When label="Due"><span className="num">{shortDate(p.due_on)}</span></When> : "No date yet"}</span>
                 </span>
                 <span className="flex items-center gap-3">
-                  <Money value={Number(p.amount)} className={p.paid_on ? "text-success" : ""} />
+                  <Money value={Number(p.amount)} className={p.paid_on ? "text-success" : "font-bold"} />
+                  {p.paid_on ? <span className="grid size-10 place-items-center text-success" title="Paid"><Check size={18} strokeWidth={2.25} aria-hidden /><span className="sr-only">Paid</span></span> : null}
                   {!p.paid_on && !ctx.readOnly ? <MarkPaid weddingId={weddingId} today={today} payment={{ id: p.id, label: p.label, vendor: p.vendor.name, amount: Number(p.amount), due_on: p.due_on }} /> : null}
                 </span>
               </li>
@@ -217,12 +219,12 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
       {/* 4. To-dos for this category */}
       {tasks.length ? (
         <section className="mb-6">
-          <h2 className="h-section mb-2">To-do <span className="text-sm font-normal text-text-muted">· {openTasks.length} left</span></h2>
+          <h2 className="h-section mb-2 flex items-baseline gap-2">To-do <span className="text-sm font-normal text-text-muted"><span className="num">{openTasks.length}</span> left</span></h2>
           <ul className="card divide-rows">
             {tasks.slice(0, 8).map((t) => (
               <li key={t.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <TaskCheck taskId={t.id} title={t.title} done={t.status === "done"} disabled={ctx.readOnly} />
-                {t.due_date && t.status === "todo" ? <span className="shrink-0 text-sm text-text-muted">{t.due_date < today ? "Ready when you are" : shortDate(t.due_date)}</span> : null}
+                {t.due_date && t.status === "todo" ? <span className="shrink-0 text-sm text-text-muted">{t.due_date < today ? "Ready when you are" : <When label="Due"><span className="num">{shortDate(t.due_date)}</span></When>}</span> : null}
               </li>
             ))}
           </ul>

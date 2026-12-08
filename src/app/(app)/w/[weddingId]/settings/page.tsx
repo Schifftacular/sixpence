@@ -20,7 +20,7 @@ async function Settings({ params }: { params: Promise<{ weddingId: string }> }) 
   return (
     <>
       <PageTitle sub="The basics everything else is built on.">Settings</PageTitle>
-      <section className="card card-pad mb-6">
+      <section className="stitched mb-6 p-5">
         <h2 className="h-section mb-3">Your wedding</h2>
         <BasicsForm w={ctx.wedding} readOnly={ctx.readOnly} />
       </section>

@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { RsvpCard } from "@/components/guests/rsvp-card";
 import { Loading } from "@/components/shell/page-bits";
 import { createClient } from "@/lib/supabase/server";
 import { loadWedding } from "@/lib/wedding";
+import { Back } from "@/components/ui/symbols";
 
 export default function RsvpPreviewPage({ params }: PageProps<"/w/[weddingId]/guests/rsvp-preview">) {
   return (
@@ -21,7 +21,7 @@ async function Preview({ params }: { params: Promise<{ weddingId: string }> }) {
   const w = ctx.wedding;
   return (
     <>
-      <Link href={`/w/${weddingId}/guests`} className="btn btn-quiet -ml-2 mb-2">← Guests</Link>
+      <Back href={`/w/${weddingId}/guests`} label="Guests" />
       <p className="card card-pad mb-6 bg-primary-soft text-sm">This is a preview{h ? ` for ${h.name}` : ""}. RSVP links are off, so no guest can see this page yet and nothing here is sent.</p>
       <RsvpCard preview token="preview" wedding={{ name: w.name, date: w.date, location: w.location_text, deadline: w.rsvp_deadline, meals: w.meal_options ?? [] }}
         household={h?.name ?? "Your guests"}

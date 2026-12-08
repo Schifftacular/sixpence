@@ -1,4 +1,5 @@
 "use client";
+import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { applyGuestCount } from "@/actions/budget";
@@ -64,7 +65,7 @@ export function GuestSlider(props: {
             {moved.map((c) => (
               <li key={c.id} className="flex items-center justify-between px-4 py-3 text-sm">
                 <span>{c.name}</span>
-                <span className="money">{formatMoney(c.planned)} → <strong>{formatMoney(c.newPlanned)}</strong></span>
+                <span className="money">{formatMoney(c.planned)} <ArrowRight size={13} aria-hidden className="inline align-[-1px]" /><span className="sr-only">becomes</span> <strong>{formatMoney(c.newPlanned)}</strong></span>
               </li>
             ))}
           </ul>

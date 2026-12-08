@@ -13,7 +13,7 @@ export function QuickAdd({ weddingId, sides }: { weddingId: string; sides: strin
   const form = useRef<HTMLFormElement>(null);
   const preview = useMemo(() => parseHousehold(text), [text]);
   return (
-    <form ref={form} className="card card-pad mb-4 flex flex-col gap-2" action={() => run({ weddingId, text, side }, () => setText(""))}>
+    <form ref={form} className="stitched mb-4 flex flex-col gap-2 p-4" action={() => run({ weddingId, text, side }, () => setText(""))}>
       <label className="label" htmlFor="qa">Add a household</label>
       <div className="flex gap-2">
         <input id="qa" className="input flex-1" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ana & Luis Pérez, or Maya Chen +1" maxLength={300} />

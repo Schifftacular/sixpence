@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Courier_Prime } from "next/font/google";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cache, Suspense, type CSSProperties, type ReactNode } from "react";
@@ -14,8 +13,6 @@ import { brand } from "@/lib/brand";
 import { supabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz", "wdth"], variable: "--font-bricolage" });
-const courier = Courier_Prime({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-courier" });
 
 export const metadata: Metadata = {
   title: { absolute: `${brand.name}: the free wedding planner that's on your side` },
@@ -90,7 +87,7 @@ const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 export default function Home() {
   return (
-    <div className={`${bricolage.variable} ${courier.variable} ${s.root}`}>
+    <div className={s.root}>
       <main>
         <HeroSpread
           nav={

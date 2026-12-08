@@ -1,5 +1,5 @@
 "use client";
-import { Mail, MessageSquare, Phone } from "lucide-react";
+import { Mail, MessageSquare, Pencil, Phone, Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { addQuote, addVendor, bookVendor, logContact, setVendorStatus, updateVendor } from "@/actions/vendors";
@@ -44,7 +44,7 @@ export function AddVendor({ weddingId, categories, defaultKey, label = "+ Add a 
 export function SaveFromPlace({ weddingId, placeId, categoryKey, saved, vendorId, readOnly }: { weddingId: string; placeId: string; categoryKey: string; saved?: boolean; vendorId?: string; readOnly?: boolean }) {
   const { run, pending, error } = useAction(addVendor);
   const [id, setId] = useState<string | undefined>(saved ? vendorId : undefined);
-  if (id) return <a href={`/w/${weddingId}/vendors/${id}`} className="chip chip-success">Saved ✓</a>;
+  if (id) return <a href={`/w/${weddingId}/vendors/${id}`} className="chip chip-success"><Check size={13} strokeWidth={2.5} aria-hidden />Saved</a>;
   if (readOnly) return null;
   return (
     <>
@@ -206,7 +206,7 @@ export function StatusActions({ vendorId, status }: { vendorId: string; status: 
 export function EditVendor({ vendor }: { vendor: { id: string; name: string; phone: string | null; email: string | null; website: string | null; address: string | null; notes: string | null; tags: string[]; arrival_time: string | null; onsite_contact: string | null; status: string } }) {
   const { run, pending, error } = useAction(updateVendor);
   return (
-    <Sheet label="Edit details" title="Vendor details" buttonClass="btn btn-quiet btn-sm">
+    <Sheet label={<Pencil size={16} strokeWidth={1.75} aria-hidden />} ariaLabel="Edit details" hint="Edit details" title="Vendor details" buttonClass="btn-icon btn-icon-quiet btn-icon-sm">
       {(close) => (
         <form className="flex flex-col gap-4" action={(fd) => run({
           vendorId: vendor.id, name: str(fd.get("name")), phone: str(fd.get("phone")), email: str(fd.get("email")), website: str(fd.get("website")), address: str(fd.get("address")),

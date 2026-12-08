@@ -1,3 +1,4 @@
+import { CategoryIcon } from "@/components/ui/symbols";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Back } from "@/components/explore/explore-bits";
@@ -49,10 +50,12 @@ async function Cost({ params, searchParams }: { params: Promise<{ weddingId: str
           </Link>
         ))}
       </div>
-      <section className="card card-pad mb-5">
-        <p className="eyebrow">A wedding for {guests}</p>
-        <p className="money num-hero">{formatMoney(total.low)}–{formatMoney(total.high)}</p>
-        <p className="text-sm text-text-muted">Typical is around <span className="money">{formatMoney(total.typical)}</span>.{showMine && ctx.money ? <> Your total is <span className="money">{formatMoney(ctx.money.total)}</span>.</> : null}</p>
+      <section className="mb-6">
+        <p className="tag-lg -rotate-1">
+          <span className="block text-xs uppercase tracking-[0.08em]">A wedding for {guests}</span>
+          <span className="block text-2xl font-bold">{formatMoney(total.low)}–{formatMoney(total.high)}</span>
+        </p>
+        <p className="mt-3 text-sm text-text-muted">Typical is around <span className="money">{formatMoney(total.typical)}</span>.{showMine && ctx.money ? <> Your total is <span className="money">{formatMoney(ctx.money.total)}</span>.</> : null}</p>
       </section>
       <ul className="card divide-rows">
         {rows.map((r) => {
@@ -61,12 +64,12 @@ async function Cost({ params, searchParams }: { params: Promise<{ weddingId: str
           return (
             <li key={r.key} className="px-4 py-3">
               <div className="flex items-baseline justify-between gap-2 text-sm">
-                <span className="font-medium">{r.name}{r.perGuest ? <span className="font-normal text-text-muted"> · per guest</span> : null}</span>
+                <span className="flex items-center gap-2 font-semibold"><CategoryIcon k={r.key} className="text-text-muted" />{r.name}</span>
                 <span className="money text-text-muted">{formatMoney(r.b.low)}–{formatMoney(r.b.high)}</span>
               </div>
               <div className="bar-track relative mt-2" aria-hidden>
                 <div className="bar-band absolute inset-y-0" style={{ left: pct(r.b.low), width: pct(r.b.high - r.b.low) }} />
-                {plan != null && <div className="absolute -inset-y-1 w-0.5 bg-primary" style={{ left: pct(plan) }} />}
+                {plan != null && <div className="absolute -inset-y-px w-0 border-l-2 border-dashed border-text" style={{ left: pct(plan) }} />}
               </div>
               {plan != null && <p className="mt-1 text-xs text-text-muted">Your plan <span className="money">{formatMoney(plan)}</span></p>}
               {r.perGuest && <p className="mt-1 text-xs text-text-muted">About <span className="money">{formatMoney(Math.round(r.b.typical / guests))}</span> per guest</p>}

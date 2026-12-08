@@ -27,11 +27,11 @@ async function Tools({ params }: { params: Promise<{ weddingId: string }> }) {
       <ul className="grid gap-3 sm:grid-cols-2">
         {tools.map((t) => (
           <li key={t.title} className={t.hero ? "sm:col-span-2" : undefined}>
-            <Link href={t.href} className={`card card-pad card-link flex h-full items-start gap-3 ${t.hero ? "bg-text text-bg hover:bg-text/90" : ""}`}>
-              <t.icon size={t.hero ? 28 : 22} strokeWidth={1.75} className={`mt-0.5 shrink-0 ${t.hero ? "text-accent" : "text-primary"}`} aria-hidden />
+            <Link href={t.href} className={`card card-pad flex h-full items-start gap-3 transition ${t.hero ? "cloth border-transparent hover:brightness-110" : "card-link"}`}>
+              <t.icon size={t.hero ? 28 : 22} strokeWidth={1.75} className={`mt-0.5 shrink-0 ${t.hero ? "text-[#F6DC9F]" : "text-primary"}`} aria-hidden />
               <span>
-                <span className={`block font-medium ${t.hero ? "font-display text-xl" : ""}`}>{t.title}</span>
-                <span className={`text-sm ${t.hero ? "text-bg/75" : "text-text-muted"}`}>{t.what}</span>
+                <span className={`block ${t.hero ? "font-display mb-1 text-2xl" : "font-semibold"}`}>{t.title}</span>
+                <span className={`text-sm ${t.hero ? "text-on-cloth-muted" : "text-text-muted"}`}>{t.what}</span>
                 {t.title === "Palette maker" && pal ? (
                   <span className="mt-2 flex w-40 overflow-hidden rounded-sm" aria-hidden>{pal.colors.map((c) => <span key={c} className="h-3 flex-1" style={{ background: c }} />)}</span>
                 ) : null}

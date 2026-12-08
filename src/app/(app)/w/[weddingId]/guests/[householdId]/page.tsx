@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { HouseholdEditor } from "@/components/guests/guest-forms";
 import { Loading } from "@/components/shell/page-bits";
 import { createClient } from "@/lib/supabase/server";
 import { loadWedding } from "@/lib/wedding";
+import { Back } from "@/components/ui/symbols";
 
 export default function HouseholdPage({ params }: PageProps<"/w/[weddingId]/guests/[householdId]">) {
   return (
@@ -23,7 +23,7 @@ async function Household({ params }: { params: Promise<{ weddingId: string; hous
   const { data: guests } = await supabase.from("guest").select("id,first_name,last_name,is_child,is_plus_one,attending,meal,dietary").eq("household_id", householdId).order("sort");
   return (
     <>
-      <Link href={`/w/${weddingId}/guests`} className="btn btn-quiet -ml-2 mb-2">← Guests</Link>
+      <Back href={`/w/${weddingId}/guests`} label="Guests" />
       <h1 className="h-page mb-1">{h.name}</h1>
       <p className="mb-5 text-text-muted">{h.responded_at ? "They've replied. Change anything you heard since." : "No reply yet. If they tell you in person, mark it here."}</p>
       <HouseholdEditor weddingId={weddingId} readOnly={ctx.readOnly} household={h} meals={ctx.wedding.meal_options ?? []}

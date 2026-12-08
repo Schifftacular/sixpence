@@ -1,17 +1,19 @@
 "use client";
+import { Check } from "lucide-react";
 import { markPaid } from "@/actions/payments";
 import { FormError, Sheet, useAction } from "@/components/ui/sheet";
 import { formatMoney } from "@/lib/money";
 
-export function MarkPaid({ weddingId, payment, today, buttonClass }: {
+export function MarkPaid({ weddingId, payment, today, primary }: {
   weddingId: string;
   payment: { id: string; label: string; vendor: string | null; amount: number; due_on: string | null };
   today: string;
-  buttonClass?: string;
+  primary?: boolean;
 }) {
   const { run, pending, error } = useAction(markPaid);
   return (
-    <Sheet label="Mark paid" title={`${payment.vendor ?? "Payment"} · ${payment.label}`} buttonClass={buttonClass}>
+    <Sheet label={<Check size={18} strokeWidth={2.25} aria-hidden />} ariaLabel={`Mark ${payment.vendor ? `${payment.vendor} ` : ""}${payment.label} paid`} hint="Mark paid"
+      title={`${payment.vendor ?? "Payment"} · ${payment.label}`} buttonClass={`btn-icon btn-icon-done ${primary ? "btn-icon-primary" : ""}`}>
       {(close) => (
         <form
           className="flex flex-col gap-4"

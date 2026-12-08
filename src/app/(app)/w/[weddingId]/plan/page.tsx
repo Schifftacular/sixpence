@@ -1,3 +1,5 @@
+import { Meta, When } from "@/components/ui/symbols";
+import { UserRound } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AddTask } from "@/components/plan/add-task";
@@ -67,11 +69,11 @@ async function Plan({ params, searchParams }: { params: Promise<{ weddingId: str
           <div className="mt-1 ml-8 flex flex-col gap-1 text-sm text-text-muted">
             {t.why && t.status === "todo" && <p>{t.why}</p>}
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              {t.due_date && <span>{ready ? "Ready when you are" : shortDate(t.due_date)}</span>}
-              {t.assignee_member_id && <span className="chip chip-muted">{nameOf.get(t.assignee_member_id) ?? "Someone"}</span>}
+              {t.due_date && (ready ? <span>Ready when you are</span> : <When label="Due"><span className="num">{shortDate(t.due_date)}</span></When>)}
+              {t.assignee_member_id && <Meta icon={UserRound} label="Assigned to">{nameOf.get(t.assignee_member_id) ?? "Someone"}</Meta>}
               {t.vendor && <Link className="text-primary hover:underline" href={`${base}/vendors/${t.vendor.id}`}>{t.vendor.name}</Link>}
               {help.map((h) => (
-                <Link key={h.href} href={`${base}${h.href}`} className={h.kind === "place" ? "chip chip-muted hover:underline" : "text-primary hover:underline"}>{h.label}</Link>
+                <Link key={h.href} href={`${base}${h.href}`} className="text-primary hover:underline">{h.label}</Link>
               ))}
             </p>
             {t.notes && <p className="whitespace-pre-wrap">{t.notes}</p>}
@@ -85,7 +87,7 @@ async function Plan({ params, searchParams }: { params: Promise<{ weddingId: str
   return (
     <>
       <PageTitle sub={`${doneAll} of ${totalActive} done. New to-dos appear on their own as you book vendors.`}>To-do</PageTitle>
-      <div className="bar-track mb-5" aria-hidden><div className="bar-fill bar-fill-paid" style={{ width: `${pct}%` }} /></div>
+      <div className="bar-track mb-6" aria-hidden><div className="bar-fill bar-fill-paid" style={{ width: `${pct}%` }} /></div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Link href={`${base}/plan`} className={`chip chip-toggle ${filter === "all" ? "chip-success" : ""}`}>Everything</Link>
@@ -99,7 +101,7 @@ async function Plan({ params, searchParams }: { params: Promise<{ weddingId: str
         if (!list.length) return null;
         return (
           <section key={b.key} className="mb-6">
-            <h2 className="h-section">{b.title} <span className="text-sm font-normal text-text-muted">· {list.length}</span></h2>
+            <h2 className="h-section flex items-baseline gap-2">{b.title} <span className="num text-sm font-normal text-text-muted">{list.length}</span></h2>
             <p className="mb-2 text-sm text-text-muted">{b.key === "next" && ctx.wedding.date ? `Until ${shortDate(addDays(today, 120))}.` : b.sub}</p>
             <ul className="card divide-rows">{list.map(row)}</ul>
           </section>
@@ -109,13 +111,13 @@ async function Plan({ params, searchParams }: { params: Promise<{ weddingId: str
 
       {done.length > 0 && (
         <details className="mb-4">
-          <summary className="cursor-pointer text-sm font-medium text-text-muted">Done ({done.length})</summary>
+          <summary className="disc text-sm font-medium text-text-muted">Done <span className="num">{done.length}</span></summary>
           <ul className="card divide-rows mt-2">{done.map(row)}</ul>
         </details>
       )}
       {skipped.length > 0 && (
         <details className="mb-6">
-          <summary className="cursor-pointer text-sm font-medium text-text-muted">Skipped ({skipped.length})</summary>
+          <summary className="disc text-sm font-medium text-text-muted">Skipped <span className="num">{skipped.length}</span></summary>
           <ul className="card divide-rows mt-2">
             {skipped.map((t) => (
               <li key={t.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">

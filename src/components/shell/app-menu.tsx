@@ -1,5 +1,5 @@
 "use client";
-import { BookOpen, CalendarPlus, CircleDollarSign, Heart, Store, UserPlus } from "lucide-react";
+import { BookOpen, CalendarHeart, CalendarPlus, CircleDollarSign, Globe, Heart, Lightbulb, LifeBuoy, ListChecks, LogOut, MapPin, Plus, Ruler, Settings, Sparkles, Store, UserPlus, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -33,38 +33,50 @@ export function AppMenu({ nav, base, weddingName, initial, stillFlexible, budget
     tabRow.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [tab]);
 
+  const icons = place === "plan" ? PLAN_ICONS : EXPLORE_ICONS;
+
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-bg/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-5xl items-center gap-1 px-3 sm:gap-2 sm:px-6">
-        <Link href={base} aria-label={`Home: ${weddingName}`} aria-current={place === "home" ? "page" : undefined}
-          className="mr-1 flex items-center gap-2 rounded-sm p-1.5 hover:bg-primary-soft aria-[current=page]:bg-primary-soft">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/sixpence-symbol.svg" alt="" width={26} height={26} className="size-[26px]" />
-          <span className="hidden font-display text-lg text-text sm:inline">Home</span>
-        </Link>
-        {nav.places.filter((p) => p.key !== "home").map((p) => <PlaceLink key={p.key} link={p} active={place === p.key} />)}
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-          {stillFlexible ? (
-            <Link href={budgetHref} className="flex flex-col items-end rounded-sm px-2 py-1 leading-tight hover:bg-primary-soft" aria-label={stillFlexible.label}>
-              <span className="text-[0.6875rem] text-text-muted">{stillFlexible.over ? "Over plan" : "Still flexible"}</span>
-              <span className={`money text-sm font-medium ${stillFlexible.over ? "text-over-plan" : "text-text"}`}>{stillFlexible.amount}</span>
-            </Link>
-          ) : null}
-          {canAdd ? <AddSheet base={base} /> : null}
-          <AccountMenu links={nav.account} initial={initial} partnerDot={partnerDot} signedIn={signedIn} />
+    <header className="sticky top-0 z-20">
+      {/* The cloth band: Home (the charm), Plan, Explore, the money tag, + and you. */}
+      <div className="cloth relative shadow-[0_2px_6px_rgb(30_36_48/0.22)]">
+        <div className="mx-auto flex h-14 max-w-5xl items-center gap-1 px-3 sm:gap-2 sm:px-6">
+          <Link href={base} aria-label={`Home: ${weddingName}`} aria-current={place === "home" ? "page" : undefined}
+            className="mr-1 flex items-center gap-2 rounded-pill p-1.5 pr-2 transition hover:bg-white/10 aria-[current=page]:bg-white/15 sm:pr-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/sixpence-symbol-reversed.svg" alt="" width={28} height={28} className="size-7" />
+            <span className="hidden text-[0.95rem] font-semibold sm:inline">Home</span>
+          </Link>
+          {nav.places.filter((p) => p.key !== "home").map((p) => <PlaceLink key={p.key} link={p} active={place === p.key} />)}
+          <div className="ml-auto flex items-center gap-2">
+            {stillFlexible ? (
+              <Link href={budgetHref} aria-label={stillFlexible.label} title={stillFlexible.label}
+                className={`tag-lg ${stillFlexible.over ? "" : "tag-flexible"} !py-1 !pl-6 !pr-2.5 text-right leading-tight transition hover:-rotate-2`}>
+                <span className="block text-[0.625rem] uppercase tracking-[0.06em]">{stillFlexible.over ? "Over plan" : "Flexible"}</span>
+                <span className="block text-sm font-bold">{stillFlexible.amount}</span>
+              </Link>
+            ) : null}
+            {canAdd ? <AddSheet base={base} /> : null}
+            <AccountMenu links={nav.account} initial={initial} partnerDot={partnerDot} signedIn={signedIn} />
+          </div>
         </div>
+        {/* a running stitch along the band's lower edge */}
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[3px] border-b-2 border-dashed border-[rgb(244_237_223/0.4)]" />
       </div>
       {tabs.length ? (
-        <nav aria-label={place === "plan" ? "Plan" : "Explore"} className="mx-auto max-w-5xl">
-          <ul ref={tabRow} className="-mb-px flex gap-1 overflow-x-auto px-3 sm:px-6 [scrollbar-width:none]">
-            {tabs.map((t) => (
-              <li key={t.key} className="shrink-0">
-                <Link href={t.href} aria-current={tab === t.key ? "page" : undefined}
-                  className="block border-b-2 border-transparent px-2.5 py-2.5 text-sm text-text-muted transition hover:text-text aria-[current=page]:border-primary aria-[current=page]:font-medium aria-[current=page]:text-text">
-                  {t.label}
-                </Link>
-              </li>
-            ))}
+        <nav aria-label={place === "plan" ? "Plan" : "Explore"} className="relative border-b border-border bg-bg-deep/95 backdrop-blur after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-10 after:bg-gradient-to-l after:from-[var(--bg-deep)] after:to-transparent sm:after:hidden">
+          <ul ref={tabRow} className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-2 pr-8 sm:px-5 [scrollbar-width:none]">
+            {tabs.map((t) => {
+              const Icon = icons[t.key];
+              return (
+                <li key={t.key} className="shrink-0">
+                  <Link href={t.href} aria-current={tab === t.key ? "page" : undefined}
+                    className="group flex items-center gap-1.5 border-b-[3px] border-transparent px-2.5 pb-2 pt-2.5 text-sm font-medium text-text-muted transition hover:text-text aria-[current=page]:border-primary aria-[current=page]:font-semibold aria-[current=page]:text-text">
+                    {Icon ? <Icon size={16} strokeWidth={1.75} aria-hidden className="group-aria-[current=page]:text-primary" /> : null}
+                    {t.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       ) : null}
@@ -72,10 +84,14 @@ export function AppMenu({ nav, base, weddingName, initial, stillFlexible, budget
   );
 }
 
+const PLAN_ICONS: Record<string, LucideIcon> = { todo: ListChecks, budget: CircleDollarSign, guests: Users, vendors: Store, day: CalendarHeart, book: BookOpen, website: Globe };
+const EXPLORE_ICONS: Record<string, LucideIcon> = { "for-you": Sparkles, ideas: Lightbulb, vendors: MapPin, tools: Ruler, saved: Heart };
+const ACCOUNT_ICONS: Record<string, LucideIcon> = { people: Users, settings: Settings, help: LifeBuoy };
+
 function PlaceLink({ link, active }: { link: NavLink; active: boolean }) {
   return (
     <Link href={link.href} aria-current={active ? "page" : undefined}
-      className="rounded-pill px-3 py-1.5 text-[0.95rem] font-medium text-text-muted transition hover:bg-primary-soft hover:text-text aria-[current=page]:bg-text aria-[current=page]:text-bg">
+      className="rounded-pill px-3 py-1.5 text-[0.95rem] font-semibold text-on-cloth-muted transition hover:bg-white/10 hover:text-on-cloth aria-[current=page]:bg-on-cloth aria-[current=page]:text-[#1E2430]">
       {link.label}
     </Link>
   );
@@ -95,12 +111,8 @@ function AddSheet({ base }: { base: string }) {
     <Sheet
       title="Add"
       ariaLabel="Add something"
-      buttonClass="inline-flex size-9 items-center justify-center rounded-full bg-primary text-on-primary shadow-float transition hover:opacity-90"
-      label={
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-      }
+      buttonClass="inline-grid size-9 place-items-center rounded-full bg-on-cloth text-[#24379A] shadow-[0_2px_5px_rgb(0_0_0/0.3)] transition hover:bg-white active:translate-y-px"
+      label={<Plus size={18} strokeWidth={2.5} aria-hidden />}
     >
       {(close) => (
         <ul className="grid gap-2 sm:grid-cols-2">
@@ -133,21 +145,23 @@ function AccountMenu({ links, initial, partnerDot, signedIn }: { links: NavLink[
   return (
     <div ref={ref} className="relative">
       <button type="button" aria-label="Your account" aria-expanded={open} onClick={() => setOpen((o) => !o)}
-        className="relative flex size-9 items-center justify-center rounded-full border border-border bg-surface text-sm font-semibold text-text hover:bg-primary-soft">
+        className="relative flex size-9 items-center justify-center rounded-full border-[1.5px] border-on-cloth text-sm font-bold text-on-cloth transition hover:bg-white/15">
         {initial}
-        {partnerDot ? <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-bg bg-accent" aria-label="New from your partner" /> : null}
+        {partnerDot ? <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-cloth bg-accent" aria-label="New from your partner" /> : null}
       </button>
       {open ? (
-        <div className="absolute right-0 top-11 w-56 rounded-[var(--radius-md)] border border-border bg-surface p-1.5 shadow-float" role="menu">
+        <div className="absolute right-0 top-11 w-60 rounded-md border border-border bg-surface p-1.5 text-text shadow-float" role="menu">
           {links.map((l) => (
-            <Link key={l.key} href={l.href} role="menuitem" onClick={() => setOpen(false)} className="flex items-center justify-between rounded-sm px-3 py-2 text-sm text-text hover:bg-primary-soft">
-              {l.label}
+            <Link key={l.key} href={l.href} role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-sm px-3 py-2 text-sm text-text hover:bg-primary-soft">
+              <MenuIcon k={l.key} />
+              <span className="flex-1">{l.label}</span>
               {l.key === "people" && partnerDot ? <span className="size-2 rounded-full bg-accent" aria-hidden /> : null}
             </Link>
           ))}
           {signedIn ? (
-            <button type="button" role="menuitem" className="w-full rounded-sm px-3 py-2 text-left text-sm text-text-muted hover:bg-primary-soft"
+            <button type="button" role="menuitem" className="flex w-full items-center gap-2.5 rounded-sm px-3 py-2 text-left text-sm text-text-muted hover:bg-primary-soft"
               onClick={async () => { await createClient().auth.signOut(); resetAnalytics(); router.replace("/"); router.refresh(); }}>
+              <LogOut size={16} strokeWidth={1.75} aria-hidden />
               Sign out
             </button>
           ) : null}
@@ -155,4 +169,9 @@ function AccountMenu({ links, initial, partnerDot, signedIn }: { links: NavLink[
       ) : null}
     </div>
   );
+}
+
+function MenuIcon({ k }: { k: string }) {
+  const Icon = ACCOUNT_ICONS[k];
+  return Icon ? <Icon size={16} strokeWidth={1.75} aria-hidden className="text-text-muted" /> : null;
 }

@@ -1,3 +1,4 @@
+import { CategoryIcon, Go } from "@/components/ui/symbols";
 import { CalendarSearch, Palette, Shirt, Sofa } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -61,13 +62,13 @@ async function Explore({ params }: { params: Promise<{ weddingId: string }> }) {
     <>
       <header className="mb-5">
         <h1 className="h-page">Explore</h1>
-        <p className="mt-1 text-text-muted">Dream, play, shop. Nothing here changes your plan until you say so.</p>
+        <p className="mt-2 text-text-soft">Dream, play, shop. Nothing here changes your plan until you say so.</p>
       </header>
 
       {/* Your style travels */}
-      <section className="card card-pad mb-6 flex flex-wrap items-center gap-3">
+      <section className="stitched mb-8 flex flex-wrap items-center gap-3 px-4 py-3.5">
         {pal ? (
-          <span className="flex h-10 w-24 shrink-0 overflow-hidden rounded-sm" aria-hidden>{pal.colors.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</span>
+          <span className="flex h-11 w-24 shrink-0 border-4 border-white shadow-paper" aria-hidden>{pal.colors.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</span>
         ) : null}
         <span className="min-w-0 flex-1">
           <span className="eyebrow block">Your style</span>
@@ -83,7 +84,7 @@ async function Explore({ params }: { params: Promise<{ weddingId: string }> }) {
       <section className="mb-8">
         <div className="mb-2 flex items-baseline justify-between gap-2">
           <h2 className="h-section">Ideas for you</h2>
-          <Link href={`${base}/explore/ideas?q=${encodeURIComponent(query)}&label=${encodeURIComponent(pal?.name ?? style?.name ?? "your style")}`} className="text-sm text-primary hover:underline">More ideas</Link>
+          <Link href={`${base}/explore/ideas?q=${encodeURIComponent(query)}&label=${encodeURIComponent(pal?.name ?? style?.name ?? "your style")}`} className="shrink-0 text-sm font-medium text-primary hover:underline">More ideas<Go /></Link>
         </div>
         <Suspense fallback={<p className="text-sm text-text-muted">Finding photos…</p>}>
           <Feed query={query} weddingId={weddingId} readOnly={ctx.readOnly} ideasHref={`${base}/explore/ideas`} />
@@ -94,15 +95,15 @@ async function Explore({ params }: { params: Promise<{ weddingId: string }> }) {
       <section className="mb-8">
         <div className="mb-2 flex items-baseline justify-between gap-2">
           <h2 className="h-section">Play</h2>
-          <Link href={`${base}/explore/tools`} className="text-sm text-primary hover:underline">All tools</Link>
+          <Link href={`${base}/explore/tools`} className="shrink-0 text-sm font-medium text-primary hover:underline">All tools<Go /></Link>
         </div>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {tools.map((t, i) => (
             <li key={t.title}>
-              <Link href={t.href} className={`card card-pad card-link flex h-full flex-col gap-1 ${i === 0 ? "bg-text text-bg hover:bg-text/90" : ""}`}>
-                <t.icon size={22} strokeWidth={1.75} className={i === 0 ? "text-accent" : "text-primary"} aria-hidden />
-                <span className="font-medium">{t.title}</span>
-                <span className={`text-xs ${i === 0 ? "text-bg/75" : "text-text-muted"}`}>{t.what}</span>
+              <Link href={t.href} className={`card card-pad flex h-full flex-col gap-1 transition ${i === 0 ? "cloth border-transparent hover:brightness-110" : "card-link"}`}>
+                <t.icon size={22} strokeWidth={1.75} className={i === 0 ? "text-[#F6DC9F]" : "text-primary"} aria-hidden />
+                <span className="font-semibold">{t.title}</span>
+                <span className={`text-xs ${i === 0 ? "text-on-cloth-muted" : "text-text-muted"}`}>{t.what}</span>
               </Link>
             </li>
           ))}
@@ -113,7 +114,7 @@ async function Explore({ params }: { params: Promise<{ weddingId: string }> }) {
       <section className="mb-6">
         <div className="mb-1 flex items-baseline justify-between gap-2">
           <h2 className="h-section">Still to find</h2>
-          <Link href={`${base}/explore/vendors`} className="text-sm text-primary hover:underline">All vendors & venues</Link>
+          <Link href={`${base}/explore/vendors`} className="shrink-0 text-sm font-medium text-primary hover:underline">All vendors & venues<Go /></Link>
         </div>
         <p className="mb-3 text-sm text-text-muted">What you haven&apos;t booked yet{prio.length ? ", what matters most to you first" : ""}. Closest first. Heart one to add it to your shortlist.</p>
         {w.lat == null || w.lng == null ? <NoLocation weddingId={weddingId} /> : (
@@ -161,8 +162,8 @@ async function Picks({ picks, lat, lng, weddingId, readOnly }: { picks: string[]
         return (
           <section key={k}>
             <div className="mb-2 flex items-baseline justify-between">
-              <h3 className="font-medium">{c.name}</h3>
-              <Link href={k === "venue" ? `${base}/explore/venues` : `${base}/explore/vendors?cat=${k}`} className="text-sm text-primary hover:underline">See all</Link>
+              <h3 className="flex items-center gap-2 font-semibold"><CategoryIcon k={k} className="text-text-muted" />{c.name}</h3>
+              <Link href={k === "venue" ? `${base}/explore/venues` : `${base}/explore/vendors?cat=${k}`} className="shrink-0 text-sm font-medium text-primary hover:underline">See all<Go /></Link>
             </div>
             {list.length ? <PlaceList places={list} weddingId={weddingId} saved={saved} readOnly={readOnly} /> : <p className="text-sm text-text-muted">No public listings nearby yet.</p>}
           </section>

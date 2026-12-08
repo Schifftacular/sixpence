@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { GuestSlider } from "@/components/budget/guest-slider";
 import { Loading } from "@/components/shell/page-bits";
 import { createClient } from "@/lib/supabase/server";
 import { loadWedding } from "@/lib/wedding";
+import { Back } from "@/components/ui/symbols";
 
 export default function WhatIfPage({ params, searchParams }: PageProps<"/w/[weddingId]/budget/what-if">) {
   return (
@@ -30,7 +30,7 @@ async function WhatIf({ params, searchParams }: { params: Promise<{ weddingId: s
   const start = Number(sp.guests) > 0 ? Math.round(Number(sp.guests)) : current;
   return (
     <>
-      <Link href={`/w/${weddingId}/budget`} className="btn btn-quiet -ml-2 mb-2">← Budget</Link>
+      <Back href={`/w/${weddingId}/budget`} label="Budget" />
       <h1 className="h-page mb-1">What if the guest list changed?</h1>
       <p className="text-text-muted mb-6">Slide to see what moves. Nothing changes until you tap Apply.</p>
       <GuestSlider

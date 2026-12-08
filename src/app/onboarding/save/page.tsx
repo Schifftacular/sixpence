@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { savePlan } from "@/actions/plan";
 import { clearStartAnswers, readStartAnswers } from "@/lib/start-storage";
+import { BookBand } from "@/components/shell/book-band";
 
 // Lands here after Google sign-in. Sends the stored answers to the server, which rebuilds and saves the plan.
 export default function SavePlanPage() {
@@ -28,6 +29,8 @@ export default function SavePlanPage() {
   }, [router]);
 
   return (
+    <>
+    <BookBand />
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 py-16 sm:px-6">
       {error ? (
         <>
@@ -38,5 +41,6 @@ export default function SavePlanPage() {
         <p className="text-text-muted" aria-busy="true">Saving your plan…</p>
       )}
     </main>
+    </>
   );
 }

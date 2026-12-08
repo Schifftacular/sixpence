@@ -13,10 +13,9 @@ import { todayIso } from "@/lib/today";
 type DateAnswer = PlanAnswers["date"];
 type Season = "spring" | "summer" | "fall" | "winter";
 
-const btn = "rounded-pill px-5 py-3 font-medium transition disabled:opacity-50";
-const primary = `${btn} bg-primary text-on-primary shadow-float hover:opacity-90`;
-const quiet = `${btn} border border-border bg-surface text-text hover:bg-primary-soft`;
-const input = "w-full rounded-sm border border-border bg-surface px-4 py-3 text-lg text-text";
+const primary = "btn btn-primary";
+const quiet = "btn btn-secondary";
+const input = "input text-lg";
 
 function Choice({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -24,7 +23,7 @@ function Choice({ selected, onClick, children }: { selected: boolean; onClick: (
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className="w-full rounded-md border border-border bg-surface px-4 py-3 text-left text-text transition hover:bg-primary-soft aria-pressed:border-primary aria-pressed:bg-primary-soft"
+      className="stitched w-full px-4 py-3 text-left font-medium text-text transition-colors hover:bg-primary-soft aria-pressed:border-solid aria-pressed:bg-primary-soft"
     >
       {children}
     </button>
@@ -108,9 +107,12 @@ function Flow({ supabaseReady, today }: { supabaseReady: boolean; today: string 
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-sm text-text-muted">
-        {step < 3 ? `Question ${step + 1} of 3` : "Your starting plan"}
-      </p>
+      {step < 3 ? (
+        <p className="flex items-center gap-1.5">
+          <span className="sr-only">Question {step + 1} of 3</span>
+          {[0, 1, 2].map((i) => <span key={i} aria-hidden className={`h-1.5 rounded-full transition-all ${i === step ? "w-8 bg-primary" : i < step ? "w-3 bg-primary" : "w-3 bg-border"}`} />)}
+        </p>
+      ) : null}
 
       {step === 0 ? (
         <section className="flex flex-col gap-4">

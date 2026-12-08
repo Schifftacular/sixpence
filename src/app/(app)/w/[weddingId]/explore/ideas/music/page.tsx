@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SaveToBoard } from "@/components/boards/board-forms";
@@ -28,7 +29,7 @@ async function Music({ params, searchParams }: { params: Promise<{ weddingId: st
       <form action={base} className="mb-4 flex gap-2" role="search">
         <label htmlFor="song-q" className="sr-only">Find a song</label>
         <input id="song-q" name="q" defaultValue={q} className="input flex-1" placeholder="Find a song or artist" maxLength={80} />
-        <button className="btn btn-secondary">Search</button>
+        <button className="btn-icon btn-icon-primary size-11" aria-label="Search" title="Search"><Search size={18} strokeWidth={2} aria-hidden /></button>
       </form>
       {!q && (
         <section className="mb-6">

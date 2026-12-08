@@ -1,4 +1,6 @@
+import { Check } from "lucide-react";
 import Link from "next/link";
+import { Back as BackLink, CategoryIcon } from "@/components/ui/symbols";
 import { CATEGORIES } from "@/lib/plan/templates";
 import { EmptyState } from "@/components/ui/status";
 
@@ -11,7 +13,7 @@ export function NoLocation({ weddingId }: { weddingId: string }) {
 }
 
 export function Back({ href, label = "Explore" }: { href: string; label?: string }) {
-  return <Link href={href} className="btn btn-quiet -ml-2 mb-2">← {label}</Link>;
+  return <BackLink href={href} label={label} />;
 }
 
 export function SourceNote() {
@@ -30,8 +32,10 @@ export function DirectoryNav({ weddingId, current, booked, view }: { weddingId: 
   return (
     <nav aria-label="Category" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
       {cats.map((c) => (
-        <Link key={c.key} href={hrefOf(c.key)} className={`chip chip-toggle shrink-0 ${c.key === current ? "chip-success" : ""}`} aria-current={c.key === current ? "page" : undefined}>
-          {c.key === "venue" ? "Venues" : c.name}{booked.has(c.key) ? " ✓" : ""}
+        <Link key={c.key} href={hrefOf(c.key)} className="chip chip-toggle shrink-0" aria-current={c.key === current ? "page" : undefined}>
+          <CategoryIcon k={c.key} size={15} />
+          {c.key === "venue" ? "Venues" : c.name}
+          {booked.has(c.key) ? <><Check size={14} strokeWidth={2.5} aria-hidden className="text-success" /><span className="sr-only">(booked)</span></> : null}
         </Link>
       ))}
     </nav>

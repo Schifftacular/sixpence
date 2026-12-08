@@ -3,17 +3,21 @@ import { Suspense } from "react";
 import { RsvpCard } from "@/components/guests/rsvp-card";
 import { brand } from "@/lib/brand";
 import { createClient } from "@/lib/supabase/server";
+import { ClothEdge } from "@/components/shell/book-band";
 
 export const metadata: Metadata = { title: "RSVP", robots: { index: false, follow: false } };
 
 export default function RsvpPage({ params }: PageProps<"/rsvp/[token]">) {
   return (
-    <main className="min-h-dvh bg-bg px-4 py-10 text-text">
+    <>
+    <ClothEdge />
+    <main className="min-h-dvh px-4 py-10 text-text">
       <Suspense fallback={<p className="text-center text-text-muted">Loading…</p>}>
         <Rsvp params={params} />
       </Suspense>
       <p className="mt-10 text-center text-xs text-text-muted">Sent with {brand.name}</p>
     </main>
+    </>
   );
 }
 

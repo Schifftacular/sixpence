@@ -1,98 +1,264 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
 
-/* Map Sixpence brand tokens (src/styles/tokens.css, copied from branding/tokens.css) into Tailwind. */
+/* Map Sixpence tokens (src/styles/tokens.css) into Tailwind. */
 @theme inline {
   --color-bg: var(--bg);
+  --color-bg-deep: var(--bg-deep);
   --color-surface: var(--surface);
   --color-border: var(--border);
   --color-text: var(--text);
+  --color-text-soft: var(--text-soft);
   --color-text-muted: var(--text-muted);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-on-primary: var(--on-primary);
   --color-primary-soft: var(--primary-soft);
+  --color-cloth: var(--cloth);
+  --color-cloth-deep: var(--cloth-deep);
+  --color-on-cloth: var(--on-cloth);
+  --color-on-cloth-muted: var(--on-cloth-muted);
+  --color-tag: var(--tag);
+  --color-on-tag: var(--on-tag);
   --color-accent: var(--accent);
   --color-accent-text: var(--accent-text);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-over-plan: var(--over-plan);
   --color-danger: var(--danger);
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --radius-sm: 10px;
-  --radius-md: 16px;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-bricolage), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-courier), ui-monospace, monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
   --radius-pill: 999px;
-  --shadow-float: 0 8px 24px rgba(30, 36, 48, 0.1);
+  --shadow-float: var(--shadow-float);
+  --shadow-paper: var(--shadow-paper);
 }
 
+/* The page: woven linen. */
+html { background: var(--bg); scrollbar-color: color-mix(in srgb, var(--text) 35%, transparent) transparent; }
 body {
-  background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
+  font-optical-sizing: auto;
   line-height: 1.5;
+  background-color: var(--bg);
+  background-image:
+    repeating-linear-gradient(0deg, var(--weave-a) 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(90deg, var(--weave-b) 0 1px, transparent 1px 2px);
+  caret-color: var(--primary);
+  accent-color: var(--primary);
 }
+::selection { background: var(--color-blue); color: #fff; }
+a { text-underline-offset: 4px; }
 
 :focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
-/* ---------- Sixpence UI kit (brand guide sections 6-8) ---------- */
+/* Bookcloth: the band that binds every screen, and anything else cut from the cover. */
+.cloth {
+  color: var(--on-cloth);
+  background-color: var(--cloth);
+  background-image:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.09) 0 1px, transparent 1px 3px);
+}
+.cloth :focus-visible { outline-color: #F6DC9F; }
+
+/* On a wide screen the page is a leaf of the book, lying on the cover. */
+@media (min-width: 1024px) {
+  .book-ground {
+    background-color: var(--cloth);
+    background-image:
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.09) 0 1px, transparent 1px 3px);
+  }
+  .book-page {
+    position: relative; flex: none; width: calc(100% - 64px); max-width: 944px; min-height: calc(100dvh - 180px); margin: 28px auto 44px;
+    padding-top: 44px; padding-bottom: 72px; border-radius: 6px; box-shadow: var(--shadow-book);
+    background-color: var(--bg);
+    background-image:
+      repeating-linear-gradient(0deg, var(--weave-a) 0 1px, transparent 1px 2px),
+      repeating-linear-gradient(90deg, var(--weave-b) 0 1px, transparent 1px 2px);
+  }
+  .book-page::before { content: ""; position: absolute; inset: 12px; border: 2px dashed var(--stitch); border-radius: 4px; pointer-events: none; }
+}
+
+/* Display voice: heavy, condensed. One rule so every heading matches the landing. */
+.font-display, .h-page {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variation-settings: "wdth" 78;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* ---------- Sixpence UI kit: the sample book at work ---------- */
 @layer components {
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
     min-height: 44px; padding: 0 1.25rem; border-radius: var(--radius-pill);
-    font-weight: 500; font-size: 0.9375rem; line-height: 1; white-space: nowrap;
-    transition: background-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+    font-weight: 600; font-size: 0.9375rem; line-height: 1; white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
     cursor: pointer;
   }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
   .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: default; }
-  .btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-float); }
-  .btn-primary:hover:not(:disabled) { opacity: 0.92; }
-  .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-  .btn-secondary:hover:not(:disabled) { background: var(--primary-soft); }
-  .btn-quiet { color: var(--primary); padding: 0 0.5rem; min-height: 36px; }
-  .btn-quiet:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
-  .btn-danger { background: var(--surface); color: var(--danger); border: 1px solid var(--border); }
+  .btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-primary); }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-primary:disabled, .btn-icon-primary:disabled { box-shadow: none; }
+  .btn-secondary { background: transparent; color: var(--text); border: 1.5px solid var(--text); }
+  .btn-secondary:hover:not(:disabled) { background: var(--text); color: var(--bg); }
+  .btn-quiet, .btn-quiet.btn-sm { color: var(--primary); padding: 0; min-height: 36px; }
+  .btn-quiet:hover:not(:disabled) { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+  .btn-danger { background: transparent; color: var(--danger); border: 1.5px solid var(--danger); }
+  .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
   .btn-sm { min-height: 36px; padding: 0 0.875rem; font-size: 0.875rem; }
   .btn-block { width: 100%; }
+  /* A round button that is only a symbol. Always give it an aria-label and a title. */
+  .btn-icon {
+    display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 999px;
+    color: var(--text); border: 1.5px solid var(--text); background: transparent; cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  }
+  .btn-icon:hover:not(:disabled) { background: var(--text); color: var(--bg); }
+  .btn-icon:disabled { opacity: 0.55; cursor: default; }
+  .btn-icon-quiet { border-color: transparent; color: var(--text-muted); }
+  .btn-icon-quiet:hover:not(:disabled) { background: var(--primary-soft); color: var(--text); }
+  .btn-icon-danger:hover:not(:disabled) { background: var(--danger); border-color: var(--danger); color: #fff; }
+  /* an action still to do rests as an empty ring; the check appears on hover, focus or press */
+  .btn-icon-done svg { opacity: 0; transition: opacity 120ms ease-out; }
+  .btn-icon-done:hover svg, .btn-icon-done:focus-visible svg, .btn-icon-done:active svg, .btn-icon-done[aria-busy="true"] svg { opacity: 1; }
+  .btn-icon-done.btn-icon-primary svg { opacity: 1; }
+  .btn-icon-done:hover:not(:disabled) { background: var(--success); border-color: var(--success); color: #fff; }
+  .btn-icon-primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-primary); }
+  .btn-icon-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); color: var(--on-primary); }
+  .btn-icon-sm { width: 32px; height: 32px; }
 
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+  /* Paper: a sheet lying on the page. */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-paper); }
   .card-pad { padding: 1rem 1.125rem; }
   .card-link { display: block; transition: background-color var(--dur-fast) var(--ease); }
   .card-link:hover { background: color-mix(in srgb, var(--primary-soft) 45%, var(--surface)); }
   .divide-rows > * + * { border-top: 1px solid var(--border); }
+  /* Stitched: anything the couple fills in or adds to. */
+  .stitched { border: 2px dashed var(--stitch); border-radius: 10px; background: var(--surface); box-shadow: none; }
+  /* Pinned: a slip held to the page with a brass pin. */
+  .pinned { position: relative; }
+  .pinned::before {
+    content: ""; position: absolute; z-index: 1; left: 18px; top: -7px; width: 14px; height: 14px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #F6DC9F, var(--color-brass) 55%, #7D5612);
+    box-shadow: 0 3px 4px rgb(0 0 0 / 0.3);
+  }
 
   .input {
-    width: 100%; min-height: 44px; padding: 0.5rem 0.875rem; border-radius: var(--radius-sm);
-    border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1rem;
+    width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border-radius: 3px 3px 0 0;
+    border: 1px solid var(--border); border-bottom: 1.5px solid var(--text);
+    background: color-mix(in srgb, var(--bg) 45%, var(--surface)); color: var(--text); font-size: 1rem;
+    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
   }
-  .input:focus { outline: none; box-shadow: var(--focus-ring); border-color: var(--primary); }
-  .label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--text); margin-bottom: 0.375rem; }
+  .input::placeholder { color: color-mix(in srgb, var(--text-muted) 88%, var(--surface)); }
+  .input:focus, .input:focus-visible { outline: none; border-bottom-color: var(--primary); box-shadow: 0 2px 0 var(--primary); }
+  select.input {
+    appearance: none; cursor: pointer; padding-right: 2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%236b7079%27 stroke-width=%272.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.7rem center; background-size: 12px;
+  }
+  /* A box you tick with a pen. */
+  .check, input[type="checkbox"] {
+    appearance: none; flex: none; display: inline-grid; place-content: center; width: 22px; height: 22px; margin-top: 1px;
+    border: 1.5px solid var(--text); border-radius: 4px; background: var(--surface); cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  }
+  .check::after, input[type="checkbox"]::after {
+    content: ""; width: 11px; height: 6px; margin-top: -2px; border-left: 2.5px solid var(--on-primary); border-bottom: 2.5px solid var(--on-primary);
+    rotate: -45deg; scale: 0; transition: scale var(--dur-fast) var(--ease);
+  }
+  .check:checked, input[type="checkbox"]:checked { background: var(--primary); border-color: var(--primary); }
+  .check:checked::after, input[type="checkbox"]:checked::after { scale: 1; }
+  .check:hover:not(:disabled) { border-color: var(--primary); }
+  .check:disabled { opacity: 0.5; cursor: default; }
+
+  /* Typewriter labels: they name a field or the sheet they sit on. */
+  .label, .eyebrow {
+    display: block; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 400; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+  .label { margin-bottom: 0.375rem; font-size: 0.8125rem; letter-spacing: 0; text-transform: none; color: var(--text-soft); }
   .hint { font-size: 0.8125rem; color: var(--text-muted); }
 
+  /* Tags: manila, punched, typed. They label; they are never buttons. */
   .chip {
-    display: inline-flex; align-items: center; gap: 0.375rem; min-height: 28px; padding: 0 0.75rem;
-    border-radius: var(--radius-pill); font-size: 0.8125rem; font-weight: 500;
-    background: var(--primary-soft); color: var(--text); white-space: nowrap;
+    position: relative; display: inline-flex; align-items: center; gap: 0.375rem; min-height: 26px; padding: 1px 0.625rem 0 1.25rem;
+    border-radius: 2px 7px 7px 2px; font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400; line-height: 1.2;
+    background: var(--tag); color: var(--on-tag); white-space: nowrap; box-shadow: 0 1px 2px rgb(30 36 48 / 0.18);
+    font-variant-numeric: tabular-nums;
   }
-  .chip-muted { background: color-mix(in srgb, var(--border) 60%, var(--surface)); color: var(--text-muted); }
+  .chip::before {
+    content: ""; position: absolute; left: 6px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%;
+    background: var(--bg); box-shadow: inset 0 0 0 1.25px var(--tag-edge);
+  }
+  /* A person's name you can pick up: a plain pill, never a punched tag (tags are for money and status). */
+  .name-pill { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0.625rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 0.875rem; line-height: 1.5; }
+  .name-pill-on { background: var(--text); border-color: var(--text); color: var(--bg); }
+  /* Disclosure: a drawn chevron in place of the browser's triangle. */
+  summary.disc { display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer; list-style: none; }
+  summary.disc::-webkit-details-marker { display: none; }
+  summary.disc::before {
+    content: ""; width: 14px; height: 14px; flex: none; background: currentColor; transition: rotate 140ms ease-out;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  details[open] > summary.disc::before { rotate: 90deg; }
+  .chip-muted { background: var(--bg-deep); color: var(--text-soft); }
   .chip-success { background: var(--success-soft); color: var(--success); }
-  .chip-brass { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); color: var(--accent-text); }
-  .chip-toggle { border: 1px solid var(--border); background: var(--surface); min-height: 36px; cursor: pointer; }
-  .chip-toggle[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); }
+  .chip-brass { background: var(--tag-flexible); color: var(--on-tag); }
+  /* Toggles act, so they are pills like every other button. */
+  .chip-toggle {
+    min-height: 36px; padding: 0 0.875rem; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface);
+    color: var(--text); font-family: var(--font-sans); font-weight: 500; box-shadow: none; cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  }
+  .chip-toggle::before { display: none; }
+  .chip-toggle:hover { border-color: var(--text); }
+  .chip-toggle.chip-success svg, .chip-toggle[aria-current="page"] svg, .chip-toggle[aria-pressed="true"] svg { color: inherit; }
+  .chip-toggle[aria-pressed="true"], .chip-toggle[aria-current="page"], .chip-toggle[aria-current="true"], .chip-toggle.chip-success, .chip-toggle.chip-on { background: var(--text); border-color: var(--text); color: var(--bg); }
+  /* The big tag: a headline figure with its label typed above. */
+  .tag-lg {
+    position: relative; display: inline-block; padding: 0.625rem 1rem 0.625rem 1.75rem; border-radius: 3px 9px 9px 3px;
+    background: var(--tag); color: var(--on-tag); font-family: var(--font-mono); box-shadow: 0 4px 10px rgb(30 36 48 / 0.18);
+    font-variant-numeric: tabular-nums; line-height: 1.25;
+  }
+  .tag-lg::before {
+    content: ""; position: absolute; left: 9px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
+    background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--tag-edge);
+  }
+  .tag-flexible { background: var(--tag-flexible); }
 
-  .money { font-variant-numeric: tabular-nums; }
-  .eyebrow { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
-  .h-page { font-family: var(--font-display); font-weight: 600; font-size: 2rem; line-height: 1.15; color: var(--text); }
-  .h-section { font-weight: 600; font-size: 1.0625rem; color: var(--text); }
-  .num-hero { font-family: var(--font-display); font-weight: 600; font-size: 2.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  /* Symbol + value pairs: a date, a place, a headcount. */
+  .meta { display: inline-flex; align-items: center; gap: 0.3125rem; white-space: nowrap; }
+  .meta > svg { flex: none; color: var(--text-muted); }
+  .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.875rem; }
 
-  .bar-track { position: relative; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--border) 70%, var(--surface)); overflow: hidden; }
-  .bar-band { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--primary) 14%, transparent); }
-  .bar-fill { position: absolute; top: 2px; bottom: 2px; left: 2px; border-radius: 999px; background: var(--primary); }
-  .bar-fill-over { background: var(--over-plan); }
-  .bar-fill-paid { background: var(--success); }
+  .money, .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .h-page { font-size: 2.5rem; color: var(--text); }
+  .h-section { font-weight: 700; font-size: 1.1875rem; font-variation-settings: "wdth" 88; letter-spacing: -0.01em; line-height: 1.2; color: var(--text); }
+  .num-hero { font-family: var(--font-mono); font-weight: 700; font-size: 2.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+  /* Ribbons: cut cloth laid against a faint rule; the fishtail is where the ribbon was cut. */
+  .bar-track { position: relative; height: 14px; border-radius: 0; background: color-mix(in srgb, var(--border) 55%, transparent); overflow: hidden; }
+  .bar-band { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--primary) 16%, transparent); }
+  .bar-fill {
+    position: absolute; top: 0; bottom: 0; left: 0; border-radius: 0; background-color: var(--primary);
+    background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.13) 0 2px, transparent 2px 6px);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 50%, 100% 100%, 0 100%);
+  }
+  .bar-fill-over { background-color: var(--over-plan-fill); background-image: repeating-linear-gradient(0deg, rgb(120 80 10 / 0.18) 0 1px, transparent 1px 5px), repeating-linear-gradient(90deg, rgb(120 80 10 / 0.14) 0 1px, transparent 1px 5px); }
+  .bar-fill-paid { background-color: var(--success); background-image: radial-gradient(rgb(255 255 255 / 0.28) 1px, transparent 1.4px); background-size: 7px 7px; }
 }
 
 /* Attire Studio: game-feel controls. */

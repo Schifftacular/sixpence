@@ -1,3 +1,4 @@
+import { List as ListIcon, Map as MapIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DirectoryNav, NoLocation, SourceNote } from "@/components/explore/explore-bits";
@@ -78,8 +79,8 @@ async function Venues({ params, searchParams }: { params: Promise<{ weddingId: s
         <span className="text-sm text-text-muted">Within</span>
         {RADII.map((m) => <Link key={m} href={q({ mi: m })} className={`chip chip-toggle ${m === miles ? "chip-success" : ""}`}>{m} mi</Link>)}
         <span className="ml-auto flex gap-2">
-          <Link href={q({ view: "list" })} className={`btn btn-sm ${view === "list" ? "btn-secondary" : "btn-quiet"}`}>List</Link>
-          <Link href={q({ view: "map" })} className={`btn btn-sm ${view === "map" ? "btn-secondary" : "btn-quiet"}`}>Map</Link>
+          <Link href={q({ view: "list" })} className={`chip chip-toggle ${view === "list" ? "chip-on" : ""}`}><ListIcon size={15} strokeWidth={1.75} aria-hidden />List</Link>
+          <Link href={q({ view: "map" })} className={`chip chip-toggle ${view === "map" ? "chip-on" : ""}`}><MapIcon size={15} strokeWidth={1.75} aria-hidden />Map</Link>
         </span>
       </div>
       {body}

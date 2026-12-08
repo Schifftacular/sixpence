@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Sparkles } from "lucide-react";
+import { Check, ChevronRight, CircleDollarSign, FileText, ListChecks, Mail, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { MarkPaid } from "@/components/budget/mark-paid";
@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { thisWeek, type WeekCard } from "@/lib/this-week";
 import { todayIso } from "@/lib/today";
 import { loadWedding } from "@/lib/wedding";
+import { Go, HowMany, When, Where } from "@/components/ui/symbols";
 
 // Home: "Are we okay, and what's next?" One status line, what changed, the top three things
 // (pulled from Plan, never a second list), the money pulse and one idea for this stage.
@@ -90,18 +91,20 @@ async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) 
 
   return (
     <>
-      <header className="mb-6">
-        <p className="eyebrow">{w.name}</p>
-        <h1 className="h-page">{countdown(w.date, today, w.date_is_estimate)}</h1>
-        {planner ? <p className="mt-2 text-lg text-text">{status}</p> : null}
-        <p className="mt-1 text-sm text-text-muted">
-          {[w.date ? longDate(w.date) + (w.date_is_estimate ? " (estimate)" : "") : null, w.location_text, w.guest_estimate ? `${w.guest_estimate} guests` : null].filter(Boolean).join(" · ")}
+      <header className="mb-8">
+        <h1 className="h-page text-[2.75rem] sm:text-6xl">{countdown(w.date, today, w.date_is_estimate)}</h1>
+        {planner ? <p className="mt-3 text-lg text-text-soft">{status}</p> : null}
+        <p className="meta-row mt-3 text-sm text-text-soft">
+          <span className="font-semibold text-text">{w.name}</span>
+          {w.date ? <When label="Wedding date">{longDate(w.date)}{w.date_is_estimate ? " (estimate)" : ""}</When> : null}
+          {w.location_text ? <Where>{w.location_text}</Where> : null}
+          {w.guest_estimate ? <HowMany><span className="num">{w.guest_estimate}</span></HowMany> : null}
         </p>
       </header>
 
       {news.length > 0 && (
-        <section className="card card-pad mb-6 bg-primary-soft">
-          <h2 className="text-sm font-medium">Since you last looked</h2>
+        <section className="stitched mb-8 px-4 py-3">
+          <h2 className="h-section">Since you last looked</h2>
           <ul className="mt-2 space-y-1 text-sm">
             {news.map((n) => (
               <li key={n.id}>
@@ -115,34 +118,34 @@ async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) 
       )}
 
       <section className="mb-8">
-        <h2 className="h-section mb-3">Next up</h2>
+        <h2 className="h-section">Next up</h2>
         {week.cards.length === 0 ? (
-          <p className="card card-pad text-text-muted">Nothing needs you this week. Enjoy it.</p>
+          <p className="card card-pad mt-3 text-text-muted">Nothing needs you this week. Enjoy it.</p>
         ) : (
-          <ul className="flex flex-col gap-3">
-            {week.cards.map((c) => <WeekCardView key={c.key} c={c} base={base} weddingId={weddingId} today={today} readOnly={ctx.readOnly} pay={payById.get(c.refId)} />)}
+          <ul className="mt-4 flex flex-col gap-4">
+            {week.cards.map((c, i) => <WeekCardView key={c.key} c={c} first={i === 0} base={base} weddingId={weddingId} today={today} readOnly={ctx.readOnly} pay={payById.get(c.refId)} />)}
           </ul>
         )}
-        {week.more > 0 && planner && <Link href={`${base}/plan`} className="mt-3 inline-block text-sm text-primary hover:underline">{week.more} more in your to-do list →</Link>}
+        {week.more > 0 && planner && <Link href={`${base}/plan`} className="mt-3 inline-block text-sm text-primary hover:underline">{week.more} more in your to-do list<Go /></Link>}
       </section>
 
       {ctx.money && (
-        <Link href={`${base}/budget`} className="card card-pad card-link mb-6 block">
-          <div className="flex items-baseline justify-between">
-            <span className="eyebrow">Money</span>
-            <ChevronRight size={16} className="text-text-muted" aria-hidden />
+        <Link href={`${base}/budget`} className="card card-pad card-link mb-8 block" aria-label="Open your budget">
+          <div className="flex items-start justify-between gap-3">
+            <p className={`tag-lg ${ctx.money.stillFlexible < 0 ? "" : "tag-flexible"} -ml-1 -rotate-1`}>
+              <span className="block text-xs uppercase tracking-[0.08em]">{ctx.money.stillFlexible >= 0 ? "Still flexible" : "Over plan"}</span>
+              <span className="block text-2xl font-bold">{formatMoney(Math.abs(ctx.money.stillFlexible))}</span>
+            </p>
+            <ChevronRight size={18} className="mt-1 text-text-muted" aria-hidden />
           </div>
-          <p className={`money text-2xl font-semibold ${ctx.money.stillFlexible < 0 ? "text-over-plan" : ""}`}>
-            {ctx.money.stillFlexible >= 0 ? `${formatMoney(ctx.money.stillFlexible)} still flexible` : `${formatMoney(-ctx.money.stillFlexible)} over plan`}
-          </p>
-          <div className="bar-track mt-3" aria-hidden>
+          <div className="bar-track mt-4" aria-hidden>
             <div className="bar-fill" style={{ width: `${Math.min(100, (ctx.money.committed / Math.max(1, ctx.money.total)) * 100)}%` }} />
             <div className="bar-fill bar-fill-paid" style={{ width: `${Math.min(100, (ctx.money.paid / Math.max(1, ctx.money.total)) * 100)}%` }} />
           </div>
-          <p className="mt-2 text-sm text-text-muted">
-            <span className="money">{formatMoney(ctx.money.committed)}</span> committed · <span className="money">{formatMoney(ctx.money.paid)}</span> paid of <span className="money">{formatMoney(ctx.money.total)}</span>
-            {nextPay ? <> · next payment <span className="money">{formatMoney(Number(nextPay.amount))}</span> {shortDate(nextPay.due_on)}</> : null}
+          <p className="mt-2.5 text-sm text-text-muted">
+            <span className="money text-text">{formatMoney(ctx.money.committed)}</span> committed · <span className="money text-text">{formatMoney(ctx.money.paid)}</span> paid of <span className="money text-text">{formatMoney(ctx.money.total)}</span>
           </p>
+          {nextPay ? <p className="mt-1 text-sm text-text-muted">Next payment <span className="money text-text">{formatMoney(Number(nextPay.amount))}</span> <When label="Due" className="ml-1">{shortDate(nextPay.due_on)}</When></p> : null}
         </Link>
       )}
 
@@ -165,33 +168,38 @@ async function ThisWeek({ params }: { params: Promise<{ weddingId: string }> }) 
 
       {planner && next && (
         <section className="card card-pad mb-6">
-          <p className="eyebrow flex items-center gap-1.5"><Sparkles size={14} className="text-accent" aria-hidden /> An idea for where you are</p>
-          <p className="mt-1 font-medium">Next to find: {next.name.toLowerCase()}</p>
-          <p className="text-sm text-text-muted">Look at ideas first, then see who&apos;s near you. Saving never contacts anyone.</p>
+          <h2 className="h-section flex items-center gap-2"><Sparkles size={18} strokeWidth={1.75} className="text-primary" aria-hidden /> Next to find: {next.name.toLowerCase()}</h2>
+          <p className="mt-1 text-sm text-text-muted">Look at ideas first, then see who&apos;s near you. Saving never contacts anyone.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href={`${base}/explore/ideas?q=${encodeURIComponent(`wedding ${next.name.toLowerCase()}`)}&label=${encodeURIComponent(next.name)}`} className="btn btn-secondary btn-sm">See {next.name.toLowerCase()} ideas</Link>
             <Link href={next.key === "venue" ? `${base}/explore/venues` : `${base}/explore/vendors?cat=${next.key}`} className="btn btn-quiet">Find {plural(next.vendorNoun)} near you</Link>
           </div>
-          <Link href={`${base}/explore/guides?topic=${adviceTopic}`} className="mt-3 block text-sm text-primary hover:underline">Advice from wedding blogs →</Link>
+          <Link href={`${base}/explore/guides?topic=${adviceTopic}`} className="mt-3 block text-sm text-primary hover:underline">Advice from wedding blogs<Go /></Link>
         </section>
       )}
     </>
   );
 }
 
-function WeekCardView({ c, base, weddingId, today, readOnly, pay }: { c: WeekCard; base: string; weddingId: string; today: string; readOnly: boolean; pay?: Pay }) {
+function WeekCardView({ c, first, base, weddingId, today, readOnly, pay }: { c: WeekCard; first: boolean; base: string; weddingId: string; today: string; readOnly: boolean; pay?: Pay }) {
   let action: React.ReactNode = null;
-  if (c.kind === "payment" && pay && !readOnly) action = <MarkPaid weddingId={weddingId} today={today} buttonClass="btn btn-secondary btn-sm" payment={{ id: pay.id, label: pay.label, vendor: pay.vendor?.name ?? null, amount: Number(pay.amount), due_on: pay.due_on }} />;
+  if (c.kind === "payment" && pay && !readOnly) action = <MarkPaid primary={first} weddingId={weddingId} today={today} payment={{ id: pay.id, label: pay.label, vendor: pay.vendor?.name ?? null, amount: Number(pay.amount), due_on: pay.due_on }} />;
   else if (c.kind === "task" && !readOnly) action = <TaskDone taskId={c.refId} />;
   else if (c.kind === "rsvp") action = <Link className="btn btn-secondary btn-sm" href={`${base}/guests?show=waiting`}>{c.action}</Link>;
   else if (c.kind === "quote") action = <Link className="btn btn-secondary btn-sm" href={`${base}/vendors/${c.refId}`}>Decide</Link>;
-  const tone = c.kind === "payment" ? "border-l-accent" : c.kind === "quote" ? "border-l-primary" : "border-l-border";
+  const Icon = c.kind === "payment" ? CircleDollarSign : c.kind === "quote" ? FileText : c.kind === "rsvp" ? Mail : ListChecks;
+  // A payment slip is drawn from the payment itself: name, a dated symbol, and the amount as a typed figure by the check.
+  const payment = c.kind === "payment" && pay ? pay : null;
   return (
-    <li className={`card card-pad flex items-center gap-3 border-l-4 ${tone}`}>
+    <li className="card pinned card-pad flex items-center gap-3">
+      <Icon size={20} strokeWidth={1.75} aria-hidden className="shrink-0 text-text-muted" />
       <div className="min-w-0 flex-1">
-        <p className="font-medium">{c.title}</p>
-        <p className="text-sm text-text-muted">{c.sub}</p>
+        <p className="font-semibold leading-snug">{payment ? `${payment.vendor?.name ? `${payment.vendor.name} ` : ""}${payment.label.toLowerCase()}` : c.title}</p>
+        {payment
+          ? <p className="mt-0.5 text-sm text-text-muted">{payment.due_on && payment.due_on > today ? <When label="Due"><span className="num">{shortDate(payment.due_on)}</span></When> : "Due now"}</p>
+          : <p className="mt-0.5 text-sm text-text-muted">{c.sub}</p>}
       </div>
+      {payment ? <span className="money shrink-0 text-base font-bold">{formatMoney(Number(payment.amount))}</span> : null}
       {action}
     </li>
   );
