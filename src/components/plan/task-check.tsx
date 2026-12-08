@@ -6,7 +6,7 @@ export function TaskCheck({ taskId, done, title, disabled }: { taskId: string; d
   const [pending, start] = useTransition();
   const [checked, setChecked] = useOptimistic(done);
   return (
-    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 has-disabled:cursor-default">
+    <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 has-disabled:cursor-default">
       <input
         type="checkbox"
         checked={checked}
@@ -18,9 +18,9 @@ export function TaskCheck({ taskId, done, title, disabled }: { taskId: string; d
             await setTaskStatus({ taskId, status: next ? "done" : "todo" });
           });
         }}
-        className="size-5 shrink-0 accent-(--primary)"
+        className="check"
       />
-      <span className={checked ? "text-text-muted line-through" : "text-text"}>{title}</span>
+      <span className={checked ? "text-text-muted line-through" : "font-medium text-text"}>{title}</span>
     </label>
   );
 }

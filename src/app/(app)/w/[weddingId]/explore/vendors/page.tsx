@@ -1,3 +1,4 @@
+import { List as ListIcon, Map as MapIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -70,8 +71,8 @@ async function ExploreVendors({ params, searchParams }: { params: Promise<{ wedd
       <DirectoryNav weddingId={weddingId} current={cat.key} view={view} booked={new Set(Object.keys(ctx.byCategory).filter((k) => ctx.byCategory[k].committed > 0))} />
       {fit}
       <div className="mb-3 flex gap-2" role="group" aria-label="View">
-        <Link href={href(cat.key, "list")} className={`btn btn-sm ${view === "list" ? "btn-secondary" : "btn-quiet"}`} aria-current={view === "list" ? "page" : undefined}>List</Link>
-        <Link href={href(cat.key, "map")} className={`btn btn-sm ${view === "map" ? "btn-secondary" : "btn-quiet"}`} aria-current={view === "map" ? "page" : undefined}>Map</Link>
+        <Link href={href(cat.key, "list")} className={`chip chip-toggle ${view === "list" ? "chip-on" : ""}`} aria-current={view === "list" ? "page" : undefined}><ListIcon size={15} strokeWidth={1.75} aria-hidden />List</Link>
+        <Link href={href(cat.key, "map")} className={`chip chip-toggle ${view === "map" ? "chip-on" : ""}`} aria-current={view === "map" ? "page" : undefined}><MapIcon size={15} strokeWidth={1.75} aria-hidden />Map</Link>
       </div>
       {body}
       <SourceNote />

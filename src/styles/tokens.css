@@ -3,73 +3,110 @@
 :root {
   --brand-name: "Sixpence";
 
-  /* Color */
+  /* Color: the sample book. Blue bookcloth, woven linen pages, paper sheets, manila tags, brass hardware. */
   --color-ink: #1E2430;
-  --color-linen: #FAF6EF;
-  --color-card: #FFFFFF;
-  --color-line: #E6DFD3;
-  --color-pewter: #6B7079;
+  --color-ink-soft: #3B4352;
+  --color-linen: #F4EDDF;
+  --color-linen-deep: #EBE2D0;
+  --color-card: #FFFCF5;
+  --color-line: #D9CFBA;
+  --color-pewter: #535A68;
   --color-blue: #3550C4;
+  --color-blue-hover: #2B44AD;
   --color-blue-soft: #DCE3FA;
+  --color-cloth: #24379A;
+  --color-cloth-deep: #1A2A7D;
   --color-brass: #C8902E;
   --color-brass-deep: #8A5F12;
-  --color-sage: #4F7A5C;
-  --color-sage-soft: #E2EDE4;
-  --color-blush: #F3D9CF;
-  --color-clay: #B5523B;
+  --color-sage: #3F6A4D;
+  --color-sage-soft: #DCE8DD;
+  --color-blush: #EBC6B8;
+  --color-clay: #A8452F;
+  --color-manila: #F5E5C3;
+  --color-manila-edge: #B08F53;
+  --color-tag-flexible: #F1D394;
 
   /* Semantic */
   --bg: var(--color-linen);
+  --bg-deep: var(--color-linen-deep);
   --surface: var(--color-card);
   --border: var(--color-line);
   --text: var(--color-ink);
+  --text-soft: var(--color-ink-soft);
   --text-muted: var(--color-pewter);
   --primary: var(--color-blue);
+  --primary-hover: var(--color-blue-hover);
   --on-primary: #FFFFFF;
   --primary-soft: var(--color-blue-soft);
+  --cloth: var(--color-cloth);
+  --cloth-deep: var(--color-cloth-deep);
+  --on-cloth: #F4EDDF;
+  --on-cloth-muted: rgb(244 237 223 / 0.78);
+  --tag: var(--color-manila);
+  --tag-edge: var(--color-manila-edge);
+  --tag-flexible: var(--color-tag-flexible);
+  --on-tag: var(--color-ink);
+  --stitch: rgb(53 80 196 / 0.5);
   --accent: var(--color-brass);
   --accent-text: var(--color-brass-deep);
   --success: var(--color-sage);
   --success-soft: var(--color-sage-soft);
-  --over-plan: var(--color-brass);      /* never red for money */
-  --danger: var(--color-clay);          /* destructive actions and real errors only */
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-blue) 35%, transparent);
+  --over-plan: var(--color-brass-deep);  /* never red for money */
+  --over-plan-fill: #D9B36A;
+  --danger: var(--color-clay);           /* destructive actions and real errors only */
+  --weave-a: rgb(30 36 48 / 0.035);
+  --weave-b: rgb(30 36 48 / 0.03);
 
   /* Type */
-  --font-display: "Fraunces", Georgia, serif;
-  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-ui: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-type: "Courier Prime", ui-monospace, monospace;
   --fs-xs: 0.75rem; --fs-sm: 0.875rem; --fs-md: 1rem; --fs-lg: 1.125rem; --fs-xl: 1.25rem;
   --fs-2xl: 1.5rem; --fs-3xl: 2rem; --fs-4xl: 2.5rem; --fs-5xl: 3.25rem;
-  --lh-tight: 1.15; --lh-body: 1.5;
+  --lh-tight: 1.05; --lh-body: 1.5;
 
   /* Shape & space */
-  --radius-sm: 10px; --radius-md: 16px; --radius-pill: 999px;
+  --radius-sm: 4px; --radius-md: 6px; --radius-pill: 999px;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px;
-  --shadow-float: 0 8px 24px rgba(30, 36, 48, 0.10);
+  --shadow-paper: 0 1px 2px rgb(30 36 48 / 0.14), 0 4px 10px rgb(30 36 48 / 0.07);
+  --shadow-float: 0 6px 14px rgb(30 36 48 / 0.18), 0 1px 2px rgb(30 36 48 / 0.22);
+  --shadow-book: 0 24px 60px rgb(0 0 0 / 0.35);
+  --shadow-primary: 0 8px 20px rgb(53 80 196 / 0.28);
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur-fast: 150ms; --dur: 250ms;
 }
 
+/* The same book by lamplight: indigo cloth, dusk pages. Tags stay manila, they are objects. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #14181F; --surface: #1C212B; --border: #2C3240;
-    --text: #EEE9E0; --text-muted: #9AA0AA;
-    --primary: #93A6F2; --on-primary: #14181F; --primary-soft: #26304F;
+    --bg: #171C2A; --bg-deep: #121623; --surface: #20263A; --border: #353D55;
+    --text: #F1EADB; --text-soft: #D5CFC2; --text-muted: #A6ACBA;
+    --primary: #9DAEF5; --primary-hover: #B4C1F8; --on-primary: #121623; --primary-soft: #2A3460;
+    --cloth: #1A2670; --cloth-deep: #131C55;
+    --stitch: rgb(157 174 245 / 0.5);
     --accent: #E2B25A; --accent-text: #E2B25A;
     --success: #8DBB99; --success-soft: #1F2E25;
-    --over-plan: #E2B25A; --danger: #E58C74;
+    --over-plan: #E2B25A; --over-plan-fill: #B88A3A; --danger: #E58C74;
+    --weave-a: rgb(255 255 255 / 0.025); --weave-b: rgb(0 0 0 / 0.12);
+    --shadow-paper: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 10px rgb(0 0 0 / 0.25);
+    --shadow-primary: 0 8px 20px rgb(0 0 0 / 0.35);
   }
 }
 :root[data-theme="dark"] {
-  --bg: #14181F; --surface: #1C212B; --border: #2C3240;
-  --text: #EEE9E0; --text-muted: #9AA0AA;
-  --primary: #93A6F2; --on-primary: #14181F; --primary-soft: #26304F;
+  --bg: #171C2A; --bg-deep: #121623; --surface: #20263A; --border: #353D55;
+  --text: #F1EADB; --text-soft: #D5CFC2; --text-muted: #A6ACBA;
+  --primary: #9DAEF5; --primary-hover: #B4C1F8; --on-primary: #121623; --primary-soft: #2A3460;
+  --cloth: #1A2670; --cloth-deep: #131C55;
+  --stitch: rgb(157 174 245 / 0.5);
   --accent: #E2B25A; --accent-text: #E2B25A;
   --success: #8DBB99; --success-soft: #1F2E25;
-  --over-plan: #E2B25A; --danger: #E58C74;
+  --over-plan: #E2B25A; --over-plan-fill: #B88A3A; --danger: #E58C74;
+  --weave-a: rgb(255 255 255 / 0.025); --weave-b: rgb(0 0 0 / 0.12);
+  --shadow-paper: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 10px rgb(0 0 0 / 0.25);
+  --shadow-primary: 0 8px 20px rgb(0 0 0 / 0.35);
 }
 
-.money, td.amount { font-variant-numeric: tabular-nums; }
+.money, td.amount { font-family: var(--font-type); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

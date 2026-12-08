@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { loadWedding } from "@/lib/wedding";
 import { loadWebsite } from "@/lib/website/load";
 import { publicPagesOn } from "@/lib/website/types";
+import { Back } from "@/components/ui/symbols";
 
 // Guests > Addresses: replies from the address link wait here until the couple accepts each one.
 export default function AddressesPage({ params }: PageProps<"/w/[weddingId]/guests/addresses">) {
@@ -28,7 +29,7 @@ async function Addresses({ params }: { params: Promise<{ weddingId: string }> })
   const linkOn = !!site?.collect_addresses && publicPagesOn(ctx.wedding.outbound_enabled);
   return (
     <>
-      <Link href={`${base}/guests`} className="btn btn-quiet -ml-2 mb-2">← Guests</Link>
+      <Back href={`${base}/guests`} label="Guests" />
       <PageTitle sub={`${missing ?? 0} households still need a mailing address.`}>Addresses</PageTitle>
       <section className="card card-pad mb-6 flex flex-col gap-2 text-sm">
         <p className="font-medium">Your address link {linkOn ? "is on" : "is off"}</p>

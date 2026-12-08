@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import { Suspense } from "react";
 import { SaveToBoard } from "@/components/boards/board-forms";
 import { Credit, IdeasHeader } from "@/components/ideas/idea-bits";
@@ -24,7 +25,7 @@ async function Honeymoon({ params, searchParams }: { params: Promise<{ weddingId
       <form action={base} className="mb-4 flex gap-2" role="search">
         <label htmlFor="hm-q" className="sr-only">Search a destination</label>
         <input id="hm-q" name="q" defaultValue={q} className="input flex-1" placeholder="Search a place: “Tuscany”, “Hawaii”, “Banff”" maxLength={60} />
-        <button className="btn btn-secondary">Search</button>
+        <button className="btn-icon btn-icon-primary size-11" aria-label="Search" title="Search"><Search size={18} strokeWidth={2} aria-hidden /></button>
       </form>
       {places.length === 0 ? <p className="text-sm text-text-muted">No guide found{q ? ` for “${q}”` : " just now"}.</p> : (
         <ul className="grid gap-3 sm:grid-cols-2">

@@ -8,6 +8,7 @@ import { holidaysNear, saturdays, sunsetLabel, typicalWeather } from "@/lib/expl
 import { weatherHistory } from "@/lib/explore/weather";
 import { todayIso } from "@/lib/today";
 import { loadWedding } from "@/lib/wedding";
+import { Back } from "@/components/ui/symbols";
 
 // Date finder: every Saturday in a month, side by side. Weather is history, not a forecast.
 export default function DatesPage({ params, searchParams }: PageProps<"/w/[weddingId]/explore/tools/dates">) {
@@ -28,7 +29,7 @@ async function Dates({ params, searchParams }: { params: Promise<{ weddingId: st
 
   return (
     <>
-      <Link href={`${base}/explore/tools`} className="btn btn-quiet -ml-2 mb-2">← Tools</Link>
+      <Back href={`${base}/explore/tools`} label="Tools" />
       <h1 className="h-page mb-1">Date finder</h1>
       <p className="mb-4 text-text-muted">Every Saturday in a month{w.location_text ? ` around ${w.location_text}` : ""}: typical weather from the last ten years, sunset, and holiday weekends.</p>
       <nav aria-label="Month" className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1">

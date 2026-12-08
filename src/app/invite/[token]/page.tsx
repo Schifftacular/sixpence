@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "You're invited", robots: { index: fa
 
 export default function InvitePage({ params }: PageProps<"/invite/[token]">) {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-bg px-4 py-10 text-text">
-      <div className="card card-pad w-full max-w-md text-center">
+    <main className="cloth flex min-h-dvh items-center justify-center px-4 py-10">
+      <div className="card w-full max-w-md px-6 py-8 text-center text-text shadow-[0_24px_60px_rgb(0_0_0/0.35)]">
         <Suspense fallback={<p className="text-text-muted">Loading…</p>}>
           <Invite params={params} />
         </Suspense>
@@ -37,8 +37,9 @@ async function Invite({ params }: { params: Promise<{ token: string }> }) {
   const signedIn = !!claims?.claims?.sub;
   return (
     <>
-      <p className="eyebrow mb-2">{brand.name}</p>
-      <h1 className="font-display text-3xl">{inv.label ? `${inv.label}, you're invited` : "You're invited"}</h1>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/sixpence-horizontal.svg" alt={brand.name} className="mx-auto mb-6 h-7 w-auto" />
+      <h1 className="font-display text-4xl">{inv.label ? `${inv.label}, you're invited` : "You're invited"}</h1>
       <p className="mt-2 mb-6 text-text-muted">to {WHAT[inv.role] ?? "join"} for <span className="font-medium text-text">{inv.wedding_name}</span>.</p>
       {signedIn ? <AcceptInvite token={token} /> : <GoogleSignIn next={`/invite/${token}`} label="Continue with Google to join" />}
       <p className="mt-6 text-xs text-text-muted">{brand.name} is free for couples.</p>

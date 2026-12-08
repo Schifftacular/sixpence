@@ -9,7 +9,7 @@ export function AddTask({ weddingId, autoFocus }: { weddingId: string; autoFocus
   return (
     <form
       ref={form}
-      className="mb-6 flex flex-col gap-2 rounded-md border border-border bg-surface p-4 sm:flex-row sm:items-end"
+      className="stitched mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-end"
       action={(fd) =>
         start(async () => {
           const res = await addTask({
@@ -24,17 +24,15 @@ export function AddTask({ weddingId, autoFocus }: { weddingId: string; autoFocus
         })
       }
     >
-      <label className="flex flex-1 flex-col gap-1 text-sm text-text-muted">
-        New task
-        <input name="title" required maxLength={200} autoFocus={autoFocus} placeholder="e.g. Taste cakes"
-          className="rounded-sm border border-border bg-bg px-3 py-2 text-base text-text" />
-      </label>
-      <label className="flex flex-col gap-1 text-sm text-text-muted">
-        Due (optional)
-        <input name="due" type="date" className="rounded-sm border border-border bg-bg px-3 py-2 text-base text-text" />
-      </label>
-      <button type="submit" disabled={pending}
-        className="rounded-pill bg-primary px-5 py-2 font-medium text-on-primary transition hover:opacity-90 disabled:opacity-60">
+      <div className="flex-1">
+        <label className="label" htmlFor="new-task-title">New task</label>
+        <input id="new-task-title" name="title" required maxLength={200} autoFocus={autoFocus} placeholder="Taste cakes" className="input" />
+      </div>
+      <div>
+        <label className="label" htmlFor="new-task-due">Due (optional)</label>
+        <input id="new-task-due" name="due" type="date" className="input" />
+      </div>
+      <button type="submit" disabled={pending} className="btn btn-primary">
         {pending ? "Adding…" : "Add"}
       </button>
       {error ? <p className="text-sm text-danger sm:basis-full">{error}</p> : null}

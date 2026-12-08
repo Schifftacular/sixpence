@@ -10,6 +10,7 @@ import { categoryName } from "@/lib/plan/templates";
 import { createClient } from "@/lib/supabase/server";
 import { todayIso } from "@/lib/today";
 import { loadWedding } from "@/lib/wedding";
+import { Back, When, Where } from "@/components/ui/symbols";
 
 export default function DayPage({ params }: PageProps<"/w/[weddingId]/plan/day">) {
   return (
@@ -33,11 +34,11 @@ async function Day({ params }: { params: Promise<{ weddingId: string }> }) {
 
   return (
     <>
-      <Link href={`${base}/plan`} className="btn btn-quiet -ml-2 mb-2 print:hidden">← Plan</Link>
+      <Back href={`${base}/plan`} label="Plan" className="print:hidden" />
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h1 className="h-page">The day</h1>
-          <p className="text-text-muted">{w.date ? `${longDate(w.date)} · ${countdown(w.date, todayIso())}` : "Date not set yet"}{w.location_text ? ` · ${w.location_text}` : ""}</p>
+          <p className="meta-row text-text-muted">{w.date ? <><When label="Wedding date">{longDate(w.date)}</When><span>{countdown(w.date, todayIso())}</span></> : <span>Date not set yet</span>}{w.location_text ? <Where>{w.location_text}</Where> : null}</p>
         </div>
         <PrintButton />
       </div>

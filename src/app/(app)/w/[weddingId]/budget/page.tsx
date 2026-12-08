@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { AddCategory, AddContribution, BudgetTotal } from "@/components/budget/budget-forms";
 import { MarkPaid } from "@/components/budget/mark-paid";
 import { WhatIfSheet } from "@/components/budget/what-if-sheet";
-import { EstimateChip, Loading, PageTitle } from "@/components/shell/page-bits";
+import { Loading, PageTitle } from "@/components/shell/page-bits";
 import { Money } from "@/components/ui/status";
 import { addDays, monthLabel, shortDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
@@ -13,6 +13,10 @@ import { createClient } from "@/lib/supabase/server";
 import { todayIso } from "@/lib/today";
 import { loadWedding } from "@/lib/wedding";
 import { loadWhatIf } from "@/lib/what-if";
+import { CategoryIcon, When } from "@/components/ui/symbols";
+
+// Who's paying: cloth colours only. Brass stays hardware and the over-plan mark, never a person.
+const PAYER_COLORS = ["var(--primary)", "var(--text)", "var(--success)", "var(--cloth)", "var(--text-muted)"];
 
 export default function BudgetPage({ params }: PageProps<"/w/[weddingId]/budget">) {
   return (
@@ -108,24 +112,27 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
         </section>
       ) : null}
 
-      <section className="card card-pad mb-8">
-        <p className="eyebrow">{over ? "Over plan" : "Still flexible"}</p>
-        <p className={`num-hero mt-1 ${over ? "text-over-plan" : "text-text"}`}>{formatMoney(over ? gap : m.stillFlexible)}</p>
-        <p className="mt-1 text-sm text-text-muted">{over ? "More than your total, across what you've booked." : "Total minus what you've committed. Yours to decide."}</p>
-        <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
-          <div className="rounded-sm bg-bg p-3">
-            <dt className="text-text-muted">Total budget</dt>
-            <dd className="money mt-0.5 font-semibold">{formatMoney(m.total)}{ctx.wedding.budget_is_estimate ? <EstimateChip /> : null}</dd>
+      <section className="mb-10">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="tag-lg">
+            <dt className="text-xs uppercase tracking-[0.08em]">Total</dt>
+            <dd className="text-lg font-bold">{formatMoney(m.total)}</dd>
+            {ctx.wedding.budget_is_estimate ? <dd className="text-xs">estimate</dd> : null}
           </div>
-          <div className="rounded-sm bg-bg p-3">
-            <dt className="text-text-muted">Committed</dt>
-            <dd className="money mt-0.5 font-semibold">{formatMoney(m.committed)}</dd>
+          <div className="tag-lg">
+            <dt className="text-xs uppercase tracking-[0.08em]">Committed</dt>
+            <dd className="text-lg font-bold">{formatMoney(m.committed)}</dd>
           </div>
-          <div className="rounded-sm bg-bg p-3">
-            <dt className="text-text-muted">Paid</dt>
-            <dd className="money mt-0.5 font-semibold">{formatMoney(m.paid)}</dd>
+          <div className="tag-lg">
+            <dt className="text-xs uppercase tracking-[0.08em]">Paid</dt>
+            <dd className="text-lg font-bold">{formatMoney(m.paid)}</dd>
+          </div>
+          <div className={`tag-lg ${over ? "" : "tag-flexible"}`}>
+            <dt className="text-xs uppercase tracking-[0.08em]">{over ? "Over plan" : "Still flexible"}</dt>
+            <dd className="text-lg font-bold">{formatMoney(over ? gap : m.stillFlexible)}</dd>
           </div>
         </dl>
+        <p className="mt-3 text-sm text-text-muted">{over ? "Over plan is how far what you've booked runs past your total." : "Still flexible is your total minus what you've committed. Yours to decide."}</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {!ctx.readOnly ? <BudgetTotal weddingId={weddingId} current={m.total} label="Change total" /> : null}
           {whatIf ? <WhatIfSheet weddingId={weddingId} readOnly={ctx.readOnly} data={whatIf} /> : null}
@@ -136,8 +143,8 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <h2 className="h-section">Categories</h2>
           <div className="flex items-center gap-3 text-xs text-text-muted">
-            <span className="inline-flex items-center gap-1"><span className="inline-block h-2 w-4 rounded-full bg-primary" /> Committed</span>
-            <span className="inline-flex items-center gap-1"><span className="bar-band static inline-block h-2 w-4 rounded-full" /> Typical for {guests} guests</span>
+            <span className="inline-flex items-center gap-1"><span className="bar-fill static inline-block h-2.5 w-5" /> Committed</span>
+            <span className="inline-flex items-center gap-1"><span className="bar-band static inline-block h-2.5 w-5" /> Typical for {guests} guests</span>
           </div>
         </div>
         <ul className="card divide-rows">
@@ -150,8 +157,8 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
               <li key={c.id}>
                 <Link href={catHref(c)} className="card-link flex flex-col gap-2 px-4 py-3">
                   <span className="flex items-center justify-between gap-3">
-                    <span className="font-medium text-text">{c.name}{c.per_guest ? <span className="ml-2 text-xs font-normal text-text-muted">per guest</span> : null}</span>
-                    <span className="flex items-center gap-1 text-sm text-text-muted">
+                    <span className="flex min-w-0 items-center gap-2 font-semibold text-text"><CategoryIcon k={c.key} className="text-text-muted" /><span>{c.name}</span>{c.per_guest ? <span className="hidden shrink-0 text-xs font-normal text-text-muted sm:inline">per guest</span> : null}</span>
+                    <span className="flex shrink-0 items-center gap-1 text-[0.8125rem] text-text-muted">
                       {mny.committed ? (
                         <span className="money"><Money value={mny.committed} over={overCat} /> of {formatMoney(c.planned)}</span>
                       ) : (
@@ -163,7 +170,7 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
                   <span className="bar-track" aria-hidden="true">
                     {b ? <span className="bar-band" style={{ left: `${(b.low / scale) * 100}%`, width: `${((b.high - b.low) / scale) * 100}%` }} /> : null}
                     <span className={`bar-fill ${overCat ? "bar-fill-over" : ""}`} style={{ width: `calc(${(Math.min(mny.committed, scale) / scale) * 100}% - 4px)`, opacity: mny.committed ? 1 : 0 }} />
-                    <span className="absolute top-0 bottom-0 w-0.5 bg-text/50" style={{ left: `${(c.planned / scale) * 100}%` }} />
+                    <span className="absolute -top-px -bottom-px w-0 border-l-2 border-dashed border-text" style={{ left: `${(c.planned / scale) * 100}%` }} />
                   </span>
                 </Link>
               </li>
@@ -189,7 +196,7 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
                 {strip.map((s) => (
                   <div key={s.key} className="flex flex-1 flex-col items-center gap-1">
                     <span className="money text-[0.6875rem] text-text-muted">{s.total ? `$${Math.round(s.total / 100) / 10}k` : ""}</span>
-                    <span className="w-full rounded-t-sm bg-primary/70" style={{ height: `${Math.max(2, (s.total / stripMax) * 56)}px`, opacity: s.total ? 1 : 0.25 }} />
+                    <span className="bar-fill static w-full [clip-path:none]" style={{ height: `${Math.max(2, (s.total / stripMax) * 56)}px`, opacity: s.total ? 1 : 0.25 }} />
                     <span className="text-[0.6875rem] text-text-muted">{s.label}</span>
                   </div>
                 ))}
@@ -202,11 +209,11 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
                   {list.map((p) => (
                     <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-3">
                       <span className="min-w-0">
-                        <span className="block truncate font-medium text-text">{p.vendor?.name ?? "Payment"} · {p.label.toLowerCase()}</span>
-                        <span className="text-sm text-text-muted">{p.due_on ? `Due ${shortDate(p.due_on)}` : "No date yet"}</span>
+                        <span className="block font-medium leading-snug text-text">{p.vendor?.name ?? "Payment"} · {p.label.toLowerCase()}</span>
+                        <span className="text-sm text-text-muted">{p.due_on ? <When label="Due"><span className="num">{shortDate(p.due_on)}</span></When> : "No date yet"}</span>
                       </span>
                       <span className="flex shrink-0 items-center gap-3">
-                        <Money value={Number(p.amount)} className="font-medium" />
+                        <Money value={Number(p.amount)} className="font-bold" />
                         {!ctx.readOnly ? <MarkPaid weddingId={weddingId} today={today} payment={{ id: p.id, label: p.label, vendor: p.vendor?.name ?? null, amount: Number(p.amount), due_on: p.due_on }} /> : null}
                       </span>
                     </li>
@@ -219,21 +226,21 @@ async function Budget({ params }: { params: Promise<{ weddingId: string }> }) {
       </section>
 
       <section className="mb-8">
-        <div className="mb-3 flex items-end justify-between gap-2">
-          <h2 className="h-section">Who&apos;s paying</h2>
-          <span className="text-sm text-text-muted money">{formatMoney(funded)} of {formatMoney(m.total)} accounted for</span>
+        <div className="mb-3 flex flex-col gap-0.5 sm:flex-row sm:items-end sm:justify-between sm:gap-2">
+          <h2 className="h-section whitespace-nowrap">Who&apos;s paying</h2>
+          <span className="text-sm text-text-muted"><span className="money text-text">{formatMoney(funded)}</span> of <span className="money text-text">{formatMoney(m.total)}</span> accounted for</span>
         </div>
         {(contribs ?? []).length ? (
           <>
-            <div className="mb-3 flex h-3 overflow-hidden rounded-full bg-border/60" aria-hidden="true">
+            <div className="bar-track mb-3 flex" aria-hidden="true">
               {(contribs ?? []).map((c, i) => (
-                <span key={c.id} style={{ width: `${(Number(c.amount) / Math.max(m.total, funded)) * 100}%`, background: ["var(--primary)", "var(--accent)", "var(--success)", "var(--color-blush)"][i % 4] }} />
+                <span key={c.id} className="bar-fill !static shrink-0" style={{ width: `${(Number(c.amount) / Math.max(m.total, funded)) * 100}%`, backgroundColor: PAYER_COLORS[i % PAYER_COLORS.length], marginLeft: i ? -6 : 0 }} />
               ))}
             </div>
             <ul className="card divide-rows">
-              {(contribs ?? []).map((c) => (
-                <li key={c.id} className="flex items-center justify-between px-4 py-3">
-                  <span className="text-text">{c.from_label}</span>
+              {(contribs ?? []).map((c, i) => (
+                <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <span className="flex min-w-0 items-center gap-2.5 text-text"><span aria-hidden className="size-3 shrink-0 rounded-[2px]" style={{ backgroundColor: PAYER_COLORS[i % PAYER_COLORS.length] }} />{c.from_label}</span>
                   <Money value={Number(c.amount)} className="text-text-muted" />
                 </li>
               ))}

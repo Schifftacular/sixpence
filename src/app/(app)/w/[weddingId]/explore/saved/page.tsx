@@ -65,15 +65,12 @@ async function Boards({ params, searchParams }: { params: Promise<{ weddingId: s
 
   return (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <PageTitle sub={partner ? `Everything either of you loved. You see ${partnerName}'s hearts and ${partnerName} sees yours.` : "Everything you've loved: photos, palettes, places, designs and notes."}>Saved</PageTitle>
-        {!ctx.readOnly && <div className="flex flex-wrap justify-end gap-2"><AddLink weddingId={weddingId} label="+ Add a link" /><AddNote weddingId={weddingId} /></div>}
-      </div>
+      <PageTitle sub={partner ? `Everything either of you loved. You see ${partnerName}'s hearts and ${partnerName} sees yours.` : "Everything you've loved: photos, palettes, places, designs and notes."} action={!ctx.readOnly && <div className="flex flex-wrap justify-end gap-2"><AddLink weddingId={weddingId} label="+ Add a link" /><AddNote weddingId={weddingId} /></div>}>Saved</PageTitle>
 
       {showShelf && <BothShelf items={matches} base={base} partnerName={partnerName} />}
       {who === "" && !cat && matches.length === 0 && all.length > 0 && me && (
-        <p className="mb-5 flex items-center gap-2.5 rounded-[var(--radius-md)] border border-dashed border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] px-4 py-3 text-sm text-text-muted">
-          <TwoHearts size={20} filled={false} className="shrink-0 text-[var(--accent)]" />
+        <p className="card mb-5 flex items-center gap-2.5 px-4 py-3 text-sm text-text-muted">
+          <TwoHearts size={20} filled={false} className="shrink-0 text-primary" />
           {partner ? <span>When you and {partnerName} heart the same thing, it gets its own shelf right here.</span>
             : <span>Invite your partner and you&apos;ll see what they love, plus a shelf for what you both love. <Link href={`${base}/people`} className="font-medium text-primary underline-offset-4 hover:underline">Invite them</Link></span>}
         </p>

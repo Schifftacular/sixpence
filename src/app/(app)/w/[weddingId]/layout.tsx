@@ -13,7 +13,7 @@ import { loadWedding } from "@/lib/wedding";
 // Everything personal sits inside Suspense so the route keeps a static shell (cacheComponents).
 export default function WeddingLayout({ children, params }: LayoutProps<"/w/[weddingId]">) {
   return (
-    <div className="flex min-h-dvh flex-1 flex-col">
+    <div className="book-ground flex min-h-dvh flex-1 flex-col">
       <Suspense fallback={<ShellFallback />}>
         <Shell params={params}>{children}</Shell>
       </Suspense>
@@ -56,9 +56,9 @@ async function Shell({ params, children }: { params: Promise<{ weddingId: string
         partnerDot={ctx.partnerDot}
         signedIn={!!ctx.userId}
       />
-      <main className="flex min-w-0 flex-1 flex-col px-4 pb-16 pt-6 sm:px-6 lg:px-10">
+      <main className="book-page flex min-w-0 flex-1 flex-col px-4 pb-16 pt-6 sm:px-6 lg:px-12">
         {ctx.wedding.is_sample ? (
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-md bg-primary-soft px-4 py-3 text-sm">
+          <div className="mx-auto mb-6 flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 rounded-md bg-primary-soft px-4 py-3 text-sm">
             <span>This is a sample wedding, so you can look around but not change anything.</span>
             <Link href="/start" className="font-medium text-primary underline-offset-4 hover:underline">
               Start yours

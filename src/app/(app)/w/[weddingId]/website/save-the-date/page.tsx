@@ -1,5 +1,4 @@
 import { headers } from "next/headers";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Loading } from "@/components/shell/page-bits";
@@ -7,6 +6,7 @@ import { CopyLink, PrintButton, PrintOnly } from "@/components/ui/print-bits";
 import { longDate } from "@/lib/dates";
 import { loadWedding } from "@/lib/wedding";
 import { loadWebsite } from "@/lib/website/load";
+import { Back } from "@/components/ui/symbols";
 
 // A save-the-date card built from the plan: names, date, place, palette and the website address.
 // Free to print or save as a PDF; nothing is mailed or emailed from here.
@@ -28,7 +28,7 @@ async function Card({ params }: { params: Promise<{ weddingId: string }> }) {
   return (
     <>
       <PrintOnly targetId="std-card" />
-      <Link href={`/w/${weddingId}/website`} className="btn btn-quiet -ml-2 mb-2">← Website</Link>
+      <Back href={`/w/${weddingId}/website`} label="Website" />
       <h1 className="mb-1 font-display text-3xl">Save-the-date</h1>
       <p className="mb-5 text-text-muted">Made from your plan{colors.length ? ` in your ${w.palette?.name ?? ""} palette` : ""}. Print it, save it as a PDF to text or email yourself, or post a photo of it.</p>
       <div className="mb-5 flex flex-wrap gap-2">

@@ -4,16 +4,21 @@ import { CollectForm } from "@/components/addresses/collect-form";
 import { brand } from "@/lib/brand";
 import { longDate } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
+import { ClothEdge } from "@/components/shell/book-band";
+import { When, Where } from "@/components/ui/symbols";
 
 // Public address collector (replica/recon.md S05). Off unless production, sending is on and the couple turned the link on.
 export const metadata: Metadata = { title: "Send your address", robots: { index: false, follow: false } };
 
 export default function CollectPage({ params }: PageProps<"/collect/[slug]">) {
   return (
-    <main className="min-h-dvh bg-bg px-4 py-10 text-text">
+    <>
+    <ClothEdge />
+    <main className="min-h-dvh px-4 py-10 text-text">
       <Suspense fallback={<p className="text-center text-text-muted">Loading…</p>}><Collect params={params} /></Suspense>
       <p className="mt-10 text-center text-xs text-text-muted">Sent with {brand.name}</p>
     </main>
+    </>
   );
 }
 
@@ -27,11 +32,13 @@ async function Collect({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <div className="mx-auto max-w-md">
       <header className="mb-6 text-center">
-        <p className="eyebrow">Something&apos;s coming in the mail</p>
-        <h1 className="font-display text-4xl">{w.name}</h1>
-        <p className="mt-2 text-text-muted">{[w.date ? longDate(w.date) : w.dateFlex, w.location].filter(Boolean).join(" · ")}</p>
+        <h1 className="font-display text-5xl">{w.name}</h1>
+        <p className="meta-row mt-3 justify-center text-text-soft">
+          {w.date || w.dateFlex ? <When label="Wedding date">{w.date ? longDate(w.date) : w.dateFlex}</When> : null}
+          {w.location ? <Where>{w.location}</Where> : null}
+        </p>
       </header>
-      <p className="mb-4 text-center">Where should we send your invitation?</p>
+      <p className="mb-4 text-center">Something&apos;s coming in the mail. Where should we send your invitation?</p>
       <CollectForm slug={slug} />
     </div>
   );

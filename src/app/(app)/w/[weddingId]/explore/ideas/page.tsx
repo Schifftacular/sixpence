@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AddLink, SaveToBoard } from "@/components/boards/board-forms";
@@ -51,7 +52,7 @@ async function Ideas({ params, searchParams }: { params: Promise<{ weddingId: st
       <form action={base} className="mb-6 flex gap-2" role="search">
         <label htmlFor="ideas-q" className="sr-only">Search ideas</label>
         <input id="ideas-q" name="q" defaultValue={custom} className="input flex-1" placeholder="Search: “fall centerpieces”, “dusty blue bouquet”…" maxLength={80} />
-        <button className="btn btn-secondary">Search</button>
+        <button className="btn-icon btn-icon-primary size-11" aria-label="Search" title="Search"><Search size={18} strokeWidth={2} aria-hidden /></button>
       </form>
 
       {!custom && (

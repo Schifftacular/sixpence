@@ -10,7 +10,7 @@ export function TaskEdit({ task, members }: {
   const { run, pending, error } = useAction(updateTask);
   const skip = useAction(setTaskStatus);
   return (
-    <Sheet label={<MoreHorizontal size={18} aria-label={`Edit ${task.title}`} />} title="Task" buttonClass="rounded-sm p-2 text-text-muted hover:bg-primary-soft">
+    <Sheet label={<MoreHorizontal size={18} aria-hidden />} ariaLabel={`Edit ${task.title}`} hint="Edit" title="Task" buttonClass="btn-icon btn-icon-quiet btn-icon-sm">
       {(close) => (
         <form className="flex flex-col gap-4" action={(fd) => run({
           taskId: task.id, title: String(fd.get("title") ?? ""), dueDate: (fd.get("due") as string) || null,

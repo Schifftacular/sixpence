@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T17:36:54.757162+00:00",
+  "generatedAt": "2026-12-08T00:00:00+00:00",
   "title": "Design System: Sixpence",
   "extensions": {
     "colorMeta": {
@@ -9,74 +9,104 @@
         "displayName": "Ink",
         "canonical": "#1E2430",
         "tonalRamp": [
-          "#08090c",
-          "#0d1016",
-          "#14171f",
-          "#1a1f29",
-          "#40454f",
-          "#787c83",
-          "#b0b2b7",
-          "#dddee0"
+          "#090b10",
+          "#202530",
+          "#3b4251",
+          "#596172",
+          "#7a8394",
+          "#9da5b5",
+          "#c3c9d5",
+          "#eceef3"
         ]
       },
-      "linen": {
+      "ink-soft": {
         "role": "neutral",
-        "displayName": "Linen",
-        "canonical": "#FAF6EF",
+        "displayName": "Ink Soft",
+        "canonical": "#3B4352",
         "tonalRamp": [
-          "#3e3e3c",
-          "#706f6c",
-          "#a2a09b",
-          "#d4d1cb",
-          "#fbf7f1",
-          "#fcfaf5",
-          "#fdfcf9",
-          "#fefefd"
-        ]
-      },
-      "card": {
-        "role": "neutral",
-        "displayName": "Card White",
-        "canonical": "#FFFFFF",
-        "tonalRamp": [
-          "#404040",
-          "#737373",
-          "#a6a6a6",
-          "#d9d9d9",
-          "#ffffff",
-          "#ffffff",
-          "#ffffff",
-          "#ffffff"
-        ]
-      },
-      "line": {
-        "role": "neutral",
-        "displayName": "Hairline",
-        "canonical": "#E6DFD3",
-        "tonalRamp": [
-          "#3a3835",
-          "#67645f",
-          "#969189",
-          "#c4beb3",
-          "#eae4da",
-          "#f0ece5",
-          "#f6f4f0",
-          "#fbfaf8"
+          "#080b11",
+          "#1f2531",
+          "#394253",
+          "#586274",
+          "#788396",
+          "#9ca5b8",
+          "#c2c9d7",
+          "#ebeff4"
         ]
       },
       "pewter": {
         "role": "neutral",
         "displayName": "Pewter",
-        "canonical": "#6B7079",
+        "canonical": "#535A68",
         "tonalRamp": [
-          "#1b1c1e",
-          "#303236",
-          "#46494f",
-          "#5b5f67",
-          "#81858d",
-          "#a6a9af",
-          "#cbcdd0",
-          "#e9eaeb"
+          "#090b10",
+          "#202530",
+          "#3b4251",
+          "#596172",
+          "#7a8394",
+          "#9da5b6",
+          "#c3c9d5",
+          "#eceef3"
+        ]
+      },
+      "linen": {
+        "role": "neutral",
+        "displayName": "Linen",
+        "canonical": "#F4EDDF",
+        "tonalRamp": [
+          "#0d0b07",
+          "#29241b",
+          "#484134",
+          "#676053",
+          "#898273",
+          "#aba497",
+          "#cec9bf",
+          "#f0eeea"
+        ]
+      },
+      "linen-deep": {
+        "role": "neutral",
+        "displayName": "Linen Deep",
+        "canonical": "#EBE2D0",
+        "tonalRamp": [
+          "#0e0b05",
+          "#2a2418",
+          "#494130",
+          "#69604e",
+          "#8b816e",
+          "#ada492",
+          "#cfc8bb",
+          "#f1eee9"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FFFCF5",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272520",
+          "#44423b",
+          "#64615a",
+          "#85827b",
+          "#a8a59e",
+          "#cbc9c4",
+          "#efeeec"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#D9CFBA",
+        "tonalRamp": [
+          "#0e0b05",
+          "#2b2416",
+          "#4a412d",
+          "#6a604b",
+          "#8c816b",
+          "#aea48f",
+          "#d0c8b9",
+          "#f1eee8"
         ]
       },
       "blue": {
@@ -84,14 +114,29 @@
         "displayName": "Something Blue",
         "canonical": "#3550C4",
         "tonalRamp": [
-          "#0d1431",
-          "#182458",
-          "#22347f",
-          "#2d44a7",
-          "#536acd",
-          "#8696dc",
-          "#b8c2ea",
-          "#e1e5f6"
+          "#020231",
+          "#0d0a72",
+          "#1c25ae",
+          "#334dd6",
+          "#4f73fe",
+          "#80a0fe",
+          "#b4c8fc",
+          "#e8eefe"
+        ]
+      },
+      "blue-hover": {
+        "role": "primary",
+        "displayName": "Something Blue, pressed",
+        "canonical": "#2B44AD",
+        "tonalRamp": [
+          "#02032f",
+          "#0c116c",
+          "#1b2ca6",
+          "#3451ce",
+          "#5176f6",
+          "#7fa0fe",
+          "#b3c8ff",
+          "#e8eefe"
         ]
       },
       "blue-soft": {
@@ -99,402 +144,672 @@
         "displayName": "Blue Wash",
         "canonical": "#DCE3FA",
         "tonalRamp": [
-          "#37393e",
-          "#636670",
-          "#8f94a2",
-          "#bbc1d4",
-          "#e1e7fb",
-          "#eaeefc",
-          "#f3f5fd",
-          "#fafbfe"
+          "#090b12",
+          "#202433",
+          "#3b4156",
+          "#5a6077",
+          "#7a8199",
+          "#9da4bb",
+          "#c3c9d9",
+          "#eceef5"
+        ]
+      },
+      "on-primary": {
+        "role": "neutral",
+        "displayName": "On Blue",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "stitch": {
+        "role": "primary",
+        "displayName": "Running Stitch",
+        "canonical": "rgb(53 80 196 / 0.5)",
+        "tonalRamp": [
+          "#020231",
+          "#0d0a72",
+          "#1c25ae",
+          "#334dd6",
+          "#4f73fe",
+          "#80a0fe",
+          "#b4c8fc",
+          "#e8eefe"
+        ]
+      },
+      "cloth": {
+        "role": "primary",
+        "displayName": "Bookcloth Blue",
+        "canonical": "#24379A",
+        "tonalRamp": [
+          "#03042d",
+          "#0e1369",
+          "#1f2ea1",
+          "#3852c9",
+          "#5676f0",
+          "#82a0fa",
+          "#b4c8fd",
+          "#e8eeff"
+        ]
+      },
+      "cloth-deep": {
+        "role": "primary",
+        "displayName": "Bookcloth Deep",
+        "canonical": "#1A2A7D",
+        "tonalRamp": [
+          "#030629",
+          "#0e1960",
+          "#213495",
+          "#3c57bc",
+          "#5a7ae3",
+          "#81a0fb",
+          "#b4c8fd",
+          "#e8eeff"
+        ]
+      },
+      "on-cloth": {
+        "role": "neutral",
+        "displayName": "Linen On Cloth",
+        "canonical": "#F4EDDF",
+        "tonalRamp": [
+          "#0d0b07",
+          "#29241b",
+          "#484134",
+          "#676053",
+          "#898273",
+          "#aba497",
+          "#cec9bf",
+          "#f0eeea"
+        ]
+      },
+      "on-cloth-muted": {
+        "role": "neutral",
+        "displayName": "Linen On Cloth, resting",
+        "canonical": "rgb(244 237 223 / 0.78)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#29241b",
+          "#484134",
+          "#676053",
+          "#898273",
+          "#aba497",
+          "#cec9bf",
+          "#f0eeea"
         ]
       },
       "brass": {
         "role": "secondary",
-        "displayName": "Charm Brass",
+        "displayName": "Brass",
         "canonical": "#C8902E",
         "tonalRamp": [
-          "#32240c",
-          "#5a4115",
-          "#825e1e",
-          "#aa7a27",
-          "#d0a14d",
-          "#debc82",
-          "#ecd8b6",
-          "#f7eee0"
+          "#150800",
+          "#352000",
+          "#583c06",
+          "#815801",
+          "#ad7600",
+          "#d49932",
+          "#ecc182",
+          "#fdecd3"
         ]
       },
       "brass-deep": {
         "role": "secondary",
-        "displayName": "Deep Brass",
+        "displayName": "Brass Deep (over plan)",
         "canonical": "#8A5F12",
         "tonalRamp": [
-          "#221804",
-          "#3e2b08",
-          "#5a3e0c",
-          "#75510f",
-          "#9c7736",
-          "#b99f71",
-          "#d6c7ac",
-          "#ede7db"
+          "#160800",
+          "#352000",
+          "#5a3b00",
+          "#825805",
+          "#aa771d",
+          "#cc9b53",
+          "#e6c392",
+          "#fbecd9"
+        ]
+      },
+      "brass-highlight": {
+        "role": "secondary",
+        "displayName": "Brass Highlight",
+        "canonical": "#F6DC9F",
+        "tonalRamp": [
+          "#130900",
+          "#302300",
+          "#533f03",
+          "#785d0e",
+          "#9b7f38",
+          "#bca264",
+          "#dac79c",
+          "#f5eedc"
+        ]
+      },
+      "over-plan-fill": {
+        "role": "secondary",
+        "displayName": "Brass Check",
+        "canonical": "#D9B36A",
+        "tonalRamp": [
+          "#140800",
+          "#332200",
+          "#553e05",
+          "#7d5b01",
+          "#a47b1a",
+          "#c69f52",
+          "#e1c591",
+          "#f9edd8"
+        ]
+      },
+      "manila": {
+        "role": "secondary",
+        "displayName": "Manila",
+        "canonical": "#F5E5C3",
+        "tonalRamp": [
+          "#100a02",
+          "#2e230a",
+          "#4f401e",
+          "#6f5f3c",
+          "#91805c",
+          "#b3a382",
+          "#d3c8b0",
+          "#f3eee4"
+        ]
+      },
+      "manila-edge": {
+        "role": "secondary",
+        "displayName": "Manila Edge",
+        "canonical": "#B08F53",
+        "tonalRamp": [
+          "#140800",
+          "#332100",
+          "#573d00",
+          "#7e5a02",
+          "#a17c33",
+          "#c29f60",
+          "#dfc69a",
+          "#f7eddb"
+        ]
+      },
+      "tag-flexible": {
+        "role": "secondary",
+        "displayName": "Flexible Stock",
+        "canonical": "#F1D394",
+        "tonalRamp": [
+          "#130900",
+          "#322200",
+          "#553e00",
+          "#7b5c03",
+          "#9e7d33",
+          "#bfa160",
+          "#dcc79a",
+          "#f6eedc"
         ]
       },
       "sage": {
         "role": "tertiary",
         "displayName": "Sage",
-        "canonical": "#4F7A5C",
+        "canonical": "#3F6A4D",
         "tonalRamp": [
-          "#141e17",
-          "#243729",
-          "#334f3c",
-          "#43684e",
-          "#698e74",
-          "#95af9d",
-          "#c1d0c6",
-          "#e5ebe7"
+          "#010f05",
+          "#062d17",
+          "#1b4e2e",
+          "#3b6e4d",
+          "#5c906d",
+          "#83b291",
+          "#b1d3bb",
+          "#e5f3e8"
         ]
       },
       "sage-soft": {
         "role": "tertiary",
         "displayName": "Sage Wash",
-        "canonical": "#E2EDE4",
+        "canonical": "#DCE8DD",
         "tonalRamp": [
-          "#383b39",
-          "#666b67",
-          "#939a94",
-          "#c0c9c2",
-          "#e6f0e8",
-          "#eef4ef",
-          "#f5f9f6",
-          "#fbfcfb"
+          "#080c09",
+          "#202720",
+          "#3a453b",
+          "#59655a",
+          "#7a867b",
+          "#9da99e",
+          "#c3ccc4",
+          "#ecefec"
         ]
       },
       "blush": {
         "role": "tertiary",
         "displayName": "Blush",
-        "canonical": "#F3D9CF",
+        "canonical": "#EBC6B8",
         "tonalRamp": [
-          "#3d3634",
-          "#6d625d",
-          "#9e8d87",
-          "#cfb8b0",
-          "#f5dfd6",
-          "#f8e8e2",
-          "#fbf2ee",
-          "#fdf9f8"
+          "#140804",
+          "#361e15",
+          "#5a382b",
+          "#7c5749",
+          "#9f7869",
+          "#c09c8e",
+          "#dec2b8",
+          "#f7ece7"
         ]
       },
       "clay": {
-        "role": "neutral",
-        "displayName": "Clay (errors only)",
-        "canonical": "#B5523B",
-        "tonalRamp": [
-          "#2d140f",
-          "#51251b",
-          "#763526",
-          "#9a4632",
-          "#c06c58",
-          "#d39789",
-          "#e5c2ba",
-          "#f4e5e2"
-        ]
-      },
-      "landing-cloth": {
-        "role": "primary",
-        "displayName": "Bookcloth Blue",
-        "canonical": "#24379A",
-        "tonalRamp": [
-          "#090e26",
-          "#101945",
-          "#172464",
-          "#1f2f83",
-          "#4555a9",
-          "#7c87c2",
-          "#b2b9dc",
-          "#dee1f0"
-        ]
-      },
-      "landing-cloth-deep": {
-        "role": "primary",
-        "displayName": "Deep Bookcloth",
-        "canonical": "#1A2A7D",
-        "tonalRamp": [
-          "#060a1f",
-          "#0c1338",
-          "#111b51",
-          "#16246a",
-          "#3c4a90",
-          "#767fb1",
-          "#afb4d2",
-          "#dddfec"
-        ]
-      },
-      "landing-linen": {
-        "role": "neutral",
-        "displayName": "Page Linen",
-        "canonical": "#F4EDDF",
-        "tonalRamp": [
-          "#3d3b38",
-          "#6e6b64",
-          "#9f9a91",
-          "#cfc9be",
-          "#f6f0e4",
-          "#f8f4ec",
-          "#fbf9f4",
-          "#fdfcfa"
-        ]
-      },
-      "landing-linen-deep": {
-        "role": "neutral",
-        "displayName": "Deep Page Linen",
-        "canonical": "#EBE2D0",
-        "tonalRamp": [
-          "#3b3834",
-          "#6a665e",
-          "#999387",
-          "#c8c0b1",
-          "#eee6d7",
-          "#f3eee3",
-          "#f8f5ef",
-          "#fcfbf8"
-        ]
-      },
-      "landing-ink-soft": {
-        "role": "neutral",
-        "displayName": "Soft Ink",
-        "canonical": "#3B4352",
-        "tonalRamp": [
-          "#0f1114",
-          "#1b1e25",
-          "#262c35",
-          "#323946",
-          "#585f6c",
-          "#898e97",
-          "#babdc2",
-          "#e2e3e5"
-        ]
-      },
-      "landing-muted": {
-        "role": "neutral",
-        "displayName": "Thread Grey",
-        "canonical": "#535A68",
-        "tonalRamp": [
-          "#15161a",
-          "#25282f",
-          "#363a44",
-          "#474c58",
-          "#6d737f",
-          "#989ca4",
-          "#c3c5ca",
-          "#e5e6e8"
-        ]
-      },
-      "landing-blue-hover": {
-        "role": "primary",
-        "displayName": "Pressed Blue",
-        "canonical": "#2B44AD",
-        "tonalRamp": [
-          "#0b112b",
-          "#131f4e",
-          "#1c2c70",
-          "#253a93",
-          "#4b60b9",
-          "#808fce",
-          "#b5bee2",
-          "#dfe3f3"
-        ]
-      },
-      "landing-blush": {
         "role": "tertiary",
-        "displayName": "Blush Ribbon",
-        "canonical": "#EBC6B8",
+        "displayName": "Clay",
+        "canonical": "#A8452F",
         "tonalRamp": [
-          "#3b322e",
-          "#6a5953",
-          "#998178",
-          "#c8a89c",
-          "#eecfc3",
-          "#f3ddd4",
-          "#f8ebe6",
-          "#fcf6f4"
+          "#210000",
+          "#490900",
+          "#791a03",
+          "#a73419",
+          "#ce583e",
+          "#f08168",
+          "#fcb5a4",
+          "#fee9e4"
         ]
       },
-      "landing-sage": {
-        "role": "tertiary",
-        "displayName": "Garden Sage",
-        "canonical": "#6E957A",
-        "tonalRamp": [
-          "#1c251e",
-          "#314337",
-          "#48614f",
-          "#5e7f68",
-          "#84a58e",
-          "#a8bfaf",
-          "#ccdad0",
-          "#e9efeb"
-        ]
-      },
-      "landing-check": {
-        "role": "tertiary",
-        "displayName": "Brass Check",
-        "canonical": "#D9B36A",
-        "tonalRamp": [
-          "#362d1a",
-          "#625130",
-          "#8d7445",
-          "#b8985a",
-          "#dfbe80",
-          "#e8d1a6",
-          "#f2e4cb",
-          "#f9f4e9"
-        ]
-      },
-      "landing-manila": {
+      "dark-bg": {
         "role": "neutral",
-        "displayName": "Manila",
-        "canonical": "#F5E5C3",
+        "displayName": "Lamplight Bg",
+        "canonical": "#171C2A",
         "tonalRamp": [
-          "#3d3931",
-          "#6e6758",
-          "#9f957f",
-          "#d0c3a6",
-          "#f6e9cc",
-          "#f9efdb",
-          "#fcf6ea",
-          "#fefbf6"
+          "#090b11",
+          "#202532",
+          "#3b4254",
+          "#596174",
+          "#7a8297",
+          "#9da5b8",
+          "#c3c9d7",
+          "#eceef4"
         ]
       },
-      "landing-manila-edge": {
+      "dark-bg-deep": {
         "role": "neutral",
-        "displayName": "Manila Edge",
-        "canonical": "#B08F53",
+        "displayName": "Lamplight Bg Deep",
+        "canonical": "#121623",
         "tonalRamp": [
-          "#2c2415",
-          "#4f4025",
-          "#725d36",
-          "#967a47",
-          "#bca06d",
-          "#d0bc98",
-          "#e3d8c3",
-          "#f3eee5"
+          "#090b11",
+          "#212531",
+          "#3c4153",
+          "#5a6173",
+          "#7b8295",
+          "#9ea5b7",
+          "#c4c9d7",
+          "#eceef4"
         ]
       },
-      "landing-tag-flexible": {
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Lamplight Surface",
+        "canonical": "#20263A",
+        "tonalRamp": [
+          "#080b13",
+          "#1f2436",
+          "#394159",
+          "#58607b",
+          "#78819d",
+          "#9ba4bf",
+          "#c2c9dc",
+          "#ebeef6"
+        ]
+      },
+      "dark-border": {
+        "role": "neutral",
+        "displayName": "Lamplight Border",
+        "canonical": "#353D55",
+        "tonalRamp": [
+          "#080b14",
+          "#1e2438",
+          "#38415c",
+          "#56607e",
+          "#7781a1",
+          "#9aa4c2",
+          "#c1c9df",
+          "#ebeef7"
+        ]
+      },
+      "dark-text": {
+        "role": "neutral",
+        "displayName": "Lamplight Text",
+        "canonical": "#F1EADB",
+        "tonalRamp": [
+          "#0d0b06",
+          "#29251b",
+          "#484133",
+          "#676052",
+          "#898272",
+          "#aba496",
+          "#cec9be",
+          "#f0eeea"
+        ]
+      },
+      "dark-text-soft": {
+        "role": "neutral",
+        "displayName": "Lamplight Text Soft",
+        "canonical": "#D5CFC2",
+        "tonalRamp": [
+          "#0d0b07",
+          "#29251c",
+          "#474135",
+          "#676153",
+          "#888274",
+          "#aaa497",
+          "#cdc9bf",
+          "#f0eeea"
+        ]
+      },
+      "dark-text-muted": {
+        "role": "neutral",
+        "displayName": "Lamplight Text Muted",
+        "canonical": "#A6ACBA",
+        "tonalRamp": [
+          "#090b10",
+          "#21252e",
+          "#3c424f",
+          "#5b6170",
+          "#7c8292",
+          "#9fa5b3",
+          "#c4c9d4",
+          "#eceef3"
+        ]
+      },
+      "dark-primary": {
+        "role": "primary",
+        "displayName": "Lamplight Primary",
+        "canonical": "#9DAEF5",
+        "tonalRamp": [
+          "#060821",
+          "#181e51",
+          "#2f397f",
+          "#4c5aa4",
+          "#6c7cca",
+          "#8fa0e9",
+          "#b9c6fc",
+          "#e9eefe"
+        ]
+      },
+      "dark-primary-hover": {
+        "role": "primary",
+        "displayName": "Lamplight Primary Hover",
+        "canonical": "#B4C1F8",
+        "tonalRamp": [
+          "#07091c",
+          "#1b2146",
+          "#343d71",
+          "#525d95",
+          "#727eb9",
+          "#95a2d9",
+          "#bdc7f0",
+          "#e9eeff"
+        ]
+      },
+      "dark-on-primary": {
+        "role": "neutral",
+        "displayName": "Lamplight On Primary",
+        "canonical": "#121623",
+        "tonalRamp": [
+          "#090b11",
+          "#212531",
+          "#3c4153",
+          "#5a6173",
+          "#7b8295",
+          "#9ea5b7",
+          "#c4c9d7",
+          "#eceef4"
+        ]
+      },
+      "dark-primary-soft": {
+        "role": "primary",
+        "displayName": "Lamplight Primary Soft",
+        "canonical": "#2A3460",
+        "tonalRamp": [
+          "#06091c",
+          "#1a2146",
+          "#323d71",
+          "#4f5d94",
+          "#6f7fb9",
+          "#93a2d9",
+          "#bcc8f0",
+          "#e9eeff"
+        ]
+      },
+      "dark-stitch": {
+        "role": "primary",
+        "displayName": "Lamplight Stitch",
+        "canonical": "rgb(157 174 245 / 0.5)",
+        "tonalRamp": [
+          "#060821",
+          "#181e51",
+          "#2f397f",
+          "#4c5aa4",
+          "#6c7cca",
+          "#8fa0e9",
+          "#b9c6fc",
+          "#e9eefe"
+        ]
+      },
+      "dark-cloth": {
+        "role": "primary",
+        "displayName": "Lamplight Cloth",
+        "canonical": "#1A2670",
+        "tonalRamp": [
+          "#040726",
+          "#121b5b",
+          "#26368d",
+          "#4258b3",
+          "#617bda",
+          "#85a0f8",
+          "#b6c8fc",
+          "#e8eefe"
+        ]
+      },
+      "dark-cloth-deep": {
+        "role": "primary",
+        "displayName": "Lamplight Cloth Deep",
+        "canonical": "#131C55",
+        "tonalRamp": [
+          "#050821",
+          "#151f51",
+          "#2b3b7f",
+          "#485ba4",
+          "#677dc9",
+          "#8ba1e9",
+          "#b6c7fc",
+          "#e8eefe"
+        ]
+      },
+      "dark-accent": {
         "role": "secondary",
-        "displayName": "Still-Flexible Tag",
-        "canonical": "#F1D394",
+        "displayName": "Lamplight Accent",
+        "canonical": "#E2B25A",
         "tonalRamp": [
-          "#3c3525",
-          "#6c5f43",
-          "#9d8960",
-          "#cdb37e",
-          "#f3daa4",
-          "#f7e5bf",
-          "#faf0da",
-          "#fdf8ef"
+          "#150800",
+          "#332200",
+          "#573d04",
+          "#7f5a00",
+          "#a77917",
+          "#cd9c3d",
+          "#e7c486",
+          "#fbedd5"
+        ]
+      },
+      "dark-over-plan-fill": {
+        "role": "secondary",
+        "displayName": "Lamplight Over Plan Fill",
+        "canonical": "#B88A3A",
+        "tonalRamp": [
+          "#150800",
+          "#342100",
+          "#583c05",
+          "#815900",
+          "#a97818",
+          "#cc9c48",
+          "#e7c38c",
+          "#fbecd7"
+        ]
+      },
+      "dark-success": {
+        "role": "tertiary",
+        "displayName": "Lamplight Success",
+        "canonical": "#8DBB99",
+        "tonalRamp": [
+          "#010f05",
+          "#062d16",
+          "#1a4e2d",
+          "#3b6e4b",
+          "#5c906b",
+          "#83b38f",
+          "#b1d3b9",
+          "#e5f3e8"
+        ]
+      },
+      "dark-success-soft": {
+        "role": "tertiary",
+        "displayName": "Lamplight Success Soft",
+        "canonical": "#1F2E25",
+        "tonalRamp": [
+          "#070d09",
+          "#1c2921",
+          "#35473c",
+          "#53675b",
+          "#74887b",
+          "#98ab9f",
+          "#bfcdc4",
+          "#eaf0ec"
+        ]
+      },
+      "dark-danger": {
+        "role": "tertiary",
+        "displayName": "Lamplight Danger",
+        "canonical": "#E58C74",
+        "tonalRamp": [
+          "#1e0100",
+          "#480b00",
+          "#781d00",
+          "#9e3f26",
+          "#c46248",
+          "#e58970",
+          "#fbb6a3",
+          "#ffe9e3"
         ]
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "App Display",
-        "purpose": "App headings (Fraunces)."
+        "displayName": "Display",
+        "purpose": "Landing headlines only. Heavy, condensed (width 78)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The one page title on every app screen."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings and sheet titles (width 88)."
       },
       "body": {
-        "displayName": "App Body",
-        "purpose": "App UI text (Inter)."
+        "displayName": "Body",
+        "purpose": "UI text and prose at normal width."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Button and pill text, sentence case."
       },
       "label": {
-        "displayName": "App Label",
-        "purpose": "App labels and small UI."
+        "displayName": "Label",
+        "purpose": "Typewriter label naming a field; also the text of a tag."
       },
-      "landing-display": {
-        "displayName": "Landing Display",
-        "purpose": "The one hero headline."
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Uppercase typed line on a tag, above a figure, or naming a group of rows. Never above a heading."
       },
-      "landing-headline": {
-        "displayName": "Landing Headline",
-        "purpose": "One per spread."
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Counts, dates and money, tabular."
       },
-      "landing-lede": {
-        "displayName": "Landing Lede",
-        "purpose": "Hero lede, max 34ch."
-      },
-      "landing-body": {
-        "displayName": "Landing Body",
-        "purpose": "Spread body copy, max 46ch."
-      },
-      "landing-tag": {
-        "displayName": "Tag",
-        "purpose": "Every landing number, on manila tags."
-      },
-      "landing-label": {
-        "displayName": "Typewriter Label",
-        "purpose": "Field labels and card captions (uppercase). Never a kicker."
+      "figure-hero": {
+        "displayName": "Hero Figure",
+        "purpose": "The single large money figure on a view."
       }
     },
     "shadows": [
       {
-        "name": "float",
-        "value": "0 8px 24px rgba(30,36,48,.10)",
-        "purpose": "App raised cards."
+        "name": "shadow-paper",
+        "value": "0 1px 2px rgb(30 36 48 / 0.14), 0 4px 10px rgb(30 36 48 / 0.07)",
+        "purpose": "Every sheet lying on the page. Dark theme: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 10px rgb(0 0 0 / 0.25)."
       },
       {
-        "name": "landing-book",
-        "value": "0 24px 60px rgb(0 0 0 / .35)",
-        "purpose": "Spreads on the cloth."
+        "name": "shadow-float",
+        "value": "0 6px 14px rgb(30 36 48 / 0.18), 0 1px 2px rgb(30 36 48 / 0.22)",
+        "purpose": "Menus; landing swatches and prints."
       },
       {
-        "name": "landing-gutter",
-        "value": "inset 30px 0 40px -30px rgb(30 36 48 / .35)",
-        "purpose": "The fold (mirrored on the left page)."
+        "name": "shadow-book",
+        "value": "0 24px 60px rgb(0 0 0 / 0.35)",
+        "purpose": "The leaf on the cover, landing spreads, dialogs."
       },
       {
-        "name": "landing-swatch",
-        "value": "0 6px 14px rgb(30 36 48 / .18), 0 1px 2px rgb(30 36 48 / .22)",
-        "purpose": "Swatches, chip cards, prints."
+        "name": "shadow-primary",
+        "value": "0 8px 20px rgb(53 80 196 / 0.28)",
+        "purpose": "Under the primary button and primary round button only. Dark theme: 0 8px 20px rgb(0 0 0 / 0.35)."
       },
       {
-        "name": "landing-tag",
-        "value": "0 4px 10px rgb(30 36 48 / .18)",
-        "purpose": "Manila tags."
+        "name": "tag-small",
+        "value": "0 1px 2px rgb(30 36 48 / 0.18)",
+        "purpose": "Small punched tags."
       },
       {
-        "name": "landing-pin",
-        "value": "0 3px 4px rgb(0 0 0 / .3)",
-        "purpose": "Brass pin heads."
+        "name": "tag-large",
+        "value": "0 4px 10px rgb(30 36 48 / 0.18)",
+        "purpose": "Big tags."
       },
       {
-        "name": "landing-primary-lift",
-        "value": "0 8px 20px rgb(53 80 196 / .28)",
-        "purpose": "Landing primary CTA only."
+        "name": "band",
+        "value": "0 2px 6px rgb(30 36 48 / 0.22)",
+        "purpose": "Under the cloth band."
+      },
+      {
+        "name": "pin",
+        "value": "0 3px 4px rgb(0 0 0 / 0.3)",
+        "purpose": "Under a brass pin."
       }
     ],
     "motion": [
       {
         "name": "ease",
         "value": "cubic-bezier(0.2, 0.7, 0.2, 1)",
-        "purpose": "App default easing (--ease); also the tag swing."
+        "purpose": "Default easing for every state change."
       },
       {
         "name": "dur-fast",
         "value": "150ms",
-        "purpose": "Hover/press transitions, app and landing."
+        "purpose": "Hover, press, focus, check."
       },
       {
         "name": "dur",
         "value": "250ms",
-        "purpose": "App state transitions."
+        "purpose": "Larger moves."
+      },
+      {
+        "name": "press",
+        "value": "translateY(1px)",
+        "purpose": "Buttons move down 1px when pressed."
       },
       {
         "name": "landing-settle",
         "value": "900ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Items settle onto pins once on load (fade, 14px drop, 2px blur), staggered."
+        "purpose": "Landing swatches settle onto their pins once on load."
       },
       {
         "name": "landing-swing",
         "value": "700ms cubic-bezier(0.2, 0.7, 0.2, 1)",
-        "purpose": "Tags swing when a guest count re-prices them. Off under reduced motion."
+        "purpose": "A landing tag swings once when its price changes."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation: none; transition: none",
+        "purpose": "prefers-reduced-motion removes every animation and transition."
       }
     ],
     "breakpoints": [
@@ -503,125 +818,240 @@
         "value": "560px"
       },
       {
-        "name": "landing-nav",
+        "name": "sm",
         "value": "640px"
       },
       {
         "name": "landing-spread",
         "value": "900px"
+      },
+      {
+        "name": "lg (book leaf)",
+        "value": "1024px"
       }
-    ]
+    ],
+    "textures": [
+      {
+        "name": "linen-weave",
+        "value": "repeating-linear-gradient(0deg, rgb(30 36 48 / 0.035) 0 1px, transparent 1px 2px), repeating-linear-gradient(90deg, rgb(30 36 48 / 0.03) 0 1px, transparent 1px 2px)",
+        "purpose": "The page. Dark theme weave: rgb(255 255 255 / 0.025) and rgb(0 0 0 / 0.12)."
+      },
+      {
+        "name": "cloth-weave",
+        "value": "repeating-linear-gradient(0deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.09) 0 1px, transparent 1px 3px)",
+        "purpose": "The cover: band, ground, landing frame."
+      },
+      {
+        "name": "twill",
+        "value": "repeating-linear-gradient(45deg, rgb(255 255 255 / 0.13) 0 2px, transparent 2px 6px)",
+        "purpose": "The committed ribbon and the blue swatch."
+      }
+    ],
+    "icons": {
+      "library": "Lucide",
+      "strokeWidth": 1.75,
+      "sizes": "14px beside a value, 16px in tabs and menus, up to 22px in pick lists",
+      "rule": "Every symbol keeps a spoken name (screen-reader text or aria-label)."
+    }
   },
   "components": [
     {
-      "name": "Landing Primary Button",
+      "name": "Primary Button",
       "kind": "button",
-      "refersTo": "landing-button-primary",
-      "description": "The landing's one call to action (Start our plan).",
+      "refersTo": "button-primary",
+      "description": "The one main action on a view. Blue pill with the blue cast shadow.",
       "html": "<button class=\"ds-btn-primary\">Start our plan</button>",
-      "css": ".ds-btn-primary{min-height:54px;padding:0 40px;border:0;border-radius:999px;background:#3550c4;color:#fff;font:650 18px 'Bricolage Grotesque', system-ui, sans-serif;cursor:pointer;box-shadow:0 8px 20px rgb(53 80 196 / .28);transition:background-color 150ms ease-out,transform 150ms ease-out}.ds-btn-primary:hover{background:#2b44ad}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:3px solid #c8902e;outline-offset:3px}"
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0 1.25rem; border: 0; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 600; font-size: 0.9375rem; line-height: 1; white-space: nowrap; box-shadow: var(--shadow-primary); cursor: pointer; transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); } .ds-btn-primary:hover { background: var(--primary-hover); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }"
     },
     {
-      "name": "Landing Outline Button",
+      "name": "Secondary Button",
       "kind": "button",
-      "refersTo": "landing-button-outline",
-      "description": "Sign in, on the linen page.",
-      "html": "<button class=\"ds-btn-outline\">Sign in</button>",
-      "css": ".ds-btn-outline{min-height:40px;padding:0 16px;border:1.5px solid #1e2430;border-radius:999px;background:transparent;color:#1e2430;font:500 15px 'Bricolage Grotesque', system-ui, sans-serif;cursor:pointer;transition:background-color 150ms ease-out,color 150ms ease-out}.ds-btn-outline:hover{background:#1e2430;color:#f4eddf}.ds-btn-outline:focus-visible{outline:3px solid #c8902e;outline-offset:3px}"
+      "refersTo": "button-secondary",
+      "description": "Any other action. Ink outline that inverts on hover.",
+      "html": "<button class=\"ds-btn-secondary\">Change total</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1.25rem; border: 1.5px solid var(--text); border-radius: 999px; background: transparent; color: var(--text); font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 600; font-size: 0.9375rem; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); } .ds-btn-secondary:hover { background: var(--text); color: var(--bg); } .ds-btn-secondary:active { transform: translateY(1px); } .ds-btn-secondary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }"
     },
     {
-      "name": "Underline Field",
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "A link-weight action. Blue text; hover underlines in brass.",
+      "html": "<button class=\"ds-btn-quiet\">What if we invite more or fewer guests?</button>",
+      "css": ".ds-btn-quiet { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 36px; padding: 0; border: 0; background: transparent; color: var(--primary); font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 600; font-size: 0.9375rem; line-height: 1; cursor: pointer; text-underline-offset: 4px; } .ds-btn-quiet:hover { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; } .ds-btn-quiet:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Done Ring",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "An action still to do rests as an empty ring; the check appears on hover, focus or press and the ring turns sage.",
+      "html": "<button class=\"ds-ring\" aria-label=\"Mark paid\" title=\"Mark paid\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></button>",
+      "css": ".ds-ring { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 1.5px solid var(--text); background: transparent; color: var(--text); cursor: pointer; transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); } .ds-ring svg { opacity: 0; transition: opacity 120ms ease-out; } .ds-ring:hover svg, .ds-ring:focus-visible svg, .ds-ring:active svg { opacity: 1; } .ds-ring:hover { background: var(--success); border-color: var(--success); color: #fff; } .ds-ring:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Field",
       "kind": "input",
-      "refersTo": "landing-field",
-      "description": "Start-form field: typewriter label, underline input.",
-      "html": "<label class=\"ds-field\"><span>Guests, roughly</span><input value=\"117\" inputmode=\"numeric\"></label>",
-      "css": ".ds-field{display:block;width:180px;background:#fff;padding:12px}.ds-field span{display:block;margin-bottom:6px;font:12px 'Courier Prime', ui-monospace, monospace;letter-spacing:.08em;text-transform:uppercase;color:#535a68}.ds-field input{width:100%;min-height:40px;padding:4px 0 6px;border:0;border-bottom:1.5px solid #1e2430;background:transparent;color:#1e2430;font:500 17px 'Bricolage Grotesque', system-ui, sans-serif;font-variant-numeric:tabular-nums;caret-color:#3550c4}.ds-field input:focus{outline:none;border-bottom-color:#3550c4;box-shadow:0 2px 0 #3550c4}"
+      "refersTo": "input",
+      "description": "A ruled line to write on, with its typed label. Focus doubles the rule in blue.",
+      "html": "<label class=\"ds-label\" for=\"ds-f\">Guests</label><input id=\"ds-f\" class=\"ds-input\" placeholder=\"About 110\">",
+      "css": ".ds-label { display: block; margin-bottom: 0.375rem; font-family: var(--font-courier), 'Courier Prime', ui-monospace, monospace; font-size: 0.8125rem; color: var(--text-soft); } .ds-input { width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border-radius: 3px 3px 0 0; border: 1px solid var(--border); border-bottom: 1.5px solid var(--text); background: color-mix(in srgb, var(--bg) 45%, var(--surface)); color: var(--text); font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif; font-size: 1rem; caret-color: var(--primary); transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); } .ds-input::placeholder { color: color-mix(in srgb, var(--text-muted) 88%, var(--surface)); } .ds-input:focus { outline: none; border-bottom-color: var(--primary); box-shadow: 0 2px 0 var(--primary); }"
     },
     {
-      "name": "Navigation",
-      "kind": "nav",
-      "description": "Logo left, ink links with brass hover underline.",
-      "html": "<nav class=\"ds-nav\"><b>sixpence</b><a href=\"#\">How it works</a><a href=\"#\">Why it's free</a></nav>",
-      "css": ".ds-nav{display:flex;gap:20px;align-items:center;padding:16px;background:#f4eddf;font:500 15px 'Bricolage Grotesque', system-ui, sans-serif;color:#1e2430}.ds-nav b{margin-right:auto}.ds-nav a{color:#1e2430;text-decoration:none;text-underline-offset:5px}.ds-nav a:hover{text-decoration:underline;text-decoration-color:#c8902e;text-decoration-thickness:2px}.ds-nav a:focus-visible{outline:3px solid #c8902e;outline-offset:3px}"
+      "name": "Checkbox",
+      "kind": "input",
+      "refersTo": "checkbox",
+      "description": "A task is a square box you tick with a pen.",
+      "html": "<label class=\"ds-task\"><input type=\"checkbox\" class=\"ds-check\"> Find your wedding attire</label>",
+      "css": ".ds-task { display: inline-flex; align-items: center; gap: 0.625rem; font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif; color: var(--text); } .ds-check { appearance: none; flex: none; display: inline-grid; place-content: center; width: 22px; height: 22px; margin: 0; border: 1.5px solid var(--text); border-radius: 4px; background: var(--surface); cursor: pointer; transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); } .ds-check::after { content: ''; width: 11px; height: 6px; margin-top: -2px; border-left: 2.5px solid var(--on-primary); border-bottom: 2.5px solid var(--on-primary); rotate: -45deg; scale: 0; transition: scale var(--dur-fast) var(--ease); } .ds-check:checked { background: var(--primary); border-color: var(--primary); } .ds-check:checked::after { scale: 1; } .ds-check:hover { border-color: var(--primary); } .ds-check:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }"
     },
     {
-      "name": "Manila Tag",
+      "name": "Punched Tag",
       "kind": "chip",
-      "refersTo": "landing-tag",
-      "description": "Price/tool tag: title, typewriter amount, source.",
-      "html": "<div class=\"ds-tag\"><b>Florists</b><span>$1,550 – $4,100</span><small>National range, your size</small></div>",
-      "css": ".ds-tag{position:relative;display:inline-block;padding:11px 16px 12px 28px;background:#f5e5c3;border-radius:3px 9px 9px 3px;box-shadow:0 4px 10px rgb(30 36 48 / .18);font:14px/1.35 'Courier Prime', ui-monospace, monospace;color:#1e2430;font-variant-numeric:tabular-nums;rotate:-2deg}.ds-tag::before{content:'';position:absolute;left:9px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#f4eddf;box-shadow:inset 0 0 0 1.5px #b08f53}.ds-tag b{display:block;font-size:17px}.ds-tag span{display:block;font-size:18px;font-weight:700}.ds-tag small{display:block;font-size:12px;color:#535a68}"
+      "refersTo": "tag",
+      "description": "Manila, punched, typed. Money and status only; never a button.",
+      "html": "<span class=\"ds-tag\">$600</span> <span class=\"ds-tag ds-tag-success\">Accepted</span> <span class=\"ds-tag ds-tag-brass\">estimate</span> <span class=\"ds-tag ds-tag-muted\">Not booked</span>",
+      "css": ".ds-tag { position: relative; display: inline-flex; align-items: center; gap: 0.375rem; min-height: 26px; padding: 1px 0.625rem 0 1.25rem; border-radius: 2px 7px 7px 2px; font-family: var(--font-courier), 'Courier Prime', ui-monospace, monospace; font-size: 0.8125rem; line-height: 1.2; background: var(--tag); color: var(--on-tag); white-space: nowrap; box-shadow: 0 1px 2px rgb(30 36 48 / 0.18); font-variant-numeric: tabular-nums; } .ds-tag::before { content: ''; position: absolute; left: 6px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1.25px var(--tag-edge); } .ds-tag-muted { background: var(--bg-deep); color: var(--text-soft); } .ds-tag-success { background: var(--success-soft); color: var(--success); } .ds-tag-brass { background: var(--tag-flexible); color: var(--on-tag); }"
     },
     {
-      "name": "Pinned Swatch",
+      "name": "Big Tag",
       "kind": "custom",
-      "description": "Pinked blue twill swatch held by a brass pin.",
-      "html": "<div class=\"ds-swatch\"><i class=\"ds-pin\"></i><div class=\"ds-fabric\"></div></div>",
-      "css": ".ds-swatch{position:relative;width:200px;padding-top:6px;rotate:-1.5deg}.ds-fabric{height:110px;background-color:#3550c4;background-image:repeating-linear-gradient(45deg,rgb(255 255 255 / .13) 0 2px,transparent 2px 6px);box-shadow:0 6px 14px rgb(30 36 48 / .18);-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x}.ds-pin{position:absolute;z-index:2;left:30%;top:0;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6dc9f,#c8902e 55%,#7d5612);box-shadow:0 3px 4px rgb(0 0 0 / .3)}"
+      "refersTo": "tag-lg",
+      "description": "A headline money figure with its caption typed above. The flexible stock marks what is still yours to decide.",
+      "html": "<span class=\"ds-tag-lg\"><span class=\"ds-tag-cap\">Committed</span><b>$23,880</b></span> <span class=\"ds-tag-lg ds-tag-flex\"><span class=\"ds-tag-cap\">Still flexible</span><b>$8,120</b></span>",
+      "css": ".ds-tag-lg { position: relative; display: inline-block; padding: 0.625rem 1rem 0.625rem 1.75rem; border-radius: 3px 9px 9px 3px; background: var(--tag); color: var(--on-tag); font-family: var(--font-courier), 'Courier Prime', ui-monospace, monospace; box-shadow: 0 4px 10px rgb(30 36 48 / 0.18); font-variant-numeric: tabular-nums; line-height: 1.25; } .ds-tag-lg::before { content: ''; position: absolute; left: 9px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--tag-edge); } .ds-tag-flex { background: var(--tag-flexible); } .ds-tag-cap { display: block; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; } .ds-tag-lg b { display: block; font-size: 1.125rem; font-weight: 700; }"
     },
     {
-      "name": "Stitched Start Card",
+      "name": "Toggle Pill",
+      "kind": "chip",
+      "refersTo": "toggle-pill",
+      "description": "Filters and toggles act, so they are plain pills. Selected fills ink.",
+      "html": "<button class=\"ds-pill\" aria-pressed=\"true\">Everything</button> <button class=\"ds-pill\" aria-pressed=\"false\">You loved</button>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 36px; padding: 0 0.875rem; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif; font-size: 0.8125rem; font-weight: 500; cursor: pointer; transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); } .ds-pill:hover { border-color: var(--text); } .ds-pill[aria-pressed='true'] { background: var(--text); border-color: var(--text); color: var(--bg); } .ds-pill:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Pinned Slip",
       "kind": "card",
-      "refersTo": "landing-start-form",
-      "description": "White card with a blue running-stitch border.",
-      "html": "<div class=\"ds-card\">Leave anything blank. We'll use typical numbers until you know.</div>",
-      "css": ".ds-card{max-width:320px;padding:18px;background:#fff;border:2px dashed rgb(53 80 196 / .5);border-radius:14px;font:14px 'Courier Prime', ui-monospace, monospace;color:#535a68}"
+      "refersTo": "card",
+      "description": "A sheet of paper on the page, held by a brass pin. Used for the next things to do.",
+      "html": "<div class=\"ds-slip\"><div><div class=\"ds-slip-t\">Florist deposit</div><span class=\"ds-meta\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/></svg>Dec 13</span></div><span class=\"ds-amt\">$600</span></div>",
+      "css": ".ds-slip { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 360px; padding: 1rem 1.125rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--shadow-paper); color: var(--text); font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif; } .ds-slip::before { content: ''; position: absolute; z-index: 1; left: 18px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #F6DC9F, var(--color-brass) 55%, #7D5612); box-shadow: 0 3px 4px rgb(0 0 0 / 0.3); } .ds-slip-t { font-weight: 600; } .ds-meta { display: inline-flex; align-items: center; gap: 0.3125rem; font-family: var(--font-courier), 'Courier Prime', ui-monospace, monospace; font-size: 0.875rem; color: var(--text-soft); } .ds-meta svg { color: var(--text-muted); } .ds-amt { font-family: var(--font-courier), 'Courier Prime', ui-monospace, monospace; font-weight: 700; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Stitched Panel",
+      "kind": "card",
+      "refersTo": "stitched",
+      "description": "Anything the couple fills in or adds to: blue running stitch, no shadow.",
+      "html": "<div class=\"ds-stitched\">Type a household or paste a list.</div>",
+      "css": ".ds-stitched { max-width: 360px; padding: 1rem 1.125rem; border: 2px dashed var(--stitch); border-radius: 10px; background: var(--surface); color: var(--text-soft); font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif; }"
+    },
+    {
+      "name": "Ribbon",
+      "kind": "custom",
+      "refersTo": "ribbon-fill",
+      "description": "Budget bars are cut ribbon with a fishtail end: blue twill for committed, sage dot for paid, brass check for over plan. Never red.",
+      "html": "<div class=\"ds-track\"><div class=\"ds-fill\" style=\"width:62%\"></div></div><div class=\"ds-track\"><div class=\"ds-fill ds-fill-paid\" style=\"width:28%\"></div></div><div class=\"ds-track\"><div class=\"ds-fill ds-fill-over\" style=\"width:88%\"></div></div>",
+      "css": ".ds-track { position: relative; height: 14px; margin-bottom: 10px; max-width: 420px; background: color-mix(in srgb, var(--border) 55%, transparent); overflow: hidden; } .ds-fill { position: absolute; top: 0; bottom: 0; left: 0; background-color: var(--primary); background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.13) 0 2px, transparent 2px 6px); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 50%, 100% 100%, 0 100%); } .ds-fill-over { background-color: var(--over-plan-fill); background-image: repeating-linear-gradient(0deg, rgb(120 80 10 / 0.18) 0 1px, transparent 1px 5px), repeating-linear-gradient(90deg, rgb(120 80 10 / 0.14) 0 1px, transparent 1px 5px); } .ds-fill-paid { background-color: var(--success); background-image: radial-gradient(rgb(255 255 255 / 0.28) 1px, transparent 1.4px); background-size: 7px 7px; }"
+    },
+    {
+      "name": "Cloth Band",
+      "kind": "nav",
+      "refersTo": "cloth-band",
+      "description": "The bookcloth band that binds the top of every screen: places in linen type, the current one a linen pill, a stitch along the lower edge.",
+      "html": "<nav class=\"ds-band\"><a class=\"ds-place\" href=\"#\">Home</a><a class=\"ds-place\" href=\"#\" aria-current=\"page\">Plan</a><a class=\"ds-place\" href=\"#\">Explore</a></nav>",
+      "css": ".ds-band { position: relative; display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 12px; color: var(--on-cloth); background-color: var(--cloth); background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.09) 0 1px, transparent 1px 3px); box-shadow: 0 2px 6px rgb(30 36 48 / 0.22); font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif; } .ds-band::after { content: ''; position: absolute; left: 0; right: 0; bottom: 3px; border-bottom: 2px dashed rgb(244 237 223 / 0.4); pointer-events: none; } .ds-place { padding: 6px 12px; border-radius: 999px; font-size: 0.95rem; font-weight: 600; color: var(--on-cloth-muted); text-decoration: none; transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); } .ds-place:hover { background: rgb(255 255 255 / 0.1); color: var(--on-cloth); } .ds-place[aria-current='page'] { background: var(--on-cloth); color: #1E2430; } .ds-place:focus-visible { outline: 3px solid #F6DC9F; outline-offset: 2px; }"
     }
   ],
   "narrative": {
     "northStar": "The Sample Book",
-    "overview": "Sixpence has one base system and one surface extension. The **base system** is the app's: warm linen ground, ink text, \"something blue\" (#3550C4) as the one action color, brass for \"over plan\" and accents, Fraunces display over Inter UI, soft rounded cards (10 to 16px) with a single float shadow. Every app screen uses only these tokens (`src/styles/tokens.css`). Money is never shown in red.\n\nThe **marketing landing page** (`/`, `src/app/page.tsx`, `src/components/landing/`) extends that base into a bridal-shop sample book: deep blue bookcloth frames open linen pages edged with a blue running stitch; real tools and real prices appear as pinked fabric swatches held by brass dressmaker pins, each carrying a manila tag on a string set in a typewriter face. Its tokens live only on `.lp-root` and must not leak into the app. It shares the logo (supplied outlines, never retyped), ink, blue and brass with the base. New app surfaces inherit the base system, not the sample book; a new marketing surface may adopt the sample book.\n\nThe mood is bold and playful but honest: every swatch is a real tool or a real figure with its source on the tag.",
+    "overview": "Sixpence is one object: a bridal-shop sample book bound in \"something blue\" bookcloth. The landing page opens the book and lets a couple flip through it; the signed-in app is the same book in working use, the one they write in. A woven blue cloth band binds the top of every screen and carries the navigation in linen type. Below it lies a woven linen page. Sheets of cream paper lie on the page with nearly square corners and a short ink shadow, some held by a brass pin. Anything the couple fills in is edged with a blue running stitch. Every count, date and money figure is typed in Courier Prime, and the figures that matter most are manila tags with a punched hole.\n\nThere is one system for the landing and the app. The landing (classes prefixed `lp-`, `src/components/landing/landing.css`) adds the showpieces that only a persuading page needs: the two-page spread, pinked fabric swatches, tags on string, the care label. The app kit (`src/app/globals.css`) is the same materials at working size. Both draw the same cloth, linen, stitch, brass and manila from `src/styles/tokens.css`, and the dark theme is the same book by lamplight: indigo cloth, dusk pages, and tags that stay manila because they are objects.\n\nThe system refuses the wedding-app default of white rounded cards floating on cream under a serif title. It is bold and tactile without being loud about money: heavy condensed headings, plain ink text, calm figures, and no alarm colour anywhere near a price.\n\nTwo surfaces stand outside this world on purpose. The couple's public wedding website keeps its own themes. Table Studio and Attire Studio keep their own dark 3D stages; only their controls borrow from the kit.",
     "keyCharacteristics": [
-      "Base: linen, ink, one blue action color, brass for over-plan, Fraunces + Inter.",
-      "Landing: bookcloth frame, woven linen pages, running-stitch borders, pinned swatches, manila tags.",
-      "Every number on the landing sits in Courier Prime with tabular figures.",
-      "Heavy, condensed Bricolage Grotesque headlines; blue picks out the key phrase."
+      "One book: cloth band, linen page, paper sheets, on every screen from landing to settings.",
+      "Woven texture on cloth and linen, made from two 1px repeating gradients, never an image.",
+      "Blue running stitch (2px dashed) marks what the couple fills in.",
+      "Courier Prime for every count, date and amount; Bricolage Grotesque for everything else.",
+      "Manila punched tags for money and status; plain pills for names, filters and anything that acts.",
+      "Brass is hardware, sage is done, clay is destructive, money is never red.",
+      "Repeated words (date, place, guests, back, add, done) are Lucide symbols at 1.75 stroke, each with a spoken name."
     ],
     "rules": [
       {
-        "name": "The No Red Money Rule",
-        "body": "Over-plan is brass, in every system. Clay never touches an amount.",
+        "name": "The Hardware Rule",
+        "body": "Brass is metal, not paint. It appears as a pin, a focus ring, a notification dot, a link's hover underline, and the over-plan state. It is never a button fill, a surface, or body text.",
         "section": "colors"
       },
       {
-        "name": "The One Blue Rule",
-        "body": "Blue is the only interactive color. Cloth is a frame, never a button.",
+        "name": "The Never Red Rule",
+        "body": "Money is never shown in red. Over plan is brass: `brass-deep` text and a brass-check ribbon. Clay belongs to deleting things and to errors that are actually errors.",
         "section": "colors"
       },
       {
-        "name": "The Brass Is Hardware Rule",
-        "body": "On the landing, brass appears as metal (pins), the \"still flexible\" tag, and focus/hover marks; never as a large fill or body text color.",
+        "name": "The Tags Stay Manila Rule",
+        "body": "In the dark theme the page changes and the objects on it do not. A manila tag is manila with ink type in both themes.",
         "section": "colors"
       },
       {
-        "name": "The Typewriter Numbers Rule",
-        "body": "On the landing, every price, range and count is Courier Prime with tabular figures, and every range carries its source on the tag.",
+        "name": "The Typewriter Rule",
+        "body": "If it is a count, a date or an amount, it is Courier Prime with tabular numerals. If it is a sentence, it is not.",
         "section": "typography"
       },
       {
-        "name": "The Blue Phrase Rule",
-        "body": "A landing headline may set one phrase in blue (upright, never italic); the rest is ink.",
+        "name": "The No Kicker Rule",
+        "body": "Nothing sits above a heading. The uppercase caption labels a figure, a field, a tag or a group of rows; it is never a small line over a page title or section title.",
         "section": "typography"
       },
       {
-        "name": "The Lying-On-Paper Rule",
-        "body": "Landing shadows are short and ink-tinted; nothing hovers more than the book itself.",
+        "name": "The One Display Voice Rule",
+        "body": "Headings are weight 800 at width 78, or 700 at width 88 for section titles. No serif, no italic, no third face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lying Flat Rule",
+        "body": "Nothing hovers. A shadow says what an object is resting on; it does not change on hover. Hover changes colour, press moves the button down 1px.",
         "section": "elevation"
+      },
+      {
+        "name": "The Stitched Is Flat Rule",
+        "body": "A stitched panel has no shadow. It is part of the page, waiting to be written on, not a sheet laid on top.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Stitch Rule",
+        "body": "Anything the couple fills in or adds to is edged with the blue running stitch: forms, empty states that invite an entry, the header of a dialog, the border of the page itself.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Ring And Box Rule",
+        "body": "An action still to do rests as an empty ring and shows its check on hover, focus or press, turning sage. A task is a square box you tick. The two are never swapped.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Pills Act, Tags Label Rule",
+        "body": "A punched manila tag carries money or a status and is never a button in the body of a page. Names, filters and toggles are plain pills.",
+        "section": "shapes"
       }
     ],
     "dos": [
-      "**Do** build app screens from `src/styles/tokens.css` only; the sample book is a landing-surface extension scoped to `.lp-root`.",
-      "**Do** keep blue the only action color and brass the only over-plan color, everywhere.",
-      "**Do** set every landing number in Courier Prime with tabular figures and cite its source on the tag.",
-      "**Do** render fabrics, pins and tags in CSS; record provenance for any shipped raster in `docs/landing-assets.md`.",
-      "**Do** use the supplied logo outlines; never retype the wordmark."
+      "Do put the cloth band on every screen and let the page be linen; on screens 1024px and wider, lay the page on the cover as a stitched leaf.",
+      "Do set every count, date and amount in Courier Prime with tabular numerals.",
+      "Do edge anything the couple fills in with the 2px dashed blue stitch.",
+      "Do use a punched manila tag for a money figure or a status, and a plain pill for a name, a filter or a toggle.",
+      "Do show over plan in brass (`brass-deep` text, brass-check ribbon).",
+      "Do rest an action still to do as an empty ring, and draw a task as a square box.",
+      "Do use Lucide symbols at stroke 1.75 and give every one a spoken name.",
+      "Do take colour, type, radius and shadow from the tokens, and the brand name from `src/lib/brand.ts`.",
+      "Do keep one primary button per view, with the blue cast shadow reserved for it.",
+      "Do keep tags manila in the dark theme."
     ],
     "donts": [
-      "**Don't** import landing tokens (cloth, manila, Bricolage, Courier Prime) into the app.",
-      "**Don't** show money in red or clay.",
-      "**Don't** use the uppercase typewriter label as a kicker above a headline; it labels a field or the card it sits on.",
-      "**Don't** put testimonials, ratings, user counts or invented figures on a tag; every tag is a real tool or a sourced number.",
-      "**Don't** use brass as a large fill or text color on the landing."
+      "Don't show money in red, in either theme. Clay is for destructive actions and real errors.",
+      "Don't use brass as a button fill, a surface or body text. It is pins, the focus ring, a dot, an underline, and over plan.",
+      "Don't put a kicker or small uppercase line above a page title or section title.",
+      "Don't make a tag pressable in the body of a page, or dress a name or filter as a punched tag.",
+      "Don't round a sheet beyond 6px or float it on a blurred shadow; paper is nearly square and lies flat.",
+      "Don't add a serif, an italic, or a third typeface.",
+      "Don't set buttons or headings in uppercase; uppercase belongs to the typed caption alone.",
+      "Don't restyle the couple's public wedding website with this system; it keeps its own themes.",
+      "Don't replace the dark 3D stages of Table Studio and Attire Studio with linen; only their controls follow the kit.",
+      "Don't retype the wordmark; it is supplied artwork."
     ]
   }
 }

@@ -1,5 +1,5 @@
 "use client";
-import { Pencil, Plus, Users, X } from "lucide-react";
+import { Clock, Pencil, Plus, Users, X } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
 import { addTables, removeTable, saveTable, seatGuests } from "@/actions/seating";
 import { FormError, Sheet, useAction } from "@/components/ui/sheet";
@@ -45,8 +45,8 @@ export function SeatingBoard({ weddingId, guests: initialGuests, tables, readOnl
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="chip chip-success">{seatedCount} seated</span>
-        <span className="chip">{unseated.length} still to seat</span>
+        <span className="text-sm"><span className="num font-bold">{seatedCount}</span> seated</span>
+        <span className="text-sm text-text-muted"><span className="num font-bold text-text">{unseated.length}</span> still to seat</span>
         <label className="ml-auto flex items-center gap-2 text-sm"><input type="checkbox" checked={onlyYes} onChange={(e) => setOnlyYes(e.target.checked)} /> Only people who said yes</label>
       </div>
       <FormError error={error} />
@@ -60,18 +60,18 @@ export function SeatingBoard({ weddingId, guests: initialGuests, tables, readOnl
       )}
 
       <div className="grid gap-5 lg:grid-cols-[18rem_1fr]">
-        <section aria-label="Not seated yet" className="card card-pad lg:sticky lg:top-4 lg:max-h-[80dvh] lg:overflow-y-auto"
+        <section aria-label="Not seated yet" className="card card-pad relative max-h-[62dvh] overflow-y-auto lg:sticky lg:top-4 lg:max-h-[80dvh]"
           onDragOver={(e) => e.preventDefault()} onDrop={(e) => move(JSON.parse(e.dataTransfer.getData("text/plain") || "[]"), null)}>
           <h2 className="h-section mb-1 flex items-center gap-2"><Users size={16} aria-hidden /> Not seated yet</h2>
           <p className="hint mb-3">Tap a household to keep them together, or one name to seat just them.</p>
           {byHousehold.length === 0 ? <p className="text-sm text-text-muted">{shown.length ? "Everyone has a seat." : "Add guests first, then seat them here."}</p> : (
-            <ul className="flex flex-col gap-2">
+            <ul className="divide-rows -mx-4">
               {byHousehold.map((hh) => {
                 const ids = hh.map((g) => g.id);
                 const on = ids.every((id) => picked.includes(id));
                 return (
                   <li key={hh[0].householdId} draggable={!readOnly} onDragStart={(e) => e.dataTransfer.setData("text/plain", JSON.stringify(ids))}
-                    className={`rounded-[var(--radius-sm)] border px-3 py-2 ${on ? "border-primary bg-primary-soft" : "border-border"}`}>
+                    className={`px-4 py-2.5 ${on ? "bg-primary-soft" : ""}`}>
                     <button type="button" className="block w-full text-left text-sm font-medium" disabled={readOnly} onClick={() => toggle(ids)} aria-pressed={on}>{hh[0].household} <span className="font-normal text-text-muted">· {hh.length}</span></button>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {hh.map((g) => <GuestChip key={g.id} g={g} on={picked.includes(g.id)} readOnly={readOnly} onClick={() => toggle([g.id])} />)}
@@ -81,6 +81,7 @@ export function SeatingBoard({ weddingId, guests: initialGuests, tables, readOnl
               })}
             </ul>
           )}
+          {byHousehold.length > 4 ? <div aria-hidden className="pointer-events-none sticky -bottom-4 -mx-4 -mb-4 h-10 bg-gradient-to-t from-surface to-transparent" /> : null}
         </section>
 
         <section aria-label="Tables">
@@ -124,9 +125,10 @@ export function SeatingBoard({ weddingId, guests: initialGuests, tables, readOnl
 function GuestChip({ g, on, readOnly, onClick, onRemove, draggable }: { g: SeatGuest; on: boolean; readOnly: boolean; onClick: (e: React.MouseEvent) => void; onRemove?: () => void; draggable?: boolean }) {
   return (
     <span draggable={draggable && !readOnly} onDragStart={(e) => { e.stopPropagation(); e.dataTransfer.setData("text/plain", JSON.stringify([g.id])); }}
-      className={`chip gap-1 ${on ? "chip-success" : g.attending == null ? "chip-muted" : ""}`}>
+      className={`name-pill ${on ? "name-pill-on" : ""}`}>
       <button type="button" disabled={readOnly} onClick={onClick} aria-pressed={on} title={g.attending == null ? "Hasn't replied yet" : undefined}>
-        {g.name}{g.isChild ? " (child)" : ""}{g.attending == null ? " ?" : ""}
+        {g.name}{g.isChild ? " (child)" : ""}
+        {g.attending == null ? <><Clock size={12} strokeWidth={1.75} aria-hidden className="ml-1 inline align-[-1px] opacity-70" /><span className="sr-only"> (hasn&apos;t replied yet)</span></> : null}
       </button>
       {onRemove && !readOnly && <button type="button" aria-label={`Unseat ${g.name}`} onClick={(e) => { e.stopPropagation(); onRemove(); }} className="text-text-muted hover:text-text"><X size={12} /></button>}
     </span>
