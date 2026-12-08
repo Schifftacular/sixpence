@@ -9,7 +9,6 @@ import { Loading } from "@/components/shell/page-bits";
 import { EmptyState, Money, PlanFit, VendorStatusChip } from "@/components/ui/status";
 import { AddVendor } from "@/components/vendors/vendor-forms";
 import { shortDate } from "@/lib/dates";
-import { GUIDES } from "@/lib/explore/guides";
 import { formatMoney, quoteCost } from "@/lib/money";
 import { BENCHMARK_NOTE, benchmarkNote, categoryBenchmark } from "@/lib/plan/benchmarks";
 import { CATEGORIES, plural } from "@/lib/plan/templates";
@@ -82,7 +81,7 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
   const tasks = (tasksRes.data ?? []);
   const openTasks = tasks.filter((t) => t.status === "todo");
   const ideas = ideasRes.data ?? [];
-  const guide = GUIDES.find((g) => g.category === key);
+  const adviceTopic = key === "venue" ? "venue" : key === "attire" || key === "flowers" ? "style" : "vendors";
   const findHref = key === "venue" ? `${base}/explore/venues` : `${base}/explore/vendors?cat=${key}`;
 
   // Where to move money from, most room above the typical low end first (F3). Committed money can't move.
@@ -230,8 +229,7 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
         </section>
       ) : null}
 
-      {/* 5. Ideas you saved, and a guide */}
-      {ideas.length || guide ? (
+      {/* 5. Ideas you saved, and planning advice from the blogs */}
         <section className="mb-6">
           <h2 className="h-section mb-2">Ideas</h2>
           {ideas.length ? (
@@ -251,10 +249,9 @@ async function Category({ params }: { params: Promise<{ weddingId: string; key: 
           ) : null}
           <div className="flex flex-wrap gap-2">
             <Link href={`${base}/explore/ideas?q=${encodeURIComponent(`wedding ${name.toLowerCase()}`)}&label=${encodeURIComponent(name)}`} className="btn btn-secondary btn-sm">Browse {name.toLowerCase()} ideas</Link>
-            {guide ? <Link href={`${base}/explore/guides/${guide.slug}`} className="btn btn-quiet inline-flex items-center gap-1.5"><BookOpen size={15} aria-hidden /> {guide.title}</Link> : null}
+            <Link href={`${base}/explore/guides?topic=${adviceTopic}`} className="btn btn-quiet inline-flex items-center gap-1.5"><BookOpen size={15} aria-hidden /> Planning advice</Link>
           </div>
         </section>
-      ) : null}
     </>
   );
 }

@@ -3,13 +3,8 @@ import { getJson } from "./http";
 
 // Honeymoon ideas: Wikivoyage intros (CC BY-SA, credited and linked, kept as separate text)
 // and, with a free key, OpenTripMap sights (ODbL, data © OpenTripMap and OpenStreetMap contributors).
-export const HONEYMOONS: { title: string; vibe: string }[] = [
-  { title: "Maui", vibe: "Beaches and volcano sunrises" }, { title: "Santorini", vibe: "Island views and sunsets" },
-  { title: "Kyoto", vibe: "Temples, gardens and food" }, { title: "Banff", vibe: "Mountains and lakes" },
-  { title: "Amalfi Coast", vibe: "Cliffside towns and the sea" }, { title: "Lisbon", vibe: "A walkable, affordable city" },
-  { title: "Costa Rica", vibe: "Rainforest and wildlife" }, { title: "Quebec City", vibe: "Old-world charm, short flight" },
-  { title: "Napa Valley", vibe: "Wine country close to home" }, { title: "Iceland", vibe: "Hot springs and big landscapes" },
-];
+// Destinations to start from. Every word shown about them comes from Wikivoyage.
+export const HONEYMOONS: { title: string }[] = ["Maui", "Santorini", "Kyoto", "Banff", "Amalfi Coast", "Lisbon", "Costa Rica", "Quebec City", "Napa Valley", "Iceland"].map((title) => ({ title }));
 
 export type Destination = { title: string; extract: string; url: string };
 

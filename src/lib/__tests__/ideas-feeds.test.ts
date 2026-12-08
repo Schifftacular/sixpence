@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { extractPalette } from "../explore/color";
 import { parseEmbed } from "../explore/feeds/embeds";
 import { commonsLicenseOk, licenseName } from "../explore/feeds/licenses";
-import { decode, mergePosts, parseFeed } from "../explore/feeds/rss";
+import { ADVICE_TOPICS, decode, fresh, inTopic, isAdvice, isRealWedding, isTrend, matchesStyle, mergePosts, OLD_GUIDE_TOPIC, parseFeed, type Post } from "../explore/feeds/rss";
 import { seasonOf } from "../explore/feeds/season";
 import { interleave } from "../explore/feeds/types";
 
@@ -46,7 +46,7 @@ describe("blog feeds", () => {
   it("keeps only headline, link and date", () => {
     const posts = parseFeed(rss, { name: "Blog", key: "b" });
     expect(posts).toHaveLength(2);
-    expect(posts[0]).toEqual({ blog: "Blog", blogKey: "b", title: "A Fall Barn Wedding & Picnic", link: "https://blog.example/fall-barn", date: "2026-12-01T10:00:00.000Z" });
+    expect(posts[0]).toEqual({ blog: "Blog", blogKey: "b", title: "A Fall Barn Wedding & Picnic", link: "https://blog.example/fall-barn", date: "2026-12-01T10:00:00.000Z", categories: [] });
     expect(posts[1].title).toBe("Second – Post");
     expect(JSON.stringify(posts)).not.toContain("excerpt");
   });
@@ -55,13 +55,45 @@ describe("blog feeds", () => {
     expect(parseFeed(atom, { name: "A", key: "a" })[0]).toMatchObject({ title: "Atom post", link: "https://a.example/p" });
   });
   it("caps each blog and sorts newest first", () => {
-    const mk = (blog: string, n: number) => Array.from({ length: n }, (_, i) => ({ blog, blogKey: blog, title: `${blog}${i}`, link: `https://${blog}/${i}`, date: `2026-11-${String(10 + i).padStart(2, "0")}T00:00:00.000Z` }));
+    const mk = (blog: string, n: number) => Array.from({ length: n }, (_, i) => ({ blog, blogKey: blog, title: `${blog}${i}`, link: `https://${blog}/${i}`, categories: [], date: `2026-11-${String(10 + i).padStart(2, "0")}T00:00:00.000Z` }));
     const merged = mergePosts([mk("x", 10), mk("y", 2)], 3);
     expect(merged.filter((p) => p.blog === "x")).toHaveLength(3);
     expect(merged[0].date! >= merged[1].date!).toBe(true);
   });
+  it("reads the blog's own category tags", () => {
+    const xml = `<rss><channel><item><title>Garden party</title><link>https://b.example/g</link><category><![CDATA[Real Weddings]]></category><category>Garden</category></item></channel></rss>`;
+    expect(parseFeed(xml, { name: "B", key: "b" })[0].categories).toEqual(["Real Weddings", "Garden"]);
+  });
   it("decodes entities and strips tags", () => {
     expect(decode("<b>Rose</b> &amp; Vine &rsquo;26")).toBe("Rose & Vine ’26");
+  });
+});
+
+describe("sorting blog posts onto shelves", () => {
+  const post = (title: string, categories: string[] = [], date: string | null = "2026-12-01T00:00:00.000Z"): Post => ({ blog: "B", blogKey: "b", title, link: "https://b.example/x", date, categories });
+  it("tells real weddings from advice", () => {
+    const real = post("A Whimsical Wisteria Garden Wedding in Dallas", ["Real Weddings"]);
+    const howTo = post("How to Build a Wedding Outfit Around a Piece You Already Love", ["Wedding Planning Advice"]);
+    expect(isRealWedding(real)).toBe(true);
+    expect(isAdvice(real)).toBe(false);
+    expect(isAdvice(howTo)).toBe(true);
+    expect(isAdvice(post("The Best Gifts for Travelers", ["Gift Guides", "Shopping Guides"]))).toBe(false);
+  });
+  it("matches styles and topics from the headline and tags only", () => {
+    expect(matchesStyle(post("A Whimsical Wisteria Garden Wedding"), "garden")).toBe(true);
+    expect(matchesStyle(post("Castle wedding in Scotland"), "boho")).toBe(false);
+    expect(inTopic(post("The Wedding Budget & Free Budgeting Spreadsheet", ["Advice"]), "budget")).toBe(true);
+    expect(isTrend(post("5 Design Trends Shaping Modern Engagement Rings"))).toBe(true);
+    expect(isTrend(post("Six Wedding Sales Worth Shopping", ["Trending"]))).toBe(false);
+  });
+  it("drops posts from feeds that stopped updating", () => {
+    const now = Date.parse("2026-12-08T00:00:00Z");
+    expect(fresh(post("Old", [], "2022-04-21T11:30:00.000Z"), now)).toBe(false);
+    expect(fresh(post("New"), now)).toBe(true);
+  });
+  it("keeps every old guide link pointing at a real topic", () => {
+    const keys = new Set(ADVICE_TOPICS.map((t) => t.key));
+    for (const t of Object.values(OLD_GUIDE_TOPIC)) expect(keys.has(t)).toBe(true);
   });
 });
 

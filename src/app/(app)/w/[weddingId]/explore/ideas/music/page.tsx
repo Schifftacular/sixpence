@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { SaveToBoard } from "@/components/boards/board-forms";
-import { Credit, IdeasHeader } from "@/components/ideas/idea-bits";
+import { Credit, IdeasHeader, PostList } from "@/components/ideas/idea-bits";
 import { Loading } from "@/components/shell/page-bits";
+import { musicPosts } from "@/lib/explore/feeds/blogs";
 import { deezerPreview, listenLinks, searchSongs, SONG_LISTS, type Song } from "@/lib/explore/feeds/music";
 import { loadWedding } from "@/lib/wedding";
 
@@ -29,13 +30,21 @@ async function Music({ params, searchParams }: { params: Promise<{ weddingId: st
         <input id="song-q" name="q" defaultValue={q} className="input flex-1" placeholder="Find a song or artist" maxLength={80} />
         <button className="btn btn-secondary">Search</button>
       </form>
-      {!q && <p className="mb-3 text-sm text-text-muted">{list.note}</p>}
+      {!q && (
+        <section className="mb-6">
+          <h2 className="h-section mb-2">Song lists from wedding blogs</h2>
+          <Suspense fallback={<p className="text-sm text-text-muted">Reading the blogs…</p>}>
+            <BlogLists weddingId={weddingId} readOnly={ctx.readOnly} />
+          </Suspense>
+        </section>
+      )}
+      {!q && <h2 className="h-section mb-2">Listen: {list.name.toLowerCase()}</h2>}
       {songs.length === 0 ? <p className="text-sm text-text-muted">No songs found{q ? ` for “${q}”` : ""}.</p> : (
         <ul className="flex flex-col gap-2">
           {songs.map((s) => <SongRow key={`${s.title}|${s.artist}`} song={s} weddingId={weddingId} readOnly={ctx.readOnly} moment={q ? "Song idea" : list.name} />)}
         </ul>
       )}
-      <Credit>Song search from <a className="underline" href="https://musicbrainz.org" target="_blank" rel="noopener noreferrer">MusicBrainz</a>. 30-second previews from <a className="underline" href="https://www.deezer.com" target="_blank" rel="noopener noreferrer">Deezer</a>, played from their servers.</Credit>
+      <Credit>Song lists are headlines and links from blogs&apos; public RSS feeds. Song search from <a className="underline" href="https://musicbrainz.org" target="_blank" rel="noopener noreferrer">MusicBrainz</a>. 30-second previews from <a className="underline" href="https://www.deezer.com" target="_blank" rel="noopener noreferrer">Deezer</a>, played from their servers.</Credit>
     </>
   );
 }
@@ -55,4 +64,10 @@ async function SongRow({ song, weddingId, readOnly, moment }: { song: Song; wedd
       {!readOnly && <SaveToBoard weddingId={weddingId} compact item={{ kind: "note", title: `${song.title} · ${song.artist}`.slice(0, 200), note: moment, categoryKey: "music" }} />}
     </li>
   );
+}
+
+async function BlogLists({ weddingId, readOnly }: { weddingId: string; readOnly: boolean }) {
+  const posts = await musicPosts(6);
+  if (!posts.length) return <p className="text-sm text-text-muted">No new song lists in the blogs&apos; feeds right now.</p>;
+  return <PostList posts={posts} weddingId={weddingId} readOnly={readOnly} categoryKey="music" />;
 }

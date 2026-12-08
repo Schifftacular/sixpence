@@ -6,14 +6,14 @@ export type Poem = { title: string; author: string; lines: string[] };
 export const POETRYDB_CREDIT = "Poetry data from PoetryDB (poetrydb.org), licensed under CC BY 4.0";
 
 // Picked by us; looked up by author + a line so a title mismatch doesn't break it.
-export const READINGS: { author: string; line: string; why: string }[] = [
-  { author: "William Shakespeare", line: "marriage of true minds", why: "The classic on love that doesn't change." },
-  { author: "Elizabeth Barrett Browning", line: "How do I love thee", why: "Short, warm and easy to read aloud." },
-  { author: "Anne Bradstreet", line: "If ever two were one", why: "Written by a wife to her husband in 1678." },
-  { author: "Christina Rossetti", line: "My heart is like a singing bird", why: "Pure joy; good for a spring or garden wedding." },
-  { author: "Percy Bysshe Shelley", line: "The fountains mingle with the river", why: "Playful, with a nature theme." },
-  { author: "Emily Dickinson", line: "Wild nights", why: "Very short, for a couple who wants something unexpected." },
-  { author: "George Gordon, Lord Byron", line: "She walks in beauty", why: "Romantic and familiar to many guests." },
+export const READINGS: { author: string; line: string }[] = [
+  { author: "William Shakespeare", line: "marriage of true minds" },
+  { author: "Elizabeth Barrett Browning", line: "How do I love thee" },
+  { author: "Anne Bradstreet", line: "If ever two were one" },
+  { author: "Christina Rossetti", line: "My heart is like a singing bird" },
+  { author: "Percy Bysshe Shelley", line: "The fountains mingle with the river" },
+  { author: "Emily Dickinson", line: "Wild nights" },
+  { author: "George Gordon, Lord Byron", line: "She walks in beauty" },
 ];
 
 type R = { title: string; author: string; lines: string[] }[] | { status: number };
@@ -23,13 +23,13 @@ async function lookup(path: string): Promise<Poem[]> {
   return Array.isArray(json) ? json.map((p) => ({ title: p.title, author: p.author, lines: p.lines })) : [];
 }
 
-export async function curatedReadings(): Promise<(Poem & { why: string })[]> {
+export async function curatedReadings(): Promise<Poem[]> {
   const found = await Promise.all(READINGS.map(async (r) => {
     const short = r.author.split(",")[0].split(" ").pop()!;
     const hits = await lookup(`author,lines/${encodeURIComponent(short)};${encodeURIComponent(r.line)}`);
-    return hits[0] ? { ...hits[0], why: r.why } : null;
+    return hits[0] ?? null;
   }));
-  return found.filter((p): p is Poem & { why: string } => !!p && p.lines.length <= 60);
+  return found.filter((p): p is Poem => !!p && p.lines.length <= 60);
 }
 
 /** Poems with a word in them, shortest first (readings should take under two minutes). */
