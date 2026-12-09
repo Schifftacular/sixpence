@@ -308,3 +308,99 @@ a { text-underline-offset: 4px; }
 @keyframes heart-toast { from { opacity: 0; transform: translateY(14px) scale(.96); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes match-glint { from { background-position: 120% 0; } to { background-position: -40% 0; } }
 @media (prefers-reduced-motion: reduce) { .heart-pop, .heart-bit, .heart-ring, .heart-toast, .match-card { animation: none; } .heart-bit, .heart-ring { display: none; } }
+
+/* ---------- Explore > Vendors & venues: the directory ---------- */
+@layer components {
+  /* A filter you switch on: a plain pill with a hidden checkbox inside. */
+  .chip-check { user-select: none; }
+  .chip-check:has(input:checked) { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .chip-check:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* List / Cards / Map: one pill split in three. */
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border: 1.5px solid var(--border); border-radius: 999px; background: var(--surface); }
+  .seg-item { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 32px; padding: 0 0.75rem; border-radius: 999px; font-size: 0.875rem; font-weight: 500; color: var(--text-soft); transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+  .seg-item:hover { color: var(--text); background: var(--bg-deep); }
+  .seg-item[aria-current="page"] { background: var(--text); color: var(--bg); }
+
+  /* Phones: the filters fold away behind one button. Wider: they sit in the toolbar. */
+  .dir-more-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .dir-more-panel > fieldset { grid-column: 1 / -1; }
+  .dir-more-closed { display: none; }
+  @container (min-width: 52rem) { .dir-more-panel, .dir-more-closed { display: contents; } }
+
+  /* The table. Phones: each row is a name line, then rating · price · distance, then actions. */
+  .dir-table { overflow: hidden; }
+  .dir-head { display: none; }
+  .dir-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name dist" "rating rating" "price act"; gap: 0.375rem 1rem; padding: 0.875rem 1rem; align-items: center; }
+  .dir-no-ratings .dir-row { grid-template-areas: "name dist" "price act"; }
+  .dir-row > .dir-c-dist { align-self: start; padding-top: 2px; }
+  .dir-row > .dir-c-name { grid-area: name; }
+  .dir-row > .dir-c-rating { grid-area: rating; }
+  .dir-row > .dir-c-reviews { display: none; }
+  .dir-row > .dir-c-price { grid-area: price; }
+  .dir-row > .dir-c-dist { grid-area: dist; justify-self: end; white-space: nowrap; }
+  .dir-row > .dir-c-act { grid-area: act; justify-self: end; }
+  .dir-body-row { transition: background-color var(--dur-fast) var(--ease); }
+  .dir-body-row:hover, .dir-row-lit { background: color-mix(in srgb, var(--primary-soft) 40%, var(--surface)); }
+  .dir-num { display: grid; place-items: center; flex: none; width: 26px; height: 26px; margin-top: 1px; border-radius: 999px; border: 1.5px solid var(--text); font-size: 0.8125rem; font-weight: 700; }
+  .dir-row-lit .dir-num { background: var(--text); color: var(--bg); }
+
+  @container (min-width: 52rem) {
+    .dir-head { display: block; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 55%, var(--surface)); }
+    .dir-row { --act: 14.5rem; grid-template-columns: minmax(14rem, 2.4fr) minmax(7.5rem, 1fr) minmax(5rem, 0.6fr) minmax(8rem, 1.1fr) minmax(5.5rem, 0.6fr) var(--act); grid-template-areas: "name rating reviews price dist act"; padding: 0.75rem 1.125rem; gap: 1.25rem; }
+    .dir-read-only .dir-row { --act: 2.5rem; }
+    .dir-no-ratings .dir-row { grid-template-columns: minmax(14rem, 3fr) minmax(8rem, 1.1fr) minmax(5.5rem, 0.7fr) var(--act); grid-template-areas: "name price dist act"; }
+    .dir-head .dir-row { padding-block: 0.5rem; align-items: end; }
+    .dir-row > .dir-c-reviews { display: block; grid-area: reviews; }
+    .dir-row > .dir-c-dist, .dir-row > .dir-c-reviews { justify-self: start; }
+    .dir-row > .dir-c-act { justify-self: end; }
+    /* Narrow side of the map view: drop the reviews column, the rating carries the count. */
+    .dir-map-list .dir-row { grid-template-columns: minmax(10rem, 2fr) minmax(6.5rem, 1fr) minmax(7rem, 1fr) minmax(4.5rem, 0.6fr); grid-template-areas: "name rating price dist" ". . . act"; align-items: start; row-gap: 0.25rem; }
+    .dir-map-list .dir-no-ratings .dir-row { grid-template-columns: minmax(10rem, 2fr) minmax(7rem, 1fr) minmax(4.5rem, 0.6fr); grid-template-areas: "name price dist" ". . act"; align-items: start; row-gap: 0.25rem; }
+    .dir-map-list .dir-head .dir-row { grid-template-areas: "name rating price dist"; align-items: end; }
+    .dir-map-list .dir-no-ratings .dir-head .dir-row { grid-template-areas: "name price dist"; }
+    .dir-map-list .dir-row > .dir-c-act { justify-self: end; }
+    .dir-map-list .dir-read-only .dir-row { grid-template-columns: minmax(10rem, 3fr) minmax(6.5rem, 1fr) minmax(7rem, 1fr) minmax(4.5rem, 0.6fr) 2.5rem; grid-template-areas: "name rating price dist act"; }
+    .dir-map-list .dir-read-only.dir-no-ratings .dir-row { grid-template-columns: minmax(10rem, 3fr) minmax(7rem, 1.2fr) minmax(4rem, 0.6fr) 2rem; grid-template-areas: "name price dist act"; }
+    .dir-map-list .dir-read-only .dir-row > .dir-c-act { margin-top: -0.5rem; }
+    .dir-map-list .dir-row > .dir-c-reviews { display: none; }
+    .dir-map-list .dir-row > .dir-c-act:empty { display: none; }
+    .dir-map-list .dir-head .dir-c-act { display: none; }
+  }
+  .dir-sort { display: inline-flex; align-items: center; gap: 0.3125rem; min-height: 32px; font-family: var(--font-type); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+  .dir-sort:hover { color: var(--text); }
+  .dir-sort-on { color: var(--text); font-weight: 700; }
+
+  /* Cards: a cover photo, or the category mark on linen. */
+  .dir-card { transition: background-color var(--dur-fast) var(--ease); }
+  .dir-cover { display: block; aspect-ratio: 3 / 2; background: var(--bg-deep); border-bottom: 1px solid var(--border); }
+  .dir-cover img { width: 100%; height: 100%; object-fit: cover; }
+  .dir-cover:has(.dir-cover-empty) { aspect-ratio: 3 / 1; }
+  .dir-cover-empty { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; color: var(--text-muted);
+    background-image: repeating-linear-gradient(0deg, var(--weave-a) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, var(--weave-b) 0 1px, transparent 1px 3px); }
+  .dir-cover-empty .num { font-size: 0.75rem; }
+
+  /* The map: a paper sheet, pins carry the list's numbers; your wedding is the brass pin. */
+  .dir-map { height: 22rem; }
+  @container (min-width: 52rem) { .dir-map { height: calc(100vh - 9rem); min-height: 26rem; } }
+  .dir-map.dir-map-small { height: 15rem; min-height: 0; }
+  .map-pin { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: var(--surface); color: var(--text); border: 1.5px solid var(--text); font-size: 0.75rem; font-weight: 700; box-shadow: 0 1px 2px rgb(30 36 48 / 0.3); cursor: pointer; transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
+  .map-pin:hover, .map-pin-lit { background: var(--text); color: var(--bg); transform: scale(1.15); z-index: 2; }
+  .map-home { width: 18px; height: 18px; border-radius: 999px; border: 2.5px solid #fff; background: radial-gradient(circle at 35% 35%, #F6DC9F, var(--color-brass) 55%, #7D5612); box-shadow: 0 3px 4px rgb(0 0 0 / 0.3); }
+
+  /* "Google Maps", in the type and colour Google asks for beside its content. */
+  .gmaps-credit { font-family: Roboto, Arial, sans-serif; font-weight: 400; font-size: 12px; color: #5E5E5E; white-space: nowrap; letter-spacing: 0; text-transform: none; }
+
+  /* Vendor profile gallery: a snap strip on phones, a mosaic from 52rem. */
+  .place-gallery { display: grid; grid-auto-flow: column; grid-auto-columns: 82%; gap: 0.5rem; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -1rem; padding-inline: 1rem; list-style: none; }
+  .place-gallery li { position: relative; scroll-snap-align: start; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-md, 10px); background: var(--bg-deep); border: 1px solid var(--border); }
+  .place-gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .place-credit { position: absolute; left: 0.375rem; bottom: 0.375rem; max-width: calc(100% - 0.75rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0.125rem 0.375rem; border-radius: 4px; background: rgb(30 36 48 / 0.72); color: #fff; font-size: 11px; line-height: 1.4; }
+  .place-credit:hover { text-decoration: underline; }
+  @container (min-width: 52rem) {
+    .place-gallery { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 9rem; grid-auto-columns: auto; overflow: visible; margin-inline: 0; padding-inline: 0; scroll-snap-type: none; }
+    .place-gallery li { aspect-ratio: auto; }
+    .place-gallery li.place-gallery-lead { grid-column: span 2; grid-row: span 2; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .map-pin { transition: none; } }
